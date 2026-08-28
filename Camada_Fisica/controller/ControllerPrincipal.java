@@ -1,5 +1,53 @@
+/*********************************************************************
+* Autor............: Maxsuel Aparecido Lima Santos
+* Matricula........: 202511587
+* Inicio...........: 28/08/2026
+* Ultima alteracao.: 28/08/2026
+* Nome.............: ControllerPrincipal.java
+* Funcao...........: Controlar a tela principal da simulacao.
+*********************************************************************/
+
 package Camada_Fisica.controller;
 
-public class ControllerPrincipal {
-    
-}
+import java.net.URL;
+import java.util.ResourceBundle;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.input.MouseEvent;
+
+public class ControllerPrincipal implements Initializable {
+
+  /*********************************************************************
+  * Metodo: enviar
+  * Funcao: iniciar o fluxo de transmissao da mensagem.
+  * Parametros: evento = evento do clique do mouse.
+  * Retorno: void.
+  *********************************************************************/
+  @FXML
+  public void enviar(MouseEvent evento) {
+    // TODO: iniciar a aplicacao transmissora.
+  }//fim do metodo enviar
+
+  /*********************************************************************
+  * Metodo: voltar
+  * Funcao: retornar para a tela de escolha da codificacao.
+  * Parametros: evento = evento do clique do mouse.
+  * Retorno: void.
+  *********************************************************************/
+  @FXML
+  public void voltar(MouseEvent evento) throws Exception {
+    // TODO: carregar a tela inicial.
+  }//fim do metodo voltar
+
+  /*********************************************************************
+  * Metodo: initialize
+  * Funcao: inicializar os elementos da tela principal.
+  * Parametros: localizacao = localizacao do FXML; recursos = recursos.
+  * Retorno: void.
+  *********************************************************************/
+  @Override
+  public void initialize(URL localizacao, ResourceBundle recursos) {
+    // TODO: inicializar a tela.
+  }//fim do metodo initialize
+
+}//fim da classe ControllerPrincipal
