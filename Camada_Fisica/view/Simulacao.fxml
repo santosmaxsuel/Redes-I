@@ -9,9 +9,9 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.Pane?>
 
-<AnchorPane prefHeight="456.0" prefWidth="818.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControllerPrincipal">
+<AnchorPane prefHeight="684.0" prefWidth="1227.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControllerPrincipal">
   <children>
-    <ImageView fitHeight="456.0" fitWidth="818.0" mouseTransparent="true" preserveRatio="false">
+    <ImageView fitHeight="684.0" fitWidth="1227.0" mouseTransparent="true" preserveRatio="false">
       <image>
         <Image url="@../img/tela_principal.png" />
       </image>
@@ -23,17 +23,17 @@
 
     <Pane fx:id="painelFluxoBits" layoutX="323.0" layoutY="182.0" prefHeight="64.0" prefWidth="198.0" styleClass="painel-fluxo" />
 
-    <Label layoutX="387.0" layoutY="256.0" styleClass="rotulo-pequeno" text="CODIFICAÇÃO" />
+    <Label layoutX="585.0" layoutY="393.0" styleClass="rotulo-pequeno" text="CODIFICAÇÃO" />
 
     <Label fx:id="codificacaoSelecionada" alignment="CENTER" layoutX="319.0" layoutY="275.0" prefHeight="22.0" prefWidth="205.0" styleClass="codificacao-selecionada" />
 
-    <Label layoutX="390.0" layoutY="311.0" styleClass="rotulo-pequeno" text="VELOCIDADE" />
+    <Label layoutX="588.0" layoutY="509.0" styleClass="rotulo-pequeno" text="VELOCIDADE" />
 
-    <Slider fx:id="controleVelocidade" layoutX="337.0" layoutY="332.0" prefWidth="170.0" styleClass="slider-velocidade" />
+    <Slider fx:id="controleVelocidade" layoutX="535.0" layoutY="483.0" prefWidth="170.0" styleClass="slider-velocidade" />
 
     <Button layoutX="18.0" layoutY="400.0" onMouseClicked="#voltar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" styleClass="botao-imagem" />
 
-  <ImageView fitHeight="31.0" fitWidth="100.0" layoutX="373.0" layoutY="88.0" preserveRatio="true">
+  <ImageView fitHeight="31.0" fitWidth="100.0" layoutX="580.0" layoutY="152.0" preserveRatio="true">
     <image>
       <Image url="@../img/voltar_btn.png" />
     </image>
