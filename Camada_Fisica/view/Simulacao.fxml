@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.Pane?>
+
+<AnchorPane prefHeight="456.0" prefWidth="818.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Camada_Fisica.controller.ControllerPrincipal">
+  <children>
+    <ImageView fitHeight="456.0" fitWidth="818.0" mouseTransparent="true" preserveRatio="false">
+      <image>
+        <Image url="@../img/tela_principal.png" />
+      </image>
+    </ImageView>
+
+    <TextField fx:id="campoMensagem" layoutX="130.0" layoutY="332.0" prefHeight="19.0" prefWidth="70.0" styleClass="campo-mensagem" />
+
+    <Button layoutX="220.0" layoutY="333.0" onMouseClicked="#enviar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" prefHeight="31.0" prefWidth="31.0" styleClass="botao-transparente" />
+
+    <Pane fx:id="painelFluxoBits" layoutX="323.0" layoutY="182.0" prefHeight="64.0" prefWidth="198.0" styleClass="painel-fluxo" />
+
+    <Label layoutX="387.0" layoutY="256.0" styleClass="rotulo-pequeno" text="CODIFICAÇÃO" />
+
+    <Label fx:id="codificacaoSelecionada" alignment="CENTER" layoutX="319.0" layoutY="275.0" prefHeight="22.0" prefWidth="205.0" styleClass="codificacao-selecionada" />
+
+    <Label layoutX="390.0" layoutY="311.0" styleClass="rotulo-pequeno" text="VELOCIDADE" />
+
+    <Slider fx:id="controleVelocidade" layoutX="337.0" layoutY="332.0" prefWidth="170.0" styleClass="slider-velocidade" />
+
+    <Button layoutX="18.0" layoutY="400.0" onMouseClicked="#voltar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" styleClass="botao-imagem" />
+
+  <ImageView fitHeight="31.0" fitWidth="100.0" layoutX="373.0" layoutY="88.0" preserveRatio="true">
+    <image>
+      <Image url="@../img/voltar_btn.png" />
+    </image>
+  </ImageView>
+  </children>
+</AnchorPane>
