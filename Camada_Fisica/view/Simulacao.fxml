@@ -33,10 +33,10 @@
 
     <Button layoutX="18.0" layoutY="400.0" onMouseClicked="#voltar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" styleClass="botao-imagem" />
 
-  <ImageView fitHeight="31.0" fitWidth="100.0" layoutX="580.0" layoutY="152.0" preserveRatio="true">
-    <image>
-      <Image url="@../img/voltar_btn.png" />
-    </image>
-  </ImageView>
+    <ImageView fitHeight="31.0" fitWidth="100.0" layoutX="580.0" layoutY="152.0" preserveRatio="true">
+      <image>
+        <Image url="@../img/voltar_btn.png" />
+      </image>
+    </ImageView>
   </children>
 </AnchorPane>
