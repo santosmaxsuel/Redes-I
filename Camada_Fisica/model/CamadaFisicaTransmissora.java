@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 28/08/2026
+* Ultima alteracao.: 29/08/2026
 * Nome.............: CamadaFisicaTransmissora.java
 * Funcao...........: Simular a camada fisica transmissora.
 *********************************************************************/
@@ -18,8 +18,26 @@ public class CamadaFisicaTransmissora {
   * Retorno: void.
   *********************************************************************/
   public void camadaFisicaTransmissora(int[] quadro) {
-    // TODO: escolher a codificacao e chamar o meio de comunicacao.
-  }//fim do metodo camadaFisicaTransmissora
+    int tipoDeCodificacao = 0;
+    int[] fluxoDeBits = null;
+
+    switch (tipoDeCodificacao) {
+      case 0:
+        fluxoDeBits = camadaFisicaTransmissoraCodificacaoBinaria(quadro);
+        break;
+
+      case 1:
+        fluxoDeBits = camadaFisicaTransmissoraCodificacaoManchester(quadro);
+        break;
+
+      case 2:
+        fluxoDeBits = camadaFisicaTransmissoraCodificacaoManchesterDiferencial(quadro);
+        break;
+    }
+
+    MeioDeComunicacao meioDeComunicacao = new MeioDeComunicacao();
+    meioDeComunicacao.meioDeComunicacao(fluxoDeBits);
+  } // Fim do metodo camadaFisicaTransmissora
 
   /*********************************************************************
   * Metodo: camadaFisicaTransmissoraCodificacaoBinaria
@@ -30,7 +48,7 @@ public class CamadaFisicaTransmissora {
   public int[] camadaFisicaTransmissoraCodificacaoBinaria(int[] quadro) {
     // TODO: implementar a codificacao binaria.
     return null;
-  }//fim do metodo camadaFisicaTransmissoraCodificacaoBinaria
+  } // Fim do metodo camadaFisicaTransmissoraCodificacaoBinaria
 
   /*********************************************************************
   * Metodo: camadaFisicaTransmissoraCodificacaoManchester
@@ -41,7 +59,7 @@ public class CamadaFisicaTransmissora {
   public int[] camadaFisicaTransmissoraCodificacaoManchester(int[] quadro) {
     // TODO: implementar a codificacao Manchester.
     return null;
-  }//fim do metodo camadaFisicaTransmissoraCodificacaoManchester
+  } // Fim do metodo camadaFisicaTransmissoraCodificacaoManchester
 
   /*********************************************************************
   * Metodo: camadaFisicaTransmissoraCodificacaoManchesterDiferencial
@@ -52,6 +70,6 @@ public class CamadaFisicaTransmissora {
   public int[] camadaFisicaTransmissoraCodificacaoManchesterDiferencial(int[] quadro) {
     // TODO: implementar a codificacao Manchester diferencial.
     return null;
-  }//fim do metodo camadaFisicaTransmissoraCodificacaoManchesterDiferencial
+  } // Fim do metodo camadaFisicaTransmissoraCodificacaoManchesterDiferencial
 
-}//fim da classe CamadaFisicaTransmissora
+} // Fim da classe CamadaFisicaTransmissora
