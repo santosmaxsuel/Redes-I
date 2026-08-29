@@ -7,7 +7,7 @@
 * Funcao...........: Simular o meio de comunicacao entre transmissor e receptor.
 *********************************************************************/
 
-package Camada_Fisica.model;
+package model;
 
 public class MeioDeComunicacao {
 

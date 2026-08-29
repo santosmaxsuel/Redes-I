@@ -7,7 +7,7 @@
 * Funcao...........: Controlar a tela principal da simulacao.
 *********************************************************************/
 
-package Camada_Fisica.controller;
+package controller;
 
 import java.net.URL;
 import java.util.ResourceBundle;
@@ -49,5 +49,15 @@ public class ControllerPrincipal implements Initializable {
   public void initialize(URL localizacao, ResourceBundle recursos) {
     // TODO: inicializar a tela.
   }//fim do metodo initialize
+
+  @FXML
+  public void aumentarBotao(MouseEvent evento) {
+    // TODO: implementar efeito do botao.
+  }
+
+  @FXML
+  public void restaurarBotao(MouseEvent evento) {
+    // TODO: restaurar tamanho do botao.
+  }
 
 }//fim da classe ControllerPrincipal

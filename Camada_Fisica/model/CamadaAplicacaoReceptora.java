@@ -7,7 +7,7 @@
 * Funcao...........: Simular a camada de aplicacao receptora.
 *********************************************************************/
 
-package Camada_Fisica.model;
+package model;
 
 public class CamadaAplicacaoReceptora {
 

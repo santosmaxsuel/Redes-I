@@ -7,7 +7,7 @@
 * Funcao...........: Simular o funcionamento da aplicacao transmissora.
 *********************************************************************/
 
-package Camada_Fisica.model;
+package model;
 
 public class AplicacaoTransmissora {
 

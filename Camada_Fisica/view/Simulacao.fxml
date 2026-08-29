@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.Pane?>
 
-<AnchorPane prefHeight="456.0" prefWidth="818.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Camada_Fisica.controller.ControllerPrincipal">
+<AnchorPane prefHeight="456.0" prefWidth="818.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControllerPrincipal">
   <children>
     <ImageView fitHeight="456.0" fitWidth="818.0" mouseTransparent="true" preserveRatio="false">
       <image>

@@ -7,10 +7,15 @@
 * Funcao...........: Iniciar a aplicacao ZapMax.
 *********************************************************************/
 
-package Camada_Fisica;
-
 import javafx.application.Application;
 import javafx.stage.Stage;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+
+import controller.ControllerInicial;
+import controller.ControllerPrincipal;
+
 
 public class Principal extends Application {
 

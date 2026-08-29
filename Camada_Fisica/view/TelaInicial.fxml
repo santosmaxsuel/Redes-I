@@ -6,7 +6,7 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 
-<AnchorPane prefHeight="456.0" prefWidth="818.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/8.0.60" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Camada_Fisica.controller.ControllerInicial">
+<AnchorPane prefHeight="456.0" prefWidth="818.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/8.0.60" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControllerInicial">
   <children>
     <ImageView fitHeight="456.0" fitWidth="818.0" mouseTransparent="true" preserveRatio="false">
       <image>
