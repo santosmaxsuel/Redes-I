@@ -22,8 +22,16 @@ public class Principal extends Application {
   *********************************************************************/
   @Override
   public void start(Stage palcoPrincipal) throws Exception {
-    // TODO: carregar a tela inicial.
-  }//fim do metodo start
+    Parent raiz = FXMLLoader.load(getClass().getResource("/view/TelaInicial.fxml"));
+
+    Scene cena = new Scene(raiz);
+
+    palcoPrincipal.setTitle("ZapMax");
+    palcoPrincipal.setScene(cena);
+    palcoPrincipal.setResizable(false);
+    palcoPrincipal.centerOnScreen();
+    palcoPrincipal.show();
+  } // Fim do metodo start
 
   /*********************************************************************
   * Metodo: main
@@ -33,6 +41,6 @@ public class Principal extends Application {
   *********************************************************************/
   public static void main(String[] args) {
     launch(args);
-  }//fim do metodo main
+  } // Fim do metodo main
 
-}//fim da classe Principal
+} // Fim da classe Principal
