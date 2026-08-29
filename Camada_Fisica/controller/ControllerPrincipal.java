@@ -13,9 +13,14 @@ import java.net.URL;
 import java.util.ResourceBundle;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
+import model.AplicacaoTransmissora;
 
 public class ControllerPrincipal implements Initializable {
+
+  @FXML
+  private TextField campoMensagem;
 
   /*********************************************************************
   * Metodo: enviar
@@ -25,7 +30,14 @@ public class ControllerPrincipal implements Initializable {
   *********************************************************************/
   @FXML
   public void enviar(MouseEvent evento) {
-    // TODO: iniciar a aplicacao transmissora.
+    if (!campoMensagem.getText().isEmpty()) {
+      String mensagem = campoMensagem.getText();
+      campoMensagem.clear();
+
+      AplicacaoTransmissora aplicacaoTransmissora = new AplicacaoTransmissora();
+
+      aplicacaoTransmissora.aplicacaoTransmissora(mensagem);
+    }
   }//fim do metodo enviar
 
   /*********************************************************************
