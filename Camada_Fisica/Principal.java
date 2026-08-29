@@ -16,7 +16,7 @@ import javafx.scene.Scene;
 import controller.ControllerInicial;
 import controller.ControllerPrincipal;
 
-
+@SuppressWarnings("unused")
 public class Principal extends Application {
 
   /*********************************************************************
