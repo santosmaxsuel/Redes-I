@@ -9,6 +9,8 @@
 
 package model;
 
+import controller.ControllerInicial;
+
 public class CamadaFisicaTransmissora {
 
   /*********************************************************************
@@ -18,7 +20,7 @@ public class CamadaFisicaTransmissora {
   * Retorno: void.
   *********************************************************************/
   public void camadaFisicaTransmissora(int[] quadro) {
-    int tipoDeCodificacao = 0;
+    int tipoDeCodificacao = ControllerInicial.getTipoDeCodificacao();
     int[] fluxoDeBits = null;
 
     switch (tipoDeCodificacao) {

@@ -9,6 +9,8 @@
 
 package model;
 
+import controller.ControllerInicial;
+
 public class CamadaFisicaReceptora {
 
   /*********************************************************************
@@ -18,7 +20,7 @@ public class CamadaFisicaReceptora {
   * Retorno: void.
   *********************************************************************/
   public void camadaFisicaReceptora(int[] fluxoBrutoDeBits) {
-    int tipoDeDecodificacao = 0;
+    int tipoDeDecodificacao = ControllerInicial.getTipoDeCodificacao();
     int[] quadro = null;
 
     switch (tipoDeDecodificacao) {
