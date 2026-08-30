@@ -79,7 +79,8 @@ public class CamadaFisicaTransmissora {
       }
 
       if (i % 8 == 0 && i != 0) {
-        int proximoCaractere = (quadro[indiceDoQuadro] >>> (deslocamentoQuadro - 7)) & 255; // 11111111
+        // 255 é uma mascara para pegar exatamente 8 bits: 00000000 00000000 00000000 11111111
+        int proximoCaractere = (quadro[indiceDoQuadro] >>> (deslocamentoQuadro - 7)) & 255; 
 
         if (proximoCaractere == 0) {
           break;
@@ -89,7 +90,7 @@ public class CamadaFisicaTransmissora {
       int bit = (quadro[indiceDoQuadro] >>> deslocamentoQuadro) & 1;
 
       fluxoDeBits[indiceDoFluxo] |= bit << deslocamentoFluxo;
-      fluxoDeBits[indiceDoFluxo] |= (1 - bit) << (deslocamentoFluxo - 1);
+      fluxoDeBits[indiceDoFluxo] |= (1 - bit) << (deslocamentoFluxo - 1); // 0 -> 01; 1 -> 10
 
       deslocamentoQuadro--;
       deslocamentoFluxo -= 2;
