@@ -22,30 +22,32 @@ public class CamadaAplicacaoReceptora {
   public void camadaAplicacaoReceptora(int[] quadro) {
     StringBuilder mensagem = new StringBuilder();
 
-    int indiceQuadro = 0;
+    int indiceDoQuadro = 0;
     int deslocamento = 31;
-    int valorDoCaracter = 0;
-    int quantidadeDeBitsDoCaracter = 0;
+    int valorDoCaractere = 0;
+    int quantidadeDeBitsDoCaractere = 0;
 
     for (int i = 0; i < quadro.length * 32; i++) {
-      if (i % 32 == 0 && i != 0) { // 32, 64, 96, ...
-        indiceQuadro++;
+      if (i % 32 == 0 && i != 0) {
+        indiceDoQuadro++;
         deslocamento = 31;
       }
 
-      int bit = (quadro[indiceQuadro] >>> deslocamento) & 1; // Mascara (1 em bits): 00000000 00000000 00000000 00000001 
-      valorDoCaracter = (valorDoCaracter << 1) | bit;
-      quantidadeDeBitsDoCaracter++;
+      int bit = (quadro[indiceDoQuadro] >>> deslocamento) & 1;
+      valorDoCaractere = (valorDoCaractere << 1) | bit;
+
+      quantidadeDeBitsDoCaractere++;
       deslocamento--;
 
-      // Identifica quando termina a mensagem, ate mesmo se tiver 1 byte apenas de 0s
-      if (quantidadeDeBitsDoCaracter == 0) {
-        break;
-      }
+      if (quantidadeDeBitsDoCaractere == 8) {
+        if (valorDoCaractere == 0) {
+          break;
+        }
 
-      mensagem.append((char) valorDoCaracter);
-      valorDoCaracter = 0;
-      quantidadeDeBitsDoCaracter = 0;
+        mensagem.append((char) valorDoCaractere);
+        valorDoCaractere = 0;
+        quantidadeDeBitsDoCaractere = 0;
+      }
     }
 
     ControllerPrincipal.aplicacaoReceptora.aplicacaoReceptora(mensagem.toString());
