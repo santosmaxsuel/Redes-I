@@ -56,7 +56,7 @@ public class CamadaFisicaReceptora {
   * Retorno: quadro decodificado.
   *********************************************************************/
   public int[] camadaFisicaReceptoraDecodificacaoManchester(int[] fluxoBrutoDeBits) {
-    // TODO: implementar a decodificacao Manchester.
+
     return null;
   } // Fim do metodo camadaFisicaReceptoraDecodificacaoManchester
 
@@ -67,7 +67,7 @@ public class CamadaFisicaReceptora {
   * Retorno: quadro decodificado.
   *********************************************************************/
   public int[] camadaFisicaReceptoraDecodificacaoManchesterDiferencial(int[] fluxoBrutoDeBits) {
-    // TODO: implementar a decodificacao Manchester diferencial.
+
     return null;
   } // Fim do metodo camadaFisicaReceptoraDecodificacaoManchesterDiferencial
 

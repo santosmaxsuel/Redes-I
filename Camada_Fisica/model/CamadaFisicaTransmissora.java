@@ -9,6 +9,8 @@
 
 package model;
 
+import java.util.Arrays;
+
 import controller.ControllerInicial;
 
 public class CamadaFisicaTransmissora {
@@ -58,8 +60,48 @@ public class CamadaFisicaTransmissora {
   * Retorno: fluxo bruto de bits codificado.
   *********************************************************************/
   public int[] camadaFisicaTransmissoraCodificacaoManchester(int[] quadro) {
-    // TODO: implementar a codificacao Manchester.
-    return null;
+    int[] fluxoDeBits = new int[quadro.length * 2]; // A cod. Manchester possui o dobro de banda da binaria
+
+    int indiceDoQuadro = 0;
+    int indiceDoFluxo = 0;
+    int deslocamentoQuadro = 31;
+    int deslocamentoFluxo = 31;
+
+    for (int i = 0; i < quadro.length * 32; i++) {
+      if (i % 32 == 0 && i != 0) {
+        indiceDoQuadro++;
+        deslocamentoQuadro = 31;
+      }
+
+      if (i % 16 == 0 & i != 0) {
+        indiceDoFluxo++;
+        deslocamentoFluxo = 31;
+      }
+
+      if (i % 8 == 0 && i != 0) {
+        int proximoCaractere = (quadro[indiceDoQuadro] >>> (deslocamentoQuadro - 7)) & 255; // 11111111
+
+        if (proximoCaractere == 0) {
+          break;
+        }
+      }
+
+      int bit = (quadro[indiceDoQuadro] >>> deslocamentoQuadro) & 1;
+
+      fluxoDeBits[indiceDoFluxo] |= bit << deslocamentoFluxo;
+      fluxoDeBits[indiceDoFluxo] |= (1 - bit) << (deslocamentoFluxo - 1);
+
+      deslocamentoQuadro--;
+      deslocamentoFluxo -= 2;
+    }
+
+    int quantidadeDeInteiros = fluxoDeBits.length;
+
+    while (quantidadeDeInteiros > 0 && fluxoDeBits[quantidadeDeInteiros - 1] == 0) {
+      quantidadeDeInteiros--;
+    }
+
+    return Arrays.copyOf(fluxoDeBits, quantidadeDeInteiros);
   } // Fim do metodo camadaFisicaTransmissoraCodificacaoManchester
 
   /*********************************************************************
@@ -69,7 +111,7 @@ public class CamadaFisicaTransmissora {
   * Retorno: fluxo bruto de bits codificado.
   *********************************************************************/
   public int[] camadaFisicaTransmissoraCodificacaoManchesterDiferencial(int[] quadro) {
-    // TODO: implementar a codificacao Manchester diferencial.
+
     return null;
   } // Fim do metodo camadaFisicaTransmissoraCodificacaoManchesterDiferencial
 
