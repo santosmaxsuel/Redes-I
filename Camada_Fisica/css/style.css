@@ -2,22 +2,8 @@
   -fx-font-family: "Arial";
 }
 
-.botao-imagem {
-  -fx-background-color: transparent;
-  -fx-background-insets: 0;
-  -fx-background-radius: 0;
-  -fx-padding: 0;
+.botao-imagem-view {
   -fx-cursor: hand;
-}
-
-.botao-imagem:focused {
-  -fx-background-color: transparent;
-  -fx-focus-color: transparent;
-  -fx-faint-focus-color: transparent;
-}
-
-.botao-imagem:pressed {
-  -fx-opacity: 0.75;
 }
 
 .botao-transparente {
@@ -42,14 +28,6 @@
   -fx-text-fill: white;
 }
 
-.mensagem-ok {
-  -fx-text-fill: #25D366;
-}
-
-.mensagem-erro {
-  -fx-text-fill: #ff6b6b;
-}
-
 .campo-mensagem {
   -fx-background-color: transparent;
   -fx-border-color: transparent;
@@ -66,8 +44,9 @@
   -fx-faint-focus-color: transparent;
 }
 
-.painel-fluxo {
-  -fx-background-color: transparent;
+.mensagem-chat {
+  -fx-font-size: 10px;
+  -fx-text-fill: #303030;
 }
 
 .rotulo-pequeno {
@@ -77,9 +56,29 @@
 }
 
 .codificacao-selecionada {
+  -fx-background-color: rgba(255, 255, 255, 0.10);
+  -fx-background-radius: 10;
+  -fx-border-color: #25D366;
+  -fx-border-radius: 10;
+  -fx-border-width: 1.5px;
   -fx-font-size: 11px;
   -fx-font-weight: bold;
   -fx-text-fill: #25D366;
+  -fx-padding: 3 8 3 8;
+}
+
+.fluxo-bits {
+  -fx-font-family: "Monospaced";
+  -fx-font-size: 11px;
+  -fx-text-fill: #303030;
+  -fx-background-color: white;
+  -fx-border-color: transparent;
+  -fx-focus-color: transparent;
+  -fx-faint-focus-color: transparent;
+}
+
+.fluxo-bits .content {
+  -fx-background-color: white;
 }
 
 .slider-velocidade .track {
