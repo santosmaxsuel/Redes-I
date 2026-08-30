@@ -12,11 +12,17 @@ package controller;
 import java.net.URL;
 import java.util.ResourceBundle;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
+import javafx.stage.Stage;
 import model.AplicacaoReceptora;
 import model.AplicacaoTransmissora;
 
@@ -26,10 +32,25 @@ public class ControllerPrincipal implements Initializable {
   private TextField campoMensagem;
 
   @FXML
+  private Label codificacaoSelecionada;
+
+  @FXML
+  private Label textoMensagemTransmissor;
+
+  @FXML
   private Label textoMensagemReceptor;
 
   @FXML
+  private ImageView fundoMensagemTransmissor;
+
+  @FXML
   private ImageView fundoMensagemReceptor;
+
+  @FXML
+  private ImageView botaoVoltar;
+
+  @FXML
+  private TextArea textoFluxoBits;
 
   public static AplicacaoReceptora aplicacaoReceptora;
 
@@ -41,12 +62,24 @@ public class ControllerPrincipal implements Initializable {
   *********************************************************************/
   @FXML
   public void enviar(MouseEvent evento) {
+    if (ControllerInicial.getTipoDeCodificacao() != 0) {
+      textoFluxoBits.setText("Codificacao ainda nao implementada nesta etapa.");
+      return;
+    }
+
     if (!campoMensagem.getText().isEmpty()) {
       String mensagem = campoMensagem.getText();
       campoMensagem.clear();
 
-      AplicacaoTransmissora aplicacaoTransmissora = new AplicacaoTransmissora();
+      textoFluxoBits.clear();
+      textoMensagemTransmissor.setText(mensagem);
+      fundoMensagemTransmissor.setVisible(true);
+      textoMensagemTransmissor.setVisible(true);
 
+      fundoMensagemReceptor.setVisible(false);
+      textoMensagemReceptor.setVisible(false);
+
+      AplicacaoTransmissora aplicacaoTransmissora = new AplicacaoTransmissora();
       aplicacaoTransmissora.aplicacaoTransmissora(mensagem);
     }
   } // Fim do metodo enviar
@@ -59,7 +92,12 @@ public class ControllerPrincipal implements Initializable {
   *********************************************************************/
   @FXML
   public void voltar(MouseEvent evento) throws Exception {
-    // TODO: carregar a tela inicial.
+    Parent raiz = FXMLLoader.load(getClass().getResource("/view/TelaInicial.fxml"));
+    Scene cena = new Scene(raiz);
+    Stage palco = (Stage) botaoVoltar.getScene().getWindow();
+
+    palco.setScene(cena);
+    palco.centerOnScreen();
   } // Fim do metodo voltar
 
   /*********************************************************************
@@ -71,16 +109,56 @@ public class ControllerPrincipal implements Initializable {
   @Override
   public void initialize(URL localizacao, ResourceBundle recursos) {
     aplicacaoReceptora = new AplicacaoReceptora(textoMensagemReceptor, fundoMensagemReceptor);
+    atualizarTextoCodificacao();
   } // Fim do metodo initialize
 
+  /*********************************************************************
+  * Metodo: atualizarTextoCodificacao
+  * Funcao: mostrar na tela a codificacao escolhida na tela inicial.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  private void atualizarTextoCodificacao() {
+    switch (ControllerInicial.getTipoDeCodificacao()) {
+      case 0:
+        codificacaoSelecionada.setText("BINARIA");
+        break;
+      case 1:
+        codificacaoSelecionada.setText("MANCHESTER");
+        break;
+      case 2:
+        codificacaoSelecionada.setText("MANCHESTER DIFERENCIAL");
+        break;
+      default:
+        codificacaoSelecionada.setText("NAO SELECIONADA");
+        break;
+    }
+  } // Fim do metodo atualizarTextoCodificacao
+
+  /*********************************************************************
+  * Metodo: aumentarBotao
+  * Funcao: aumentar levemente o elemento quando o mouse passa sobre ele.
+  * Parametros: evento = evento do mouse.
+  * Retorno: void.
+  *********************************************************************/
   @FXML
   public void aumentarBotao(MouseEvent evento) {
-    // TODO: implementar efeito do botao.
-  }
+    Node botao = (Node) evento.getSource();
+    botao.setScaleX(1.05);
+    botao.setScaleY(1.05);
+  } // Fim do metodo aumentarBotao
 
+  /*********************************************************************
+  * Metodo: restaurarBotao
+  * Funcao: restaurar o tamanho original do elemento.
+  * Parametros: evento = evento do mouse.
+  * Retorno: void.
+  *********************************************************************/
   @FXML
   public void restaurarBotao(MouseEvent evento) {
-    // TODO: restaurar tamanho do botao.
-  }
+    Node botao = (Node) evento.getSource();
+    botao.setScaleX(1.0);
+    botao.setScaleY(1.0);
+  }//fim do metodo restaurarBotao
 
 } // Fim da classe ControllerPrincipal
