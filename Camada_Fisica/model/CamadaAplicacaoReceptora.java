@@ -9,6 +9,8 @@
 
 package model;
 
+import controller.ControllerPrincipal;
+
 public class CamadaAplicacaoReceptora {
 
   /*********************************************************************
@@ -46,8 +48,7 @@ public class CamadaAplicacaoReceptora {
       quantidadeDeBitsDoCaracter = 0;
     }
 
-    AplicacaoReceptora aplicacaoReceptora = new AplicacaoReceptora();
-    aplicacaoReceptora.aplicacaoReceptora(mensagem.toString());
+    ControllerPrincipal.aplicacaoReceptora.aplicacaoReceptora(mensagem.toString());
   } // Fim do metodo camadaAplicacaoReceptora
 
 } // Fim da classe CamadaAplicacaoReceptora

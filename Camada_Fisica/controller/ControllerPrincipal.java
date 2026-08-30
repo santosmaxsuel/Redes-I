@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 29/08/2026
+* Ultima alteracao.: 30/08/2026
 * Nome.............: ControllerPrincipal.java
 * Funcao...........: Controlar a tela principal da simulacao.
 *********************************************************************/
@@ -13,14 +13,25 @@ import java.net.URL;
 import java.util.ResourceBundle;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
+import model.AplicacaoReceptora;
 import model.AplicacaoTransmissora;
 
 public class ControllerPrincipal implements Initializable {
 
   @FXML
   private TextField campoMensagem;
+
+  @FXML
+  private Label textoMensagemReceptor;
+
+  @FXML
+  private ImageView fundoMensagemReceptor;
+
+  public static AplicacaoReceptora aplicacaoReceptora;
 
   /*********************************************************************
   * Metodo: enviar
@@ -38,7 +49,7 @@ public class ControllerPrincipal implements Initializable {
 
       aplicacaoTransmissora.aplicacaoTransmissora(mensagem);
     }
-  }//fim do metodo enviar
+  } // Fim do metodo enviar
 
   /*********************************************************************
   * Metodo: voltar
@@ -49,7 +60,7 @@ public class ControllerPrincipal implements Initializable {
   @FXML
   public void voltar(MouseEvent evento) throws Exception {
     // TODO: carregar a tela inicial.
-  }//fim do metodo voltar
+  } // Fim do metodo voltar
 
   /*********************************************************************
   * Metodo: initialize
@@ -59,8 +70,8 @@ public class ControllerPrincipal implements Initializable {
   *********************************************************************/
   @Override
   public void initialize(URL localizacao, ResourceBundle recursos) {
-    // TODO: inicializar a tela.
-  }//fim do metodo initialize
+    aplicacaoReceptora = new AplicacaoReceptora(textoMensagemReceptor, fundoMensagemReceptor);
+  } // Fim do metodo initialize
 
   @FXML
   public void aumentarBotao(MouseEvent evento) {
@@ -72,4 +83,4 @@ public class ControllerPrincipal implements Initializable {
     // TODO: restaurar tamanho do botao.
   }
 
-}//fim da classe ControllerPrincipal
+} // Fim da classe ControllerPrincipal
