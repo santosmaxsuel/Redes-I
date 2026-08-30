@@ -18,8 +18,24 @@ public class CamadaFisicaReceptora {
   * Retorno: void.
   *********************************************************************/
   public void camadaFisicaReceptora(int[] fluxoBrutoDeBits) {
-    // TODO: escolher a decodificacao e chamar a camada de aplicacao receptora.
-  }//fim do metodo camadaFisicaReceptora
+    int tipoDeDecodificacao = 0;
+    int[] quadro = null;
+
+    switch (tipoDeDecodificacao) {
+      case 0:
+        quadro = camadaFisicaReceptoraDecodificacaoBinaria(fluxoBrutoDeBits);
+        break;
+      case 1:
+        quadro = camadaFisicaReceptoraDecodificacaoManchester(fluxoBrutoDeBits);
+        break;
+      case 2:
+        quadro = camadaFisicaReceptoraDecodificacaoManchesterDiferencial(fluxoBrutoDeBits);
+        break;
+    }
+
+    CamadaAplicacaoReceptora camadaAplicacaoReceptora = new CamadaAplicacaoReceptora();
+    camadaAplicacaoReceptora.camadaAplicacaoReceptora(quadro);
+  } // Fim do metodo camadaFisicaReceptora
 
   /*********************************************************************
   * Metodo: camadaFisicaReceptoraDecodificacaoBinaria
