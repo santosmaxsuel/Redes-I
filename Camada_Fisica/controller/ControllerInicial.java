@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 28/08/2026
+* Ultima alteracao.: 30/08/2026
 * Nome.............: ControllerInicial.java
 * Funcao...........: Controlar a tela de escolha da codificacao.
 *********************************************************************/
@@ -12,10 +12,35 @@ package controller;
 import java.net.URL;
 import java.util.ResourceBundle;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.Node;
+import javafx.stage.Stage;
 
 public class ControllerInicial implements Initializable {
+
+  @FXML
+  private ImageView botaoBinaria;
+
+  @FXML
+  private ImageView botaoManchester;
+
+  @FXML
+  private ImageView botaoManchesterDiferencial;
+
+  @FXML
+  private ImageView botaoIniciar;
+
+  @FXML
+  private ImageView botaoSair;
+
+  @FXML
+  private Label mensagemSelecao;
 
   private static int tipoDeCodificacao = -1;
 
@@ -27,8 +52,27 @@ public class ControllerInicial implements Initializable {
   *********************************************************************/
   @FXML
   public void selecionarCodificacao(MouseEvent evento) {
-    // TODO: implementar a selecao da codificacao.
-  }//fim do metodo selecionarCodificacao
+    ImageView botaoSelecionado = (ImageView) evento.getSource();
+
+    botaoBinaria.setOpacity(0.60);
+    botaoManchester.setOpacity(0.60);
+    botaoManchesterDiferencial.setOpacity(0.60);
+
+    if (botaoSelecionado == botaoBinaria) {
+      tipoDeCodificacao = 0;
+      mensagemSelecao.setText("Codificacao Binaria selecionada");
+    }
+    else if (botaoSelecionado == botaoManchester) {
+      tipoDeCodificacao = 1;
+      mensagemSelecao.setText("Codificacao Manchester selecionada");
+    }
+    else if (botaoSelecionado == botaoManchesterDiferencial) {
+      tipoDeCodificacao = 2;
+      mensagemSelecao.setText("Codificacao Manchester Diferencial selecionada");
+    }
+
+    botaoSelecionado.setOpacity(1.0);
+  } // Fim do metodo selecionarCodificacao
 
   /*********************************************************************
   * Metodo: iniciar
@@ -38,8 +82,18 @@ public class ControllerInicial implements Initializable {
   *********************************************************************/
   @FXML
   public void iniciar(MouseEvent evento) throws Exception {
-    // TODO: carregar a tela principal.
-  }//fim do metodo iniciar
+    if (tipoDeCodificacao == -1) {
+      mensagemSelecao.setText("Selecione uma codificacao antes de iniciar");
+      return;
+    }
+
+    Parent raiz = FXMLLoader.load(getClass().getResource("/view/Simulacao.fxml"));
+    Scene cena = new Scene(raiz);
+    Stage palco = (Stage) botaoIniciar.getScene().getWindow();
+
+    palco.setScene(cena);
+    palco.centerOnScreen();
+  } // Fim do metodo iniciar
 
   /*********************************************************************
   * Metodo: fechar
@@ -49,8 +103,9 @@ public class ControllerInicial implements Initializable {
   *********************************************************************/
   @FXML
   public void fechar(MouseEvent evento) {
-    // TODO: fechar a aplicacao.
-  }//fim do metodo fechar
+    Stage palco = (Stage) botaoSair.getScene().getWindow();
+    palco.close();
+  } // Fim do metodo fechar
 
   /*********************************************************************
   * Metodo: getTipoDeCodificacao
@@ -60,7 +115,7 @@ public class ControllerInicial implements Initializable {
   *********************************************************************/
   public static int getTipoDeCodificacao() {
     return tipoDeCodificacao;
-  }//fim do metodo getTipoDeCodificacao
+  } // Fim do metodo getTipoDeCodificacao
 
   /*********************************************************************
   * Metodo: initialize
@@ -70,17 +125,35 @@ public class ControllerInicial implements Initializable {
   *********************************************************************/
   @Override
   public void initialize(URL localizacao, ResourceBundle recursos) {
-    // TODO: inicializar a tela.
-  }//fim do metodo initialize
+    botaoBinaria.setOpacity(1.0);
+    botaoManchester.setOpacity(1.0);
+    botaoManchesterDiferencial.setOpacity(1.0);
+  } // Fim do metodo initialize
 
+  /*********************************************************************
+  * Metodo: aumentarBotao
+  * Funcao: aumentar levemente o elemento quando o mouse passa sobre ele.
+  * Parametros: evento = evento do mouse.
+  * Retorno: void.
+  *********************************************************************/
   @FXML
   public void aumentarBotao(MouseEvent evento) {
-    // TODO: implementar efeito do botao.
-  }
+    Node botao = (Node) evento.getSource();
+    botao.setScaleX(1.05);
+    botao.setScaleY(1.05);
+  } // Fim do metodo aumentarBotao
 
+  /*********************************************************************
+  * Metodo: restaurarBotao
+  * Funcao: restaurar o tamanho original do elemento.
+  * Parametros: evento = evento do mouse.
+  * Retorno: void.
+  *********************************************************************/
   @FXML
   public void restaurarBotao(MouseEvent evento) {
-    // TODO: restaurar tamanho do botao.
-  }
+    Node botao = (Node) evento.getSource();
+    botao.setScaleX(1.0);
+    botao.setScaleY(1.0);
+  } // Fim do metodo restaurarBotao
 
-}//fim da classe ControllerInicial
+} // Fim da classe ControllerInicial
