@@ -46,8 +46,7 @@ public class CamadaFisicaTransmissora {
   * Retorno: fluxo bruto de bits codificado.
   *********************************************************************/
   public int[] camadaFisicaTransmissoraCodificacaoBinaria(int[] quadro) {
-    // TODO: implementar a codificacao binaria.
-    return null;
+    return quadro;
   } // Fim do metodo camadaFisicaTransmissoraCodificacaoBinaria
 
   /*********************************************************************
