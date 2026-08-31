@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 30/08/2026
+* Ultima alteracao.: 31/08/2026
 * Nome.............: ControllerPrincipal.java
 * Funcao...........: Controlar a tela principal da simulacao.
 *********************************************************************/
@@ -62,8 +62,8 @@ public class ControllerPrincipal implements Initializable {
   *********************************************************************/
   @FXML
   public void enviar(MouseEvent evento) {
-    if (ControllerInicial.getTipoDeCodificacao() != 0) {
-      textoFluxoBits.setText("Codificacao ainda nao implementada nesta etapa.");
+    if (ControllerInicial.getTipoDeCodificacao() == 2) {
+      textoFluxoBits.setText("Codificacao Manchester Diferencial ainda nao implementada.");
       return;
     }
 

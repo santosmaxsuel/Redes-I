@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 30/08/2026
+* Ultima alteracao.: 31/08/2026
 * Nome.............: CamadaFisicaReceptora.java
 * Funcao...........: Simular a camada fisica receptora.
 *********************************************************************/
@@ -56,8 +56,34 @@ public class CamadaFisicaReceptora {
   * Retorno: quadro decodificado.
   *********************************************************************/
   public int[] camadaFisicaReceptoraDecodificacaoManchester(int[] fluxoBrutoDeBits) {
+    int quantidadeDeInteiros = (int) Math.ceil(fluxoBrutoDeBits.length / 2.0);
+    int[] quadro = new int[quantidadeDeInteiros];
 
-    return null;
+    int indiceDoFluxo = 0;
+    int indiceDoQuadro = 0;
+    int deslocamentoFluxo = 31;
+    int deslocamentoQuadro = 31;
+
+    for (int i = 0; i < fluxoBrutoDeBits.length * 16; i++) {
+      if (i % 16 == 0 && i != 0) {
+        indiceDoFluxo++;
+        deslocamentoFluxo = 31;
+      }
+
+      if (i % 32 == 0 && i != 0) {
+        indiceDoQuadro++;
+        deslocamentoQuadro = 31;
+      }
+
+      int bit = (fluxoBrutoDeBits[indiceDoFluxo] >>> deslocamentoFluxo) & 1;
+
+      quadro[indiceDoQuadro] |= bit << deslocamentoQuadro;
+
+      deslocamentoFluxo -= 2;
+      deslocamentoQuadro--;
+    }
+
+    return quadro;
   } // Fim do metodo camadaFisicaReceptoraDecodificacaoManchester
 
   /*********************************************************************
