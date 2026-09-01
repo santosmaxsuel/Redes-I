@@ -112,8 +112,57 @@ public class CamadaFisicaTransmissora {
   * Retorno: fluxo bruto de bits codificado.
   *********************************************************************/
   public int[] camadaFisicaTransmissoraCodificacaoManchesterDiferencial(int[] quadro) {
+    int[] fluxoDeBits = new int[quadro.length * 2];
 
-    return null;
+    int indiceDoQuadro = 0;
+    int indiceDoFluxo = 0;
+    int deslocamentoQuadro = 31;
+    int deslocamentoFluxo = 31;
+    int sinalAnterior = 1; // Representa o nivel em que terminou o sinal anterior. Inicialmente 1
+
+    for (int i = 0; i < quadro.length * 32; i++) {
+      if (i % 32 == 0 && i != 0) {
+        indiceDoQuadro++;
+        deslocamentoQuadro = 31;
+      }
+
+      if (i % 16 == 0 && i != 0) {
+        indiceDoFluxo++;
+        deslocamentoFluxo = 31;
+      }
+
+      if (i % 8 == 0 && i != 0) {
+        int proximoCaractere = (quadro[indiceDoQuadro] >>> (deslocamentoQuadro - 7)) & 255;
+
+        if (proximoCaractere == 0) {
+          break;
+        }
+      }
+
+      int bit = (quadro[indiceDoQuadro] >>> deslocamentoQuadro) & 1;
+
+      if (bit == 1) {
+        fluxoDeBits[indiceDoFluxo] |= sinalAnterior << deslocamentoFluxo;
+        fluxoDeBits[indiceDoFluxo] |= (1 - sinalAnterior) << (deslocamentoFluxo - 1);
+
+        sinalAnterior = 1 - sinalAnterior;
+      }
+      else {
+        fluxoDeBits[indiceDoFluxo] |= (1 - sinalAnterior) << (deslocamentoFluxo);
+        fluxoDeBits[indiceDoFluxo] |= sinalAnterior << (deslocamentoFluxo - 1);
+      }
+
+      deslocamentoQuadro--;
+      deslocamentoFluxo -= 2;
+    }
+
+    int quantidadeDeInteiros = fluxoDeBits.length;
+
+    while (quantidadeDeInteiros > 0 && fluxoDeBits[quantidadeDeInteiros - 1] == 0) {
+      quantidadeDeInteiros--;
+    }
+
+    return Arrays.copyOf(fluxoDeBits, quantidadeDeInteiros);
   } // Fim do metodo camadaFisicaTransmissoraCodificacaoManchesterDiferencial
 
 } // Fim da classe CamadaFisicaTransmissora
