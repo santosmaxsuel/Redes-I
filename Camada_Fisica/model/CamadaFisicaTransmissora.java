@@ -12,6 +12,7 @@ package model;
 import java.util.Arrays;
 
 import controller.ControllerInicial;
+import controller.ControllerPrincipal;
 
 public class CamadaFisicaTransmissora {
 
@@ -38,6 +39,9 @@ public class CamadaFisicaTransmissora {
         fluxoDeBits = camadaFisicaTransmissoraCodificacaoManchesterDiferencial(quadro);
         break;
     }
+
+    String fluxoDeBitsEmTexto = converterFluxoDeBitsParaTexto(fluxoDeBits);
+    ControllerPrincipal.atualizarFluxoDeBits(fluxoDeBitsEmTexto);
 
     MeioDeComunicacao meioDeComunicacao = new MeioDeComunicacao();
     meioDeComunicacao.meioDeComunicacao(fluxoDeBits);
@@ -164,5 +168,40 @@ public class CamadaFisicaTransmissora {
 
     return Arrays.copyOf(fluxoDeBits, quantidadeDeInteiros);
   } // Fim do metodo camadaFisicaTransmissoraCodificacaoManchesterDiferencial
+
+  /*********************************************************************
+  * Metodo: converterFluxoDeBitsParaTexto
+  * Funcao: converter o fluxo bruto de bits para texto exibido na interface.
+  * Parametros: fluxoDeBits = fluxo codificado pela camada fisica.
+  * Retorno: representacao textual dos bits do fluxo.
+  *********************************************************************/
+  private String converterFluxoDeBitsParaTexto(int[] fluxoDeBits) {
+    StringBuilder textoFluxoDeBits = new StringBuilder();
+
+    int indiceDoFluxo = 0;
+    int deslocamento = 31;
+
+    for (int i = 0; i < fluxoDeBits.length * 32; i++) {
+      if (i % 32 == 0 && i != 0) {
+        indiceDoFluxo++;
+        deslocamento = 31;
+      }
+
+      if (i % 8 == 0) {
+        int proximoGrupoDeBits = (fluxoDeBits[indiceDoFluxo] >>> (deslocamento - 7)) & 255;
+
+        if (proximoGrupoDeBits == 0) {
+          break;
+        }
+      }
+
+      int bit = (fluxoDeBits[indiceDoFluxo] >>> deslocamento) & 1;
+
+      textoFluxoDeBits.append(bit);
+      deslocamento--;
+    }
+
+    return textoFluxoDeBits.toString();
+  } // Fim do metodo converterFluxoDeBitsParaTexto
 
 } // Fim da classe CamadaFisicaTransmissora

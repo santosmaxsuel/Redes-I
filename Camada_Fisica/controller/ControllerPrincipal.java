@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 01/09/2026
+* Ultima alteracao.: 02/09/2026
 * Nome.............: ControllerPrincipal.java
 * Funcao...........: Controlar a tela principal da simulacao.
 *********************************************************************/
@@ -54,6 +54,8 @@ public class ControllerPrincipal implements Initializable {
 
   public static AplicacaoReceptora aplicacaoReceptora;
 
+  private static ControllerPrincipal instancia;
+
   /*********************************************************************
   * Metodo: enviar
   * Funcao: iniciar o fluxo de transmissao da mensagem.
@@ -88,6 +90,7 @@ public class ControllerPrincipal implements Initializable {
   @FXML
   public void voltar(MouseEvent evento) throws Exception {
     Parent raiz = FXMLLoader.load(getClass().getResource("/view/TelaInicial.fxml"));
+
     Scene cena = new Scene(raiz);
     Stage palco = (Stage) botaoVoltar.getScene().getWindow();
 
@@ -103,9 +106,24 @@ public class ControllerPrincipal implements Initializable {
   *********************************************************************/
   @Override
   public void initialize(URL localizacao, ResourceBundle recursos) {
+    instancia = this;
+
     aplicacaoReceptora = new AplicacaoReceptora(textoMensagemReceptor, fundoMensagemReceptor);
+
     atualizarTextoCodificacao();
   } // Fim do metodo initialize
+
+  /*********************************************************************
+  * Metodo: atualizarFluxoDeBits
+  * Funcao: mostrar na interface o fluxo bruto de bits codificado.
+  * Parametros: fluxoDeBits = representacao textual do fluxo.
+  * Retorno: void.
+  *********************************************************************/
+  public static void atualizarFluxoDeBits(String fluxoDeBits) {
+    if (instancia != null) {
+      instancia.textoFluxoBits.setText(fluxoDeBits);
+    }
+  } // Fim do metodo atualizarFluxoDeBits
 
   /*********************************************************************
   * Metodo: atualizarTextoCodificacao
