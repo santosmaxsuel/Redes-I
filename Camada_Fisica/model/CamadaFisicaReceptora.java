@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 31/08/2026
+* Ultima alteracao.: 02/08/2026
 * Nome.............: CamadaFisicaReceptora.java
 * Funcao...........: Simular a camada fisica receptora.
 *********************************************************************/
@@ -93,8 +93,47 @@ public class CamadaFisicaReceptora {
   * Retorno: quadro decodificado.
   *********************************************************************/
   public int[] camadaFisicaReceptoraDecodificacaoManchesterDiferencial(int[] fluxoBrutoDeBits) {
+    int quantidadeDeInteiros = (int) Math.ceil(fluxoBrutoDeBits.length / 2.0);
 
-    return null;
+    int[] quadro = new int[quantidadeDeInteiros];
+
+    int indiceDoFluxo = 0;
+    int indiceDoQuadro = 0;
+    int deslocamentoFluxo = 31;
+    int deslocamentoQuadro = 31;
+    int sinalAnterior = 1;
+
+    for (int i = 0; i < fluxoBrutoDeBits.length * 16; i++) {
+      if (i % 16 == 0 && i != 0) {
+        indiceDoFluxo++;
+        deslocamentoFluxo = 31;
+      }
+
+      if (i % 32 == 0 && i != 0) {
+        indiceDoQuadro = 0;
+        deslocamentoQuadro = 31;
+      }
+
+      if (i % 8 == 0 && i != 0) {
+        int proximoCaractere = (fluxoBrutoDeBits[indiceDoFluxo] >>> (deslocamentoFluxo - 7)) & 255;
+
+        if (proximoCaractere == 0) {
+          break;
+        }
+      }
+
+      int sinalAtual = (fluxoBrutoDeBits[indiceDoFluxo] >>> (deslocamentoFluxo & 1));
+
+      if (sinalAtual == sinalAnterior) {
+        quadro[indiceDoQuadro] |= 1 << deslocamentoQuadro;
+        sinalAnterior = 1 - sinalAnterior;
+      }
+
+      deslocamentoFluxo -= 2;
+      deslocamentoQuadro--;
+    }
+
+    return quadro;
   } // Fim do metodo camadaFisicaReceptoraDecodificacaoManchesterDiferencial
 
 } // Fim da classe CamadaFisicaReceptora
