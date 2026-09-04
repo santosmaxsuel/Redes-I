@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 03/09/2026
+* Ultima alteracao.: 04/09/2026
 * Nome.............: MeioDeComunicacao.java
 * Funcao...........: Simular o meio de comunicacao entre transmissor e receptor.
 *********************************************************************/
@@ -16,44 +16,32 @@ public class MeioDeComunicacao {
 
   /*********************************************************************
   * Metodo: meioDeComunicacao
-  * Funcao: transferir o fluxo bruto de bits do ponto A para o ponto B.
-  * Parametros: fluxoBrutoDeBits = bits recebidos da camada fisica transmissora.
+  * Funcao: transferir os bits e exibir os niveis fisicos A e B.
+  * Parametros: fluxoBrutoDeBits = fluxo codificado em inteiros;
+  * fluxoDeBits = array contendo um bit em cada posicao;
+  * fluxoDeSinais = array contendo A para alto e B para baixo.
   * Retorno: void.
   *********************************************************************/
-  public void meioDeComunicacao(int[] fluxoBrutoDeBits) {
-    int[] fluxoBrutoDeBitsPontoA = fluxoBrutoDeBits;
+  public void meioDeComunicacao(int[] fluxoBrutoDeBits, int[] fluxoDeBits, char[] fluxoDeSinais) {
     int[] fluxoBrutoDeBitsPontoB = new int[fluxoBrutoDeBits.length];
 
     ControllerPrincipal.bloquearControlesDuranteTransmissao();
 
-    Thread transmissao = new Thread(() -> {
-      int indiceDoFluxo = 0;
-      int deslocamento = 31;
-      int sinalAnterior = -1;
+    Thread transmissao = new Thread(() -> {char sinalAnterior = ' ';
 
-      for (int i = 0; i < fluxoBrutoDeBitsPontoA.length * 32; i++) {
-        if (i % 32 == 0 && i != 0) {
-          indiceDoFluxo++;
-          deslocamento = 31;
-        }
-
-        if (i % 8 == 0) {
-          int proximoGrupoDeBits = (fluxoBrutoDeBitsPontoA[indiceDoFluxo] >>> (deslocamento - 7)) & 255;
-
-          if (proximoGrupoDeBits == 0) {
-            break;
-          }
-        }
-
-        int bit = (fluxoBrutoDeBitsPontoA[indiceDoFluxo] >>> deslocamento) & 1;
+      for (int i = 0; i < fluxoDeBits.length; i++) {
+        int indiceDoFluxo = i / 32;
+        int deslocamento = 31 - (i % 32);
+        int bit = fluxoDeBits[i];
 
         fluxoBrutoDeBitsPontoB[indiceDoFluxo] |= bit << deslocamento;
 
-        ControllerPrincipal.deslocarSinal();
-        ControllerPrincipal.atualizarSinal(bit, sinalAnterior);
+        char sinalAtual = fluxoDeSinais[i];
 
-        sinalAnterior = bit;
-        deslocamento--;
+        ControllerPrincipal.deslocarSinal();
+        ControllerPrincipal.atualizarSinal(sinalAtual, sinalAnterior);
+
+        sinalAnterior = sinalAtual;
 
         pausarTransmissao();
       }

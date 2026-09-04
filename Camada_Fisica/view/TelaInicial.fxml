@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
@@ -29,6 +30,8 @@
         <Image url="@../img/codificacao_manchester_diferencial_btn.png" />
       </image>
     </ImageView>
+
+    <Label fx:id="mensagemSelecao" alignment="CENTER" layoutX="363.0" layoutY="425.0" prefHeight="24.0" prefWidth="500.0" styleClass="mensagem-selecao" />
 
     <ImageView fx:id="botaoIniciar" fitHeight="50.0" fitWidth="181.0" layoutX="523.0" layoutY="557.0" onMouseClicked="#iniciar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" pickOnBounds="true" preserveRatio="false" styleClass="botao-imagem-view">
       <image>

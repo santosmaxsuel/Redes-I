@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 03/09/2026
+* Ultima alteracao.: 04/09/2026
 * Nome.............: ControllerPrincipal.java
 * Funcao...........: Controlar a tela principal da simulacao.
 *********************************************************************/
@@ -343,17 +343,19 @@ public class ControllerPrincipal implements Initializable {
 
   /*********************************************************************
   * Metodo: atualizarSinal
-  * Funcao: inserir o novo bit na primeira posicao da onda.
-  * Parametros: bit = bit transmitido; sinalAnterior = bit anterior.
+  * Funcao: inserir o novo nivel fisico na primeira posicao da onda.
+  * Parametros: sinalAtual = A para alto ou B para baixo;
+  * sinalAnterior = nivel fisico transmitido anteriormente.
   * Retorno: void.
   *********************************************************************/
-  public static void atualizarSinal(int bit, int sinalAnterior) {
+  public static void atualizarSinal(char sinalAtual, char sinalAnterior) {
     if (instancia != null) {
       Platform.runLater(() -> {
-        instancia.sinaisAlto[0].setVisible(bit == 1);
-        instancia.sinaisBaixo[0].setVisible(bit == 0);
+        instancia.sinaisAlto[0].setVisible(sinalAtual == 'A');
+        instancia.sinaisBaixo[0].setVisible(sinalAtual == 'B');
+        instancia.sinaisTransicao[0].setVisible(false);
 
-        if (sinalAnterior != -1 && bit != sinalAnterior) {
+        if (sinalAnterior != ' ' && sinalAtual != sinalAnterior) {
           instancia.sinaisTransicao[0].setVisible(true);
         }
       });

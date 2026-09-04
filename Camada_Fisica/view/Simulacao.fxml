@@ -19,7 +19,7 @@
 
     <TextField fx:id="campoMensagem" layoutX="193.0" layoutY="501.0" prefHeight="22.0" prefWidth="90.0" promptText="Mensagem" styleClass="campo-mensagem" />
 
-    <Button layoutX="334.0" layoutY="494.0" onMouseClicked="#enviar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" prefHeight="35.0" prefWidth="31.0" styleClass="botao-transparente" />
+    <Button fx:id="botaoEnviar" layoutX="334.0" layoutY="494.0" onMouseClicked="#enviar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" prefHeight="35.0" prefWidth="31.0" styleClass="botao-transparente" />
 
     <ImageView fx:id="fundoMensagemTransmissor" fitHeight="35.0" fitWidth="155.0" layoutX="205.0" layoutY="445.0" preserveRatio="false" visible="false">
       <image>
@@ -27,15 +27,15 @@
       </image>
     </ImageView>
 
-    <Label fx:id="textoMensagemTransmissor" layoutX="213.0" layoutY="452.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" />
+    <Label fx:id="textoMensagemTransmissor" layoutX="213.0" layoutY="452.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" wrapText="true" />
 
-    <ImageView fx:id="fundoMensagemReceptor" fitHeight="35.0" fitWidth="155.0" layoutX="445.0" layoutY="450.0" preserveRatio="false" visible="false">
+    <ImageView fx:id="fundoMensagemReceptor" fitHeight="35.0" fitWidth="155.0" layoutX="894.0" layoutY="445.0" preserveRatio="false" visible="false">
       <image>
         <Image url="@../img/mensagem_receptor.png" />
       </image>
     </ImageView>
 
-    <Label fx:id="textoMensagemReceptor" layoutX="902.0" layoutY="452.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" />
+    <Label fx:id="textoMensagemReceptor" layoutX="902.0" layoutY="452.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" wrapText="true" />
 
     <TextArea fx:id="textoFluxoBits" editable="false" focusTraversable="false" layoutX="497.0" layoutY="278.0" prefHeight="62.0" prefWidth="264.0" styleClass="fluxo-bits" wrapText="true" />
 
@@ -52,5 +52,39 @@
         <Image url="@../img/voltar_btn.png" />
       </image>
     </ImageView>
+
+    <!-- Oito posicoes do sinal no meio de comunicacao. -->
+    <ImageView fx:id="sinalAlto0" fitHeight="40.0" fitWidth="80.0" layoutX="320.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_alto.png" /></image></ImageView>
+    <ImageView fx:id="sinalBaixo0" fitHeight="96.0" fitWidth="80.0" layoutX="320.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_baixo.png" /></image></ImageView>
+
+    <ImageView fx:id="sinalAlto1" fitHeight="40.0" fitWidth="80.0" layoutX="400.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_alto.png" /></image></ImageView>
+    <ImageView fx:id="sinalBaixo1" fitHeight="96.0" fitWidth="80.0" layoutX="400.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_baixo.png" /></image></ImageView>
+
+    <ImageView fx:id="sinalAlto2" fitHeight="40.0" fitWidth="80.0" layoutX="480.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_alto.png" /></image></ImageView>
+    <ImageView fx:id="sinalBaixo2" fitHeight="96.0" fitWidth="80.0" layoutX="480.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_baixo.png" /></image></ImageView>
+
+    <ImageView fx:id="sinalAlto3" fitHeight="40.0" fitWidth="80.0" layoutX="560.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_alto.png" /></image></ImageView>
+    <ImageView fx:id="sinalBaixo3" fitHeight="96.0" fitWidth="80.0" layoutX="560.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_baixo.png" /></image></ImageView>
+
+    <ImageView fx:id="sinalAlto4" fitHeight="40.0" fitWidth="80.0" layoutX="640.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_alto.png" /></image></ImageView>
+    <ImageView fx:id="sinalBaixo4" fitHeight="96.0" fitWidth="80.0" layoutX="640.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_baixo.png" /></image></ImageView>
+
+    <ImageView fx:id="sinalAlto5" fitHeight="40.0" fitWidth="80.0" layoutX="720.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_alto.png" /></image></ImageView>
+    <ImageView fx:id="sinalBaixo5" fitHeight="96.0" fitWidth="80.0" layoutX="720.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_baixo.png" /></image></ImageView>
+
+    <ImageView fx:id="sinalAlto6" fitHeight="40.0" fitWidth="80.0" layoutX="800.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_alto.png" /></image></ImageView>
+    <ImageView fx:id="sinalBaixo6" fitHeight="96.0" fitWidth="80.0" layoutX="800.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_baixo.png" /></image></ImageView>
+
+    <ImageView fx:id="sinalAlto7" fitHeight="40.0" fitWidth="80.0" layoutX="880.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_alto.png" /></image></ImageView>
+    <ImageView fx:id="sinalBaixo7" fitHeight="96.0" fitWidth="80.0" layoutX="880.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_baixo.png" /></image></ImageView>
+
+    <!-- As transicoes ficam exatamente entre duas posicoes do sinal. -->
+    <ImageView fx:id="sinalTransicao0" fitHeight="60.0" fitWidth="4.0" layoutX="398.0" layoutY="585.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_de_transicao.png" /></image></ImageView>
+    <ImageView fx:id="sinalTransicao1" fitHeight="60.0" fitWidth="4.0" layoutX="478.0" layoutY="585.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_de_transicao.png" /></image></ImageView>
+    <ImageView fx:id="sinalTransicao2" fitHeight="60.0" fitWidth="4.0" layoutX="558.0" layoutY="585.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_de_transicao.png" /></image></ImageView>
+    <ImageView fx:id="sinalTransicao3" fitHeight="60.0" fitWidth="4.0" layoutX="638.0" layoutY="585.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_de_transicao.png" /></image></ImageView>
+    <ImageView fx:id="sinalTransicao4" fitHeight="60.0" fitWidth="4.0" layoutX="718.0" layoutY="585.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_de_transicao.png" /></image></ImageView>
+    <ImageView fx:id="sinalTransicao5" fitHeight="60.0" fitWidth="4.0" layoutX="798.0" layoutY="585.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_de_transicao.png" /></image></ImageView>
+    <ImageView fx:id="sinalTransicao6" fitHeight="60.0" fitWidth="4.0" layoutX="878.0" layoutY="585.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_de_transicao.png" /></image></ImageView>
   </children>
 </AnchorPane>
