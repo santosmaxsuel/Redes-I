@@ -53,7 +53,6 @@
       </image>
     </ImageView>
 
-    <!-- Oito posicoes do sinal no meio de comunicacao. -->
     <ImageView fx:id="sinalAlto0" fitHeight="40.0" fitWidth="80.0" layoutX="320.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_alto.png" /></image></ImageView>
     <ImageView fx:id="sinalBaixo0" fitHeight="96.0" fitWidth="80.0" layoutX="320.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_baixo.png" /></image></ImageView>
 
@@ -78,7 +77,6 @@
     <ImageView fx:id="sinalAlto7" fitHeight="40.0" fitWidth="80.0" layoutX="880.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_alto.png" /></image></ImageView>
     <ImageView fx:id="sinalBaixo7" fitHeight="96.0" fitWidth="80.0" layoutX="880.0" layoutY="548.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_baixo.png" /></image></ImageView>
 
-    <!-- As transicoes ficam exatamente entre duas posicoes do sinal. -->
     <ImageView fx:id="sinalTransicao0" fitHeight="60.0" fitWidth="4.0" layoutX="398.0" layoutY="585.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_de_transicao.png" /></image></ImageView>
     <ImageView fx:id="sinalTransicao1" fitHeight="60.0" fitWidth="4.0" layoutX="478.0" layoutY="585.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_de_transicao.png" /></image></ImageView>
     <ImageView fx:id="sinalTransicao2" fitHeight="60.0" fitWidth="4.0" layoutX="558.0" layoutY="585.0" mouseTransparent="true" preserveRatio="false" visible="false"><image><Image url="@../img/sinal_de_transicao.png" /></image></ImageView>
