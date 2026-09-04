@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 02/09/2026
+* Ultima alteracao.: 03/09/2026
 * Nome.............: ControllerPrincipal.java
 * Funcao...........: Controlar a tela principal da simulacao.
 *********************************************************************/
@@ -11,13 +11,16 @@ package controller;
 
 import java.net.URL;
 import java.util.ResourceBundle;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Slider;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
@@ -30,6 +33,9 @@ public class ControllerPrincipal implements Initializable {
 
   @FXML
   private TextField campoMensagem;
+
+  @FXML
+  private Button botaoEnviar;
 
   @FXML
   private Label codificacaoSelecionada;
@@ -52,9 +58,86 @@ public class ControllerPrincipal implements Initializable {
   @FXML
   private TextArea textoFluxoBits;
 
+  @FXML
+  private Slider controleVelocidade;
+
+  @FXML
+  private ImageView sinalAlto0;
+
+  @FXML
+  private ImageView sinalAlto1;
+
+  @FXML
+  private ImageView sinalAlto2;
+
+  @FXML
+  private ImageView sinalAlto3;
+
+  @FXML
+  private ImageView sinalAlto4;
+
+  @FXML
+  private ImageView sinalAlto5;
+
+  @FXML
+  private ImageView sinalAlto6;
+
+  @FXML
+  private ImageView sinalAlto7;
+
+  @FXML
+  private ImageView sinalBaixo0;
+
+  @FXML
+  private ImageView sinalBaixo1;
+
+  @FXML
+  private ImageView sinalBaixo2;
+
+  @FXML
+  private ImageView sinalBaixo3;
+
+  @FXML
+  private ImageView sinalBaixo4;
+
+  @FXML
+  private ImageView sinalBaixo5;
+
+  @FXML
+  private ImageView sinalBaixo6;
+
+  @FXML
+  private ImageView sinalBaixo7;
+
+  @FXML
+  private ImageView sinalTransicao0;
+
+  @FXML
+  private ImageView sinalTransicao1;
+
+  @FXML
+  private ImageView sinalTransicao2;
+
+  @FXML
+  private ImageView sinalTransicao3;
+
+  @FXML
+  private ImageView sinalTransicao4;
+
+  @FXML
+  private ImageView sinalTransicao5;
+
+  @FXML
+  private ImageView sinalTransicao6;
+
   public static AplicacaoReceptora aplicacaoReceptora;
 
   private static ControllerPrincipal instancia;
+  private static volatile long tempoEntreBits;
+
+  private ImageView[] sinaisAlto;
+  private ImageView[] sinaisBaixo;
+  private ImageView[] sinaisTransicao;
 
   /*********************************************************************
   * Metodo: enviar
@@ -75,6 +158,8 @@ public class ControllerPrincipal implements Initializable {
 
       fundoMensagemReceptor.setVisible(false);
       textoMensagemReceptor.setVisible(false);
+
+      limparSinal();
 
       AplicacaoTransmissora aplicacaoTransmissora = new AplicacaoTransmissora();
       aplicacaoTransmissora.aplicacaoTransmissora(mensagem);
@@ -108,9 +193,31 @@ public class ControllerPrincipal implements Initializable {
   public void initialize(URL localizacao, ResourceBundle recursos) {
     instancia = this;
 
-    aplicacaoReceptora = new AplicacaoReceptora(textoMensagemReceptor, fundoMensagemReceptor);
+    sinaisAlto = new ImageView[] {
+      sinalAlto0, sinalAlto1, sinalAlto2, sinalAlto3,
+      sinalAlto4, sinalAlto5, sinalAlto6, sinalAlto7
+    };
+
+    sinaisBaixo = new ImageView[] {
+      sinalBaixo0, sinalBaixo1, sinalBaixo2, sinalBaixo3,
+      sinalBaixo4, sinalBaixo5, sinalBaixo6, sinalBaixo7
+    };
+
+    sinaisTransicao = new ImageView[] {
+      sinalTransicao0, sinalTransicao1, sinalTransicao2,
+      sinalTransicao3, sinalTransicao4, sinalTransicao5,
+      sinalTransicao6
+    };
+
+    aplicacaoReceptora = new AplicacaoReceptora(
+        textoMensagemReceptor, fundoMensagemReceptor);
 
     atualizarTextoCodificacao();
+    atualizarTempoEntreBits(controleVelocidade.getValue());
+
+    controleVelocidade.valueProperty().addListener(
+        (observavel, valorAnterior, valorAtual) ->
+            atualizarTempoEntreBits(valorAtual.doubleValue()));
   } // Fim do metodo initialize
 
   /*********************************************************************
@@ -124,6 +231,123 @@ public class ControllerPrincipal implements Initializable {
       instancia.textoFluxoBits.setText(fluxoDeBits);
     }
   } // Fim do metodo atualizarFluxoDeBits
+
+  /*********************************************************************
+  * Metodo: atualizarTempoEntreBits
+  * Funcao: calcular o intervalo entre os bits a partir do slider.
+  * Parametros: velocidade = valor selecionado no slider.
+  * Retorno: void.
+  *********************************************************************/
+  private void atualizarTempoEntreBits(double velocidade) {
+    tempoEntreBits = (long) ((11.0 - velocidade) * 50.0);
+  } // Fim do metodo atualizarTempoEntreBits
+
+  /*********************************************************************
+  * Metodo: getTempoEntreBits
+  * Funcao: informar o intervalo atual entre os bits da transmissao.
+  * Parametros: nenhum.
+  * Retorno: tempo em milissegundos.
+  *********************************************************************/
+  public static long getTempoEntreBits() {
+    return tempoEntreBits;
+  } // Fim do metodo getTempoEntreBits
+
+  /*********************************************************************
+  * Metodo: bloquearControlesDuranteTransmissao
+  * Funcao: impedir nova transmissao ou troca de tela durante o envio.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  public static void bloquearControlesDuranteTransmissao() {
+    if (instancia != null) {
+      Platform.runLater(() -> {
+        instancia.botaoEnviar.setDisable(true);
+        instancia.botaoVoltar.setDisable(true);
+        instancia.campoMensagem.setDisable(true);
+      });
+    }
+  } // Fim do metodo bloquearControlesDuranteTransmissao
+
+  /*********************************************************************
+  * Metodo: liberarControlesDepoisDaTransmissao
+  * Funcao: liberar os controles quando a transmissao terminar.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  public static void liberarControlesDepoisDaTransmissao() {
+    if (instancia != null) {
+      Platform.runLater(() -> {
+        instancia.botaoEnviar.setDisable(false);
+        instancia.botaoVoltar.setDisable(false);
+        instancia.campoMensagem.setDisable(false);
+      });
+    }
+  } // Fim do metodo liberarControlesDepoisDaTransmissao
+
+  /*********************************************************************
+  * Metodo: deslocarSinal
+  * Funcao: deslocar os sinais uma posicao em direcao ao receptor.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  public static void deslocarSinal() {
+    if (instancia != null) {
+      Platform.runLater(() -> {
+        for (int i = 7; i > 0; i--) {
+          instancia.sinaisAlto[i].setVisible(instancia.sinaisAlto[i - 1].isVisible());
+          instancia.sinaisBaixo[i].setVisible(instancia.sinaisBaixo[i - 1].isVisible());
+        }
+
+        for (int i = 6; i > 0; i--) {
+          instancia.sinaisTransicao[i].setVisible(instancia.sinaisTransicao[i - 1].isVisible());
+        }
+
+        instancia.sinaisAlto[0].setVisible(false);
+        instancia.sinaisBaixo[0].setVisible(false);
+        instancia.sinaisTransicao[0].setVisible(false);
+      });
+    }
+  } // Fim do metodo deslocarSinal
+
+  /*********************************************************************
+  * Metodo: atualizarSinal
+  * Funcao: inserir o novo bit na primeira posicao da onda.
+  * Parametros: bit = bit transmitido; sinalAnterior = bit anterior.
+  * Retorno: void.
+  *********************************************************************/
+  public static void atualizarSinal(int bit, int sinalAnterior) {
+    if (instancia != null) {
+      Platform.runLater(() -> {
+        instancia.sinaisAlto[0].setVisible(bit == 1);
+        instancia.sinaisBaixo[0].setVisible(bit == 0);
+
+        if (sinalAnterior != -1 && bit != sinalAnterior) {
+          instancia.sinaisTransicao[0].setVisible(true);
+        }
+      });
+    }
+  } // Fim do metodo atualizarSinal
+
+  /*********************************************************************
+  * Metodo: limparSinal
+  * Funcao: esconder todos os sinais existentes no meio de comunicacao.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  public static void limparSinal() {
+    if (instancia != null) {
+      Platform.runLater(() -> {
+        for (int i = 0; i < 8; i++) {
+          instancia.sinaisAlto[i].setVisible(false);
+          instancia.sinaisBaixo[i].setVisible(false);
+        }
+
+        for (int i = 0; i < 7; i++) {
+          instancia.sinaisTransicao[i].setVisible(false);
+        }
+      });
+    }
+  } // Fim do metodo limparSinal
 
   /*********************************************************************
   * Metodo: atualizarTextoCodificacao
