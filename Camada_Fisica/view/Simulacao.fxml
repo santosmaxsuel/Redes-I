@@ -21,21 +21,21 @@
 
     <Button layoutX="334.0" layoutY="494.0" onMouseClicked="#enviar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" prefHeight="35.0" prefWidth="31.0" styleClass="botao-transparente" />
 
-    <ImageView fx:id="fundoMensagemTransmissor" fitHeight="35.0" fitWidth="155.0" layoutX="205.0" layoutY="450.0" preserveRatio="false" visible="false">
+    <ImageView fx:id="fundoMensagemTransmissor" fitHeight="35.0" fitWidth="155.0" layoutX="205.0" layoutY="445.0" preserveRatio="false" visible="false">
       <image>
         <Image url="@../img/mensagem_transmissor.png" />
       </image>
     </ImageView>
 
-    <Label fx:id="textoMensagemTransmissor" layoutX="213.0" layoutY="457.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" />
+    <Label fx:id="textoMensagemTransmissor" layoutX="213.0" layoutY="452.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" />
 
-    <ImageView fx:id="fundoMensagemReceptor" fitHeight="35.0" fitWidth="155.0" layoutX="894.0" layoutY="450.0" preserveRatio="false" visible="false">
+    <ImageView fx:id="fundoMensagemReceptor" fitHeight="35.0" fitWidth="155.0" layoutX="445.0" layoutY="450.0" preserveRatio="false" visible="false">
       <image>
         <Image url="@../img/mensagem_receptor.png" />
       </image>
     </ImageView>
 
-    <Label fx:id="textoMensagemReceptor" layoutX="902.0" layoutY="457.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" />
+    <Label fx:id="textoMensagemReceptor" layoutX="902.0" layoutY="452.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" />
 
     <TextArea fx:id="textoFluxoBits" editable="false" focusTraversable="false" layoutX="497.0" layoutY="278.0" prefHeight="62.0" prefWidth="264.0" styleClass="fluxo-bits" wrapText="true" />
 

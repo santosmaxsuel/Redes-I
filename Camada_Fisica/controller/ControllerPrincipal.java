@@ -31,6 +31,11 @@ import model.AplicacaoTransmissora;
 
 public class ControllerPrincipal implements Initializable {
 
+  private static final int CARACTERES_POR_LINHA = 21;
+  private static final int MAXIMO_DE_LINHAS = 15;
+  private static final double ALTURA_MINIMA_MENSAGEM = 35.0;
+  private static final double BASE_INFERIOR_MENSAGEM = 480.0;
+
   @FXML
   private TextField campoMensagem;
 
@@ -149,12 +154,18 @@ public class ControllerPrincipal implements Initializable {
   public void enviar(MouseEvent evento) {
     if (!campoMensagem.getText().isEmpty()) {
       String mensagem = campoMensagem.getText();
-      campoMensagem.clear();
 
+      int quantidadeDeLinhas = (int) Math.ceil(mensagem.length() / (double) CARACTERES_POR_LINHA);
+
+      if (quantidadeDeLinhas > MAXIMO_DE_LINHAS) {
+        System.out.println("LIMITE DE CARACTERES EXCEDIDO!");
+        return;
+      } 
+
+      campoMensagem.clear();
       textoFluxoBits.clear();
-      textoMensagemTransmissor.setText(mensagem);
-      fundoMensagemTransmissor.setVisible(true);
-      textoMensagemTransmissor.setVisible(true);
+
+      ajustarMensagemTransmissor(mensagem, quantidadeDeLinhas);
 
       fundoMensagemReceptor.setVisible(false);
       textoMensagemReceptor.setVisible(false);
@@ -163,8 +174,29 @@ public class ControllerPrincipal implements Initializable {
 
       AplicacaoTransmissora aplicacaoTransmissora = new AplicacaoTransmissora();
       aplicacaoTransmissora.aplicacaoTransmissora(mensagem);
-    }
+    } 
   } // Fim do metodo enviar
+
+  /*********************************************************************
+  * Metodo: ajustarMensagemTransmissor
+  * Funcao: ajustar o balao e mostrar a mensagem no transmissor.
+  * Parametros: mensagem = texto enviado; quantidadeDeLinhas = linhas do balao.
+  * Retorno: void.
+  *********************************************************************/
+  private void ajustarMensagemTransmissor(String mensagem, int quantidadeDeLinhas) {
+
+    double altura = Math.max(ALTURA_MINIMA_MENSAGEM, (quantidadeDeLinhas * 19.0) + 6.0);
+
+    fundoMensagemTransmissor.setFitHeight(altura);
+    fundoMensagemTransmissor.setLayoutY(BASE_INFERIOR_MENSAGEM - altura);
+
+    textoMensagemTransmissor.setLayoutY(fundoMensagemTransmissor.getLayoutY() + 7.0);
+    textoMensagemTransmissor.setPrefHeight(altura - 10.0);
+    textoMensagemTransmissor.setText(mensagem);
+
+    fundoMensagemTransmissor.setVisible(true);
+    textoMensagemTransmissor.setVisible(true);
+  } // Fim do metodo ajustarMensagemTransmissor
 
   /*********************************************************************
   * Metodo: voltar
