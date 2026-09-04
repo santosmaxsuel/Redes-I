@@ -28,13 +28,9 @@ import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import model.AplicacaoReceptora;
 import model.AplicacaoTransmissora;
+import static util.Constantes.*;
 
 public class ControllerPrincipal implements Initializable {
-
-  private static final int CARACTERES_POR_LINHA = 21;
-  private static final int MAXIMO_DE_LINHAS = 15;
-  private static final double ALTURA_MINIMA_MENSAGEM = 35.0;
-  private static final double BASE_INFERIOR_MENSAGEM = 480.0;
 
   @FXML
   private TextField campoMensagem;
