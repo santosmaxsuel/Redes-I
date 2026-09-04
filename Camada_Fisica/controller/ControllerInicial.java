@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 30/08/2026
+* Ultima alteracao.: 04/09/2026
 * Nome.............: ControllerInicial.java
 * Funcao...........: Controlar a tela de escolha da codificacao.
 *********************************************************************/
@@ -14,12 +14,12 @@ import java.util.ResourceBundle;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.Node;
 import javafx.stage.Stage;
 
 public class ControllerInicial implements Initializable {
@@ -120,7 +120,8 @@ public class ControllerInicial implements Initializable {
   /*********************************************************************
   * Metodo: initialize
   * Funcao: inicializar os elementos da tela inicial.
-  * Parametros: localizacao = localizacao do FXML; recursos = recursos.
+  * Parametros: localizacao = localizacao do FXML;
+  * recursos = recursos utilizados pela interface.
   * Retorno: void.
   *********************************************************************/
   @Override

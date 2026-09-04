@@ -160,7 +160,7 @@ public class ControllerPrincipal implements Initializable {
       if (quantidadeDeLinhas > MAXIMO_DE_LINHAS) {
         System.out.println("LIMITE DE CARACTERES EXCEDIDO!");
         return;
-      } 
+      }
 
       campoMensagem.clear();
       textoFluxoBits.clear();
@@ -174,13 +174,14 @@ public class ControllerPrincipal implements Initializable {
 
       AplicacaoTransmissora aplicacaoTransmissora = new AplicacaoTransmissora();
       aplicacaoTransmissora.aplicacaoTransmissora(mensagem);
-    } 
+    }
   } // Fim do metodo enviar
 
   /*********************************************************************
   * Metodo: ajustarMensagemTransmissor
   * Funcao: ajustar o balao e mostrar a mensagem no transmissor.
-  * Parametros: mensagem = texto enviado; quantidadeDeLinhas = linhas do balao.
+  * Parametros: mensagem = texto enviado;
+  * quantidadeDeLinhas = quantidade de linhas do balao.
   * Retorno: void.
   *********************************************************************/
   private void ajustarMensagemTransmissor(String mensagem, int quantidadeDeLinhas) {
@@ -218,7 +219,8 @@ public class ControllerPrincipal implements Initializable {
   /*********************************************************************
   * Metodo: initialize
   * Funcao: inicializar os elementos da tela principal.
-  * Parametros: localizacao = localizacao do FXML; recursos = recursos.
+  * Parametros: localizacao = localizacao do FXML;
+  * recursos = recursos utilizados pela interface.
   * Retorno: void.
   *********************************************************************/
   @Override
@@ -226,30 +228,46 @@ public class ControllerPrincipal implements Initializable {
     instancia = this;
 
     sinaisAlto = new ImageView[] {
-      sinalAlto0, sinalAlto1, sinalAlto2, sinalAlto3,
-      sinalAlto4, sinalAlto5, sinalAlto6, sinalAlto7
+      sinalAlto0,
+      sinalAlto1,
+      sinalAlto2,
+      sinalAlto3,
+      sinalAlto4,
+      sinalAlto5,
+      sinalAlto6,
+      sinalAlto7
     };
 
     sinaisBaixo = new ImageView[] {
-      sinalBaixo0, sinalBaixo1, sinalBaixo2, sinalBaixo3,
-      sinalBaixo4, sinalBaixo5, sinalBaixo6, sinalBaixo7
+      sinalBaixo0,
+      sinalBaixo1,
+      sinalBaixo2,
+      sinalBaixo3,
+      sinalBaixo4,
+      sinalBaixo5,
+      sinalBaixo6,
+      sinalBaixo7
     };
 
     sinaisTransicao = new ImageView[] {
-      sinalTransicao0, sinalTransicao1, sinalTransicao2,
-      sinalTransicao3, sinalTransicao4, sinalTransicao5,
+      sinalTransicao0,
+      sinalTransicao1,
+      sinalTransicao2,
+      sinalTransicao3,
+      sinalTransicao4,
+      sinalTransicao5,
       sinalTransicao6
     };
 
-    aplicacaoReceptora = new AplicacaoReceptora(
-        textoMensagemReceptor, fundoMensagemReceptor);
+    aplicacaoReceptora = new AplicacaoReceptora(textoMensagemReceptor, fundoMensagemReceptor);
 
     atualizarTextoCodificacao();
+
     atualizarTempoEntreBits(controleVelocidade.getValue());
 
-    controleVelocidade.valueProperty().addListener(
-        (observavel, valorAnterior, valorAtual) ->
-            atualizarTempoEntreBits(valorAtual.doubleValue()));
+    controleVelocidade.valueProperty().addListener((observavel, valorAnterior, valorAtual) -> atualizarTempoEntreBits(valorAtual.doubleValue()));
+
+    limparSinal();
   } // Fim do metodo initialize
 
   /*********************************************************************
