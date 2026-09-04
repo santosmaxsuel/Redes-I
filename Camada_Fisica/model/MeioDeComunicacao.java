@@ -52,12 +52,8 @@ public class MeioDeComunicacao {
       }
 
       Platform.runLater(() -> {
-        CamadaFisicaReceptora camadaFisicaReceptora =
-            new CamadaFisicaReceptora();
-
-        camadaFisicaReceptora.camadaFisicaReceptora(
-            fluxoBrutoDeBitsPontoB);
-
+        CamadaFisicaReceptora camadaFisicaReceptora = new CamadaFisicaReceptora();
+        camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB);
         ControllerPrincipal.liberarControlesDepoisDaTransmissao();
       });
     });
