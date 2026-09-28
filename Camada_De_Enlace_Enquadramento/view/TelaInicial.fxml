@@ -1,48 +1,169 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
 
-<AnchorPane prefHeight="684.0" prefWidth="1227.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControllerInicial">
+<AnchorPane prefHeight="684.0" prefWidth="1227.0"
+            styleClass="tela-inicial"
+            stylesheets="@../css/style.css"
+            xmlns="http://javafx.com/javafx/26"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.ControllerInicial">
+
   <children>
-    <ImageView fitHeight="684.0" fitWidth="1227.0" mouseTransparent="true" preserveRatio="false">
-      <image>
-        <Image url="@../img/tela_inicial.png" />
-      </image>
-    </ImageView>
 
-    <ImageView fx:id="botaoBinaria" fitHeight="50.0" fitWidth="190.0" layoutX="178.0" layoutY="350.0" onMouseClicked="#selecionarCodificacao" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" pickOnBounds="true" preserveRatio="false" styleClass="botao-imagem-view">
-      <image>
-        <Image url="@../img/codificacao_binaria_btn.png" />
-      </image>
-    </ImageView>
+    <Label alignment="CENTER"
+           layoutY="55.0"
+           prefWidth="1227.0"
+           styleClass="titulo-principal"
+           text="SIMULAÇÃO DE REDES" />
 
-    <ImageView fx:id="botaoManchester" fitHeight="50.0" fitWidth="190.0" layoutX="519.0" layoutY="350.0" onMouseClicked="#selecionarCodificacao" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" pickOnBounds="true" preserveRatio="false" styleClass="botao-imagem-view">
-      <image>
-        <Image url="@../img/codificacao_manchester_btn.png" />
-      </image>
-    </ImageView>
+    <Label alignment="CENTER"
+           layoutY="115.0"
+           prefWidth="1227.0"
+           styleClass="subtitulo-principal"
+           text="CAMADA FÍSICA + CAMADA DE ENLACE" />
 
-    <ImageView fx:id="botaoManchesterDiferencial" fitHeight="50.0" fitWidth="215.0" layoutX="873.0" layoutY="350.0" onMouseClicked="#selecionarCodificacao" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" pickOnBounds="true" preserveRatio="false" styleClass="botao-imagem-view">
-      <image>
-        <Image url="@../img/codificacao_manchester_diferencial_btn.png" />
-      </image>
-    </ImageView>
 
-    <Label fx:id="mensagemSelecao" alignment="CENTER" layoutX="363.0" layoutY="425.0" prefHeight="24.0" prefWidth="500.0" styleClass="mensagem-selecao" />
+    <Label alignment="CENTER"
+           layoutY="190.0"
+           prefWidth="1227.0"
+           styleClass="titulo-secao"
+           text="CODIFICAÇÃO" />
 
-    <ImageView fx:id="botaoIniciar" fitHeight="50.0" fitWidth="181.0" layoutX="523.0" layoutY="557.0" onMouseClicked="#iniciar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" pickOnBounds="true" preserveRatio="false" styleClass="botao-imagem-view">
-      <image>
-        <Image url="@../img/iniciar_btn.png" />
-      </image>
-    </ImageView>
+    <HBox alignment="CENTER"
+          layoutX="221.0"
+          layoutY="230.0"
+          prefWidth="785.0"
+          spacing="25.0">
 
-    <ImageView fx:id="botaoSair" fitHeight="38.0" fitWidth="38.0" layoutX="1173.0" layoutY="12.0" onMouseClicked="#fechar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" pickOnBounds="true" preserveRatio="true" styleClass="botao-imagem-view">
-      <image>
-        <Image url="@../img/sair_btn.png" />
-      </image>
-    </ImageView>
+      <children>
+
+        <Button fx:id="botaoBinaria"
+                onAction="#selecionarCodificacao"
+                prefHeight="48.0"
+                prefWidth="210.0"
+                styleClass="botao-opcao"
+                text="BINÁRIA" />
+
+        <Button fx:id="botaoManchester"
+                onAction="#selecionarCodificacao"
+                prefHeight="48.0"
+                prefWidth="210.0"
+                styleClass="botao-opcao"
+                text="MANCHESTER" />
+
+        <Button fx:id="botaoManchesterDiferencial"
+                onAction="#selecionarCodificacao"
+                prefHeight="48.0"
+                prefWidth="250.0"
+                styleClass="botao-opcao"
+                text="MANCHESTER DIFERENCIAL" />
+
+      </children>
+
+    </HBox>
+
+
+    <Label alignment="CENTER"
+           layoutY="315.0"
+           prefWidth="1227.0"
+           styleClass="titulo-secao"
+           text="ENQUADRAMENTO" />
+
+    <HBox alignment="CENTER"
+          layoutX="98.0"
+          layoutY="355.0"
+          prefWidth="1031.0"
+          spacing="15.0">
+
+      <children>
+
+        <Button fx:id="botaoContagemCaracteres"
+                onAction="#selecionarEnquadramento"
+                prefHeight="52.0"
+                prefWidth="235.0"
+                styleClass="botao-opcao"
+                text="CONTAGEM DE CARACTERES"
+                wrapText="true" />
+
+        <Button fx:id="botaoInsercaoBytes"
+                onAction="#selecionarEnquadramento"
+                prefHeight="52.0"
+                prefWidth="220.0"
+                styleClass="botao-opcao"
+                text="INSERÇÃO DE BYTES" />
+
+        <Button fx:id="botaoInsercaoBits"
+                onAction="#selecionarEnquadramento"
+                prefHeight="52.0"
+                prefWidth="210.0"
+                styleClass="botao-opcao"
+                text="INSERÇÃO DE BITS" />
+
+        <Button fx:id="botaoViolacaoCamadaFisica"
+                onAction="#selecionarEnquadramento"
+                prefHeight="52.0"
+                prefWidth="260.0"
+                styleClass="botao-opcao"
+                text="VIOLAÇÃO DA CAMADA FÍSICA"
+                wrapText="true" />
+
+      </children>
+
+    </HBox>
+
+
+    <Label alignment="CENTER"
+           layoutY="440.0"
+           prefWidth="1227.0"
+           styleClass="titulo-secao"
+           text="PROBABILIDADE DE ERRO" />
+
+    <ComboBox fx:id="caixaPorcentagemErro"
+              layoutX="523.0"
+              layoutY="478.0"
+              prefHeight="42.0"
+              prefWidth="181.0"
+              styleClass="combo-erro" />
+
+    <Label alignment="CENTER"
+           layoutY="525.0"
+           prefWidth="1227.0"
+           styleClass="texto-auxiliar"
+           text="0%, 10%, 20%, ... 100%" />
+
+
+    <Label fx:id="mensagemSelecao"
+           alignment="CENTER"
+           layoutY="555.0"
+           prefHeight="24.0"
+           prefWidth="1227.0"
+           styleClass="mensagem-selecao" />
+
+
+    <Button fx:id="botaoIniciar"
+            layoutX="523.0"
+            layoutY="595.0"
+            onAction="#iniciar"
+            prefHeight="50.0"
+            prefWidth="181.0"
+            styleClass="botao-iniciar"
+            text="INICIAR" />
+
+
+    <Button fx:id="botaoSair"
+            layoutX="1165.0"
+            layoutY="18.0"
+            onAction="#fechar"
+            prefHeight="40.0"
+            prefWidth="40.0"
+            styleClass="botao-fechar"
+            text="X" />
+
   </children>
+
 </AnchorPane>
