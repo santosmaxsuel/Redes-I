@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+
+<AnchorPane prefHeight="684.0" prefWidth="1227.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControllerInicial">
+  <children>
+    <ImageView fitHeight="684.0" fitWidth="1227.0" mouseTransparent="true" preserveRatio="false">
+      <image>
+        <Image url="@../img/tela_inicial.png" />
+      </image>
+    </ImageView>
+
+    <ImageView fx:id="botaoBinaria" fitHeight="50.0" fitWidth="190.0" layoutX="178.0" layoutY="350.0" onMouseClicked="#selecionarCodificacao" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" pickOnBounds="true" preserveRatio="false" styleClass="botao-imagem-view">
+      <image>
+        <Image url="@../img/codificacao_binaria_btn.png" />
+      </image>
+    </ImageView>
+
+    <ImageView fx:id="botaoManchester" fitHeight="50.0" fitWidth="190.0" layoutX="519.0" layoutY="350.0" onMouseClicked="#selecionarCodificacao" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" pickOnBounds="true" preserveRatio="false" styleClass="botao-imagem-view">
+      <image>
+        <Image url="@../img/codificacao_manchester_btn.png" />
+      </image>
+    </ImageView>
+
+    <ImageView fx:id="botaoManchesterDiferencial" fitHeight="50.0" fitWidth="215.0" layoutX="873.0" layoutY="350.0" onMouseClicked="#selecionarCodificacao" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" pickOnBounds="true" preserveRatio="false" styleClass="botao-imagem-view">
+      <image>
+        <Image url="@../img/codificacao_manchester_diferencial_btn.png" />
+      </image>
+    </ImageView>
+
+    <Label fx:id="mensagemSelecao" alignment="CENTER" layoutX="363.0" layoutY="425.0" prefHeight="24.0" prefWidth="500.0" styleClass="mensagem-selecao" />
+
+    <ImageView fx:id="botaoIniciar" fitHeight="50.0" fitWidth="181.0" layoutX="523.0" layoutY="557.0" onMouseClicked="#iniciar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" pickOnBounds="true" preserveRatio="false" styleClass="botao-imagem-view">
+      <image>
+        <Image url="@../img/iniciar_btn.png" />
+      </image>
+    </ImageView>
+
+    <ImageView fx:id="botaoSair" fitHeight="38.0" fitWidth="38.0" layoutX="1173.0" layoutY="12.0" onMouseClicked="#fechar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" pickOnBounds="true" preserveRatio="true" styleClass="botao-imagem-view">
+      <image>
+        <Image url="@../img/sair_btn.png" />
+      </image>
+    </ImageView>
+  </children>
+</AnchorPane>
