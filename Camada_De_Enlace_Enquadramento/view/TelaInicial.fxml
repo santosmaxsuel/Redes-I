@@ -6,163 +6,66 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 
-<AnchorPane prefHeight="684.0" prefWidth="1227.0"
-            styleClass="tela-inicial"
-            stylesheets="@../css/style.css"
-            xmlns="http://javafx.com/javafx/26"
+<AnchorPane prefHeight="684.0" prefWidth="1227.0" styleClass="tela-inicial" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="controller.ControllerInicial">
 
   <children>
 
-    <Label alignment="CENTER"
-           layoutY="55.0"
-           prefWidth="1227.0"
-           styleClass="titulo-principal"
-           text="SIMULAÇÃO DE REDES" />
+        <Label alignment="CENTER" layoutY="55.0" prefWidth="1227.0" styleClass="titulo-principal" text="SIMULAÇÃO DE REDES" />
+ 
+    <Label alignment="CENTER" layoutY="115.0" prefWidth="1227.0" styleClass="subtitulo-principal" text="CAMADA FÍSICA + CAMADA DE ENLACE" />
+  
+    <Label alignment="CENTER" layoutY="190.0" prefWidth="1227.0" styleClass="titulo-secao" text="CODIFICAÇÃO" />
 
-    <Label alignment="CENTER"
-           layoutY="115.0"
-           prefWidth="1227.0"
-           styleClass="subtitulo-principal"
-           text="CAMADA FÍSICA + CAMADA DE ENLACE" />
-
-
-    <Label alignment="CENTER"
-           layoutY="190.0"
-           prefWidth="1227.0"
-           styleClass="titulo-secao"
-           text="CODIFICAÇÃO" />
-
-    <HBox alignment="CENTER"
-          layoutX="221.0"
-          layoutY="230.0"
-          prefWidth="785.0"
-          spacing="25.0">
+    <HBox alignment="CENTER" layoutX="221.0" layoutY="230.0" prefWidth="785.0" spacing="25.0">
 
       <children>
 
-        <Button fx:id="botaoBinaria"
-                onAction="#selecionarCodificacao"
-                prefHeight="48.0"
-                prefWidth="210.0"
-                styleClass="botao-opcao"
-                text="BINÁRIA" />
+        <Button fx:id="botaoBinaria" onAction="#selecionarCodificacao" prefHeight="48.0" prefWidth="210.0" styleClass="botao-opcao" text="BINÁRIA" />
 
-        <Button fx:id="botaoManchester"
-                onAction="#selecionarCodificacao"
-                prefHeight="48.0"
-                prefWidth="210.0"
-                styleClass="botao-opcao"
-                text="MANCHESTER" />
+        <Button fx:id="botaoManchester" onAction="#selecionarCodificacao" prefHeight="48.0" prefWidth="210.0" styleClass="botao-opcao" text="MANCHESTER" />
 
-        <Button fx:id="botaoManchesterDiferencial"
-                onAction="#selecionarCodificacao"
-                prefHeight="48.0"
-                prefWidth="250.0"
-                styleClass="botao-opcao"
-                text="MANCHESTER DIFERENCIAL" />
+        <Button fx:id="botaoManchesterDiferencial" onAction="#selecionarCodificacao" prefHeight="48.0" prefWidth="250.0" styleClass="botao-opcao" text="MANCHESTER DIFERENCIAL" />
 
       </children>
 
     </HBox>
 
 
-    <Label alignment="CENTER"
-           layoutY="315.0"
-           prefWidth="1227.0"
-           styleClass="titulo-secao"
-           text="ENQUADRAMENTO" />
+    <Label alignment="CENTER" layoutY="315.0" prefWidth="1227.0" styleClass="titulo-secao" text="ENQUADRAMENTO" />
 
-    <HBox alignment="CENTER"
-          layoutX="98.0"
-          layoutY="355.0"
-          prefWidth="1031.0"
-          spacing="15.0">
+    <HBox alignment="CENTER" layoutX="98.0" layoutY="355.0" prefWidth="1031.0" spacing="15.0">
 
       <children>
 
-        <Button fx:id="botaoContagemCaracteres"
-                onAction="#selecionarEnquadramento"
-                prefHeight="52.0"
-                prefWidth="235.0"
-                styleClass="botao-opcao"
-                text="CONTAGEM DE CARACTERES"
-                wrapText="true" />
+        <Button fx:id="botaoContagemCaracteres" onAction="#selecionarEnquadramento" prefHeight="52.0" prefWidth="235.0" styleClass="botao-opcao" text="CONTAGEM DE CARACTERES" wrapText="true" />
 
-        <Button fx:id="botaoInsercaoBytes"
-                onAction="#selecionarEnquadramento"
-                prefHeight="52.0"
-                prefWidth="220.0"
-                styleClass="botao-opcao"
-                text="INSERÇÃO DE BYTES" />
+        <Button fx:id="botaoInsercaoBytes" onAction="#selecionarEnquadramento" prefHeight="52.0" prefWidth="220.0" styleClass="botao-opcao" text="INSERÇÃO DE BYTES" />
 
-        <Button fx:id="botaoInsercaoBits"
-                onAction="#selecionarEnquadramento"
-                prefHeight="52.0"
-                prefWidth="210.0"
-                styleClass="botao-opcao"
-                text="INSERÇÃO DE BITS" />
+        <Button fx:id="botaoInsercaoBits" onAction="#selecionarEnquadramento" prefHeight="52.0" prefWidth="210.0" styleClass="botao-opcao" text="INSERÇÃO DE BITS" />
 
-        <Button fx:id="botaoViolacaoCamadaFisica"
-                onAction="#selecionarEnquadramento"
-                prefHeight="52.0"
-                prefWidth="260.0"
-                styleClass="botao-opcao"
-                text="VIOLAÇÃO DA CAMADA FÍSICA"
-                wrapText="true" />
+        <Button fx:id="botaoViolacaoCamadaFisica" onAction="#selecionarEnquadramento" prefHeight="52.0" prefWidth="260.0" styleClass="botao-opcao" text="VIOLAÇÃO DA CAMADA FÍSICA" wrapText="true" />
 
       </children>
 
     </HBox>
 
 
-    <Label alignment="CENTER"
-           layoutY="440.0"
-           prefWidth="1227.0"
-           styleClass="titulo-secao"
-           text="PROBABILIDADE DE ERRO" />
+    <Label alignment="CENTER" layoutY="440.0" prefWidth="1227.0" styleClass="titulo-secao" text="PROBABILIDADE DE ERRO" />
 
-    <ComboBox fx:id="caixaPorcentagemErro"
-              layoutX="523.0"
-              layoutY="478.0"
-              prefHeight="42.0"
-              prefWidth="181.0"
-              styleClass="combo-erro" />
+    <ComboBox fx:id="caixaPorcentagemErro" layoutX="523.0" layoutY="478.0" prefHeight="42.0" prefWidth="181.0" styleClass="combo-erro" />
 
-    <Label alignment="CENTER"
-           layoutY="525.0"
-           prefWidth="1227.0"
-           styleClass="texto-auxiliar"
-           text="0%, 10%, 20%, ... 100%" />
+    <Label alignment="CENTER" layoutY="525.0" prefWidth="1227.0" styleClass="texto-auxiliar" text="0%, 10%, 20%, ... 100%" />
 
 
-    <Label fx:id="mensagemSelecao"
-           alignment="CENTER"
-           layoutY="555.0"
-           prefHeight="24.0"
-           prefWidth="1227.0"
-           styleClass="mensagem-selecao" />
+    <Label fx:id="mensagemSelecao" alignment="CENTER" layoutY="555.0" prefHeight="24.0" prefWidth="1227.0" styleClass="mensagem-selecao" />
 
 
-    <Button fx:id="botaoIniciar"
-            layoutX="523.0"
-            layoutY="595.0"
-            onAction="#iniciar"
-            prefHeight="50.0"
-            prefWidth="181.0"
-            styleClass="botao-iniciar"
-            text="INICIAR" />
+    <Button fx:id="botaoIniciar" layoutX="523.0" layoutY="595.0" onAction="#iniciar" prefHeight="50.0" prefWidth="181.0" styleClass="botao-iniciar" text="INICIAR" />
 
 
-    <Button fx:id="botaoSair"
-            layoutX="1165.0"
-            layoutY="18.0"
-            onAction="#fechar"
-            prefHeight="40.0"
-            prefWidth="40.0"
-            styleClass="botao-fechar"
-            text="X" />
+    <Button fx:id="botaoSair" layoutX="1165.0" layoutY="18.0" onAction="#fechar" prefHeight="40.0" prefWidth="40.0" styleClass="botao-fechar" text="X" />
 
   </children>
 

@@ -42,6 +42,15 @@ public class ControllerPrincipal implements Initializable {
   private Label codificacaoSelecionada;
 
   @FXML
+  private Label enquadramentoSelecionado;
+
+  @FXML
+  private Label porcentagemErroSelecionada;
+
+  @FXML
+  private Label statusTransmissao;
+
+  @FXML
   private Label textoMensagemTransmissor;
 
   @FXML
@@ -168,6 +177,8 @@ public class ControllerPrincipal implements Initializable {
 
       limparSinal();
 
+      mostrarStatusTransmitindo();
+
       AplicacaoTransmissora aplicacaoTransmissora = new AplicacaoTransmissora();
       aplicacaoTransmissora.aplicacaoTransmissora(mensagem);
     }
@@ -221,7 +232,10 @@ public class ControllerPrincipal implements Initializable {
   *********************************************************************/
   @Override
   public void initialize(URL localizacao, ResourceBundle recursos) {
+
     instancia = this;
+
+    aplicacaoReceptora = new AplicacaoReceptora(textoMensagemReceptor, fundoMensagemReceptor);
 
     sinaisAlto = new ImageView[] {
       sinalAlto0,
@@ -255,13 +269,27 @@ public class ControllerPrincipal implements Initializable {
       sinalTransicao6
     };
 
-    aplicacaoReceptora = new AplicacaoReceptora(textoMensagemReceptor, fundoMensagemReceptor);
-
     atualizarTextoCodificacao();
 
-    atualizarTempoEntreBits(controleVelocidade.getValue());
+    atualizarTextoEnquadramento();
 
-    controleVelocidade.valueProperty().addListener((observavel, valorAnterior, valorAtual) -> atualizarTempoEntreBits(valorAtual.doubleValue()));
+    atualizarTextoPorcentagemErro();
+
+    atualizarStatus(
+      "AGUARDANDO",
+      "status-aguardando"
+    );
+
+    atualizarTempoEntreBits(
+      controleVelocidade.getValue()
+    );
+
+    controleVelocidade.valueProperty().addListener(
+      (observavel, valorAnterior, valorAtual) ->
+        atualizarTempoEntreBits(
+          valorAtual.doubleValue()
+        )
+    );
 
     limparSinal();
   } // Fim do metodo initialize
@@ -419,6 +447,119 @@ public class ControllerPrincipal implements Initializable {
         break;
     }
   } // Fim do metodo atualizarTextoCodificacao
+
+  /*********************************************************************
+  * Metodo: atualizarTextoEnquadramento
+  * Funcao: mostrar na tela o enquadramento escolhido na tela inicial.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  private void atualizarTextoEnquadramento() {
+    switch (ControllerInicial.getTipoDeEnquadramento()) {
+      case 0:
+        enquadramentoSelecionado.setText("CONTAGEM DE CARACTERES");
+        break;
+
+      case 1:
+        enquadramentoSelecionado.setText("INSERCAO DE BYTES");
+        break;
+
+      case 2:
+        enquadramentoSelecionado.setText("INSERCAO DE BITS");
+        break;
+
+      case 3:
+        enquadramentoSelecionado.setText("VIOLACAO DA CAMADA FISICA");
+        break;
+
+      default:
+        enquadramentoSelecionado.setText("NAO SELECIONADO");
+        break;
+    }
+  } // Fim do metodo atualizarTextoEnquadramento
+
+  /*********************************************************************
+  * Metodo: atualizarTextoPorcentagemErro
+  * Funcao: mostrar na tela a porcentagem de erro escolhida.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  private void atualizarTextoPorcentagemErro() {
+    int porcentagem = ControllerInicial.getPorcentagemDeErro();
+
+    porcentagemErroSelecionada.setText(
+      porcentagem + "%"
+    );
+  } // Fim do metodo atualizarTextoPorcentagemErro
+
+  /*********************************************************************
+  * Metodo: atualizarStatus
+  * Funcao: alterar o texto e o estilo visual do status da transmissao.
+  * Parametros: texto = texto que sera mostrado;
+  * classeCss = classe CSS que sera utilizada.
+  * Retorno: void.
+  *********************************************************************/
+  private void atualizarStatus(String texto, String classeCss) {
+    statusTransmissao.getStyleClass().remove("status-aguardando");
+    statusTransmissao.getStyleClass().remove("status-transmitindo");
+    statusTransmissao.getStyleClass().remove("status-ok");
+    statusTransmissao.getStyleClass().remove("status-problema");
+    statusTransmissao.setText(texto);
+    statusTransmissao.getStyleClass().add(classeCss);
+  } // Fim do metodo atualizarStatus
+
+
+  /*********************************************************************
+  * Metodo: mostrarStatusTransmitindo
+  * Funcao: informar na interface que uma transmissao esta ocorrendo.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  public static void mostrarStatusTransmitindo() {
+    if (instancia != null) {
+      Platform.runLater(() -> {
+        instancia.atualizarStatus(
+          "TRANSMITINDO...",
+          "status-transmitindo"
+        );
+      });
+    }
+  } // Fim do metodo mostrarStatusTransmitindo
+
+  /*********************************************************************
+  * Metodo: mostrarStatusOk
+  * Funcao: informar que o quadro chegou sem problema.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  public static void mostrarStatusOk() {
+    if (instancia != null) {
+      Platform.runLater(() -> {
+        instancia.atualizarStatus(
+          "OK",
+          "status-ok"
+        );
+      });
+    }
+  } // Fim do metodo mostrarStatusOk
+
+  /*********************************************************************
+  * Metodo: mostrarStatusProblema
+  * Funcao: informar que ocorreu problema na transmissao.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  public static void mostrarStatusProblema() {
+    if (instancia != null) {
+      Platform.runLater(() -> {
+        instancia.atualizarStatus(
+          "PROBLEMA",
+          "status-problema"
+        );
+      });
+    }
+  } // Fim do metodo mostrarStatusProblema
+
 
   /*********************************************************************
   * Metodo: aumentarBotao
