@@ -56,7 +56,7 @@
 
     <ComboBox fx:id="caixaPorcentagemErro" layoutX="523.0" layoutY="478.0" prefHeight="42.0" prefWidth="181.0" styleClass="combo-erro" />
 
-    <Label alignment="CENTER" layoutY="525.0" prefWidth="1227.0" styleClass="texto-auxiliar" text="0%, 10%, 20%, ... 100%" />
+    <Label alignment="CENTER" layoutY="525.0" prefWidth="1227.0" styleClass="texto-auxiliar" />
 
 
     <Label fx:id="mensagemSelecao" alignment="CENTER" layoutY="555.0" prefHeight="24.0" prefWidth="1227.0" styleClass="mensagem-selecao" />

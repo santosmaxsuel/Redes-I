@@ -50,9 +50,8 @@ public class CamadaAplicacaoTransmissora {
       deslocamento--;
     }
 
-    CamadaFisicaTransmissora camadaFisicaTransmissora = new CamadaFisicaTransmissora();
-    camadaFisicaTransmissora.camadaFisicaTransmissora(quadro);
-
+    CamadaEnlaceDadosTransmissora camadaEnlaceDadosTransmissora = new CamadaEnlaceDadosTransmissora();
+    camadaEnlaceDadosTransmissora.camadaEnlaceDadosTransmissora(quadro);
   } // Fim do metodo camadaAplicacaoTransmissora
 
 } // Fim da classe CamadaAplicacaoTransmissora

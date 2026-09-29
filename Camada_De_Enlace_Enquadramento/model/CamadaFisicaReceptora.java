@@ -35,8 +35,8 @@ public class CamadaFisicaReceptora {
         break;
     }
 
-    CamadaAplicacaoReceptora camadaAplicacaoReceptora = new CamadaAplicacaoReceptora();
-    camadaAplicacaoReceptora.camadaAplicacaoReceptora(quadro);
+    CamadaEnlaceDadosReceptora camadaEnlaceDadosReceptora = new CamadaEnlaceDadosReceptora();
+    camadaEnlaceDadosReceptora.camadaEnlaceDadosReceptora(quadro);
   } // Fim do metodo camadaFisicaReceptora
 
   /*********************************************************************
