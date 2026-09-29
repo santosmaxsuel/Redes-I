@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 29/08/2026
+* Ultima alteracao.: 29/09/2026
 * Nome.............: CamadaAplicacaoTransmissora.java
 * Funcao...........: Simular a camada de aplicacao transmissora.
 *********************************************************************/
