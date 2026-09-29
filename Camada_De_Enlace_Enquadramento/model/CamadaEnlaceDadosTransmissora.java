@@ -21,17 +21,13 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosTransmissora(int[] quadro) {
-
     int[] quadroEnquadrado = camadaEnlaceDadosTransmissoraEnquadramento(quadro);
 
     camadaEnlaceDadosTransmissoraControleDeErro(quadroEnquadrado);
-
     camadaEnlaceDadosTransmissoraControleDeFluxo(quadroEnquadrado);
 
     CamadaFisicaTransmissora camadaFisicaTransmissora = new CamadaFisicaTransmissora();
-
     camadaFisicaTransmissora.camadaFisicaTransmissora(quadroEnquadrado);
-
   } // Fim do metodo camadaEnlaceDadosTransmissora
 
   /*********************************************************************
@@ -41,7 +37,6 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: quadro enquadrado.
   *********************************************************************/
   public int[] camadaEnlaceDadosTransmissoraEnquadramento(int[] quadro) {
-
     int tipoDeEnquadramento = ControllerInicial.getTipoDeEnquadramento();
 
     int[] quadroEnquadrado = null;
@@ -71,7 +66,6 @@ public class CamadaEnlaceDadosTransmissora {
     }
 
     return quadroEnquadrado;
-
   } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramento
 
   /*********************************************************************
