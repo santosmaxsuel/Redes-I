@@ -75,8 +75,74 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: quadro enquadrado.
   *********************************************************************/
   private int[] camadaEnlaceDadosTransmissoraEnquadramentoContagemDeCaracteres(int[] quadro) {
-    // TO-DO
-    return quadro;
+    final int MAXIMO_DADOS_POR_QUADRO = 3;
+    int quantidadeDeCaracteres = contarCaracteres(quadro);
+    int quantidadeDeQuadros = quantidadeDeCaracteres / MAXIMO_DADOS_POR_QUADRO;
+
+    if (quantidadeDeCaracteres % MAXIMO_DADOS_POR_QUADRO != 0) {
+      quantidadeDeQuadros++;
+    }
+
+    int[] quadroEnquadrado = new int[quantidadeDeQuadros];
+    int indiceCaractere = 0;
+
+    for (int i = 0; i < quantidadeDeQuadros; i++) {
+      int caracteresRestantes = quantidadeDeCaracteres - indiceCaractere;
+      int quantidadeDeDados = Math.min(MAXIMO_DADOS_POR_QUADRO, caracteresRestantes);
+      int valorContagem = quantidadeDeDados + 1;
+      
+      quadroEnquadrado[i] |= valorContagem << 24;
+
+      for (int j = 0; j < quantidadeDeDados; j++) {
+        int caractere = obterCaractere(quadro, indiceCaractere);
+        int deslocamento = 16 - (j * 8);
+
+        quadroEnquadrado[i] |= caractere << deslocamento;
+        indiceCaractere++;
+      }
+    }
+
+    return quadroEnquadrado;
+  }
+
+  /*********************************************************************
+  * Metodo: contarCaracteres
+  * Funcao: contar quantos caracteres validos existem no quadro.
+  * Parametros: quadro = quadro recebido da aplicacao.
+  * Retorno: quantidade de caracteres.
+  *********************************************************************/
+  private int contarCaracteres(int[] quadro) {
+    int quantidade = 0;
+
+    for (int i = 0; i < quadro.length; i++) {
+      for (int j = 0; j < 4; j++) {
+        int deslocamento = 24 - (j * 8);
+        int caractere = (quadro[i] >>> deslocamento) & 255;
+
+        if (caractere == 0) {
+          return quantidade;
+        }
+
+        quantidade++;
+      }
+    }
+
+    return quantidade;
+  }
+
+  /*********************************************************************
+  * Metodo: obterCaractere
+  * Funcao: obter um caractere especifico armazenado no quadro.
+  * Parametros: quadro = quadro original;
+  * indiceCaractere = posicao do caractere desejado.
+  * Retorno: valor do caractere.
+  *********************************************************************/
+  private int obterCaractere(int[] quadro, int indiceCaractere) {
+    int indiceDoInteiro = indiceCaractere / 4;
+    int posicaoNoInteiro = indiceCaractere % 4;
+    int deslocamento = 24 - (posicaoNoInteiro * 8);
+
+    return (quadro[indiceDoInteiro] >>> deslocamento) & 255;
   }
 
   /*********************************************************************
