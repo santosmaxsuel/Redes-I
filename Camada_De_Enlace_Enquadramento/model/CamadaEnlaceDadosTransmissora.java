@@ -103,7 +103,7 @@ public class CamadaEnlaceDadosTransmissora {
     }
 
     return quadroEnquadrado;
-  }
+  } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramentoContagemDeCaracteres
 
   /*********************************************************************
   * Metodo: contarCaracteres
@@ -128,7 +128,7 @@ public class CamadaEnlaceDadosTransmissora {
     }
 
     return quantidade;
-  }
+  } // Fim do metodo contarCaracteres
 
   /*********************************************************************
   * Metodo: obterCaractere
@@ -143,7 +143,7 @@ public class CamadaEnlaceDadosTransmissora {
     int deslocamento = 24 - (posicaoNoInteiro * 8);
 
     return (quadro[indiceDoInteiro] >>> deslocamento) & 255;
-  }
+  } // Fim do metodo obterCaractere
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBytes
@@ -214,7 +214,24 @@ public class CamadaEnlaceDadosTransmissora {
     }
 
     return quadroEnquadrado;
-  }
+  } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBytes
+
+  /*********************************************************************
+  * Metodo: inserirByteNoQuadro
+  * Funcao: inserir um valor de 8 bits em uma determinada posicao
+  *         do quadro.
+  * Parametros: quadro = quadro de destino;
+  * indiceByte = posicao do grupo de 8 bits;
+  * valor = valor que sera inserido.
+  * Retorno: void.
+  *********************************************************************/
+  private void inserirByteNoQuadro(int[] quadro, int indiceByte, int valor) {
+    int indiceDoInteiro = indiceByte / 4;
+    int posicaoNoInteiro = indiceByte % 4;
+    int deslocamento = 24 - (posicaoNoInteiro * 8);
+
+    quadro[indiceDoInteiro] |= (valor & 255) << deslocamento;
+  } // Fim do metodo inserirByteNoQuadro
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBits
@@ -225,7 +242,7 @@ public class CamadaEnlaceDadosTransmissora {
   private int[] camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBits(int[] quadro) {
     // TO-DO
     return quadro;
-  }
+  } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBits
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraEnquadramentoViolacaoDaCamadaFisica
@@ -236,7 +253,7 @@ public class CamadaEnlaceDadosTransmissora {
   private int[] camadaEnlaceDadosTransmissoraEnquadramentoViolacaoDaCamadaFisica(int[] quadro) {
     // TO-DO
     return quadro;
-  }
+  } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramentoViolacaoDaCamadaFisica
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraControleDeErro
