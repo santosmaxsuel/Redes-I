@@ -122,13 +122,63 @@ public class CamadaEnlaceDadosReceptora {
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptoraEnquadramentoInsercaoDeBytes
-  * Funcao: remover o enquadramento por insercao de bytes.
-  * Parametros: quadro = quadro enquadrado.
+  * Funcao: remover FLAGS e ESCAPES inseridos pelo enquadramento
+  *         por insercao de bytes.
+  * Parametros: quadro = quadro recebido da camada fisica.
   * Retorno: quadro desenquadrado.
   *********************************************************************/
   private int[] camadaEnlaceDadosReceptoraEnquadramentoInsercaoDeBytes(int[] quadro) {
-    
-    return quadro;
+    final int FLAG = 'F';
+    final int ESCAPE = '|';
+
+    int[] quadroDesenquadrado = new int[quadro.length];
+    int indiceByteDestino = 0;
+
+    boolean proximoByteEscapado = false;
+
+    int quantidadeDeBytes = quadro.length * 4;
+
+    for (int i = 0; i < quantidadeDeBytes; i++) {
+      int byteAtual = obterByteDoQuadro(quadro, i);
+
+      if (byteAtual == 0) {
+        break;
+      }
+
+      if (proximoByteEscapado) {
+        inserirByteNoQuadro(quadroDesenquadrado, indiceByteDestino, byteAtual);
+
+        indiceByteDestino++;
+        proximoByteEscapado = false;
+        continue;
+      }
+
+      if (byteAtual == ESCAPE) {
+        proximoByteEscapado = true;
+        continue;
+      }
+
+      if (byteAtual == FLAG) {
+        continue;
+      }
+
+      inserirByteNoQuadro(quadroDesenquadrado, indiceByteDestino, byteAtual);
+      indiceByteDestino++;
+    }
+
+    int quantidadeDeInteiros = indiceByteDestino / 4;
+
+    if (indiceByteDestino % 4 != 0) {
+      quantidadeDeInteiros++;
+    }
+
+    int[] resultado = new int[quantidadeDeInteiros];
+
+    for (int i = 0; i < quantidadeDeInteiros; i++) {
+      resultado[i] = quadroDesenquadrado[i];
+    }
+
+    return resultado;
   } // Fim do metodo camadaEnlaceDadosReceptoraEnquadramentoInsercaoDeBytes
 
 
