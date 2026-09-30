@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 29/09/2026
+* Ultima alteracao.: 30/09/2026
 * Nome.............: CamadaEnlaceDadosReceptora.java
 * Funcao...........: Simular a camada de enlace de dados receptora.
 *********************************************************************/
@@ -117,7 +117,7 @@ public class CamadaEnlaceDadosReceptora {
     }
 
     return quadroDesenquadrado;
-  }
+  } // Fim da classe camadaEnlaceDadosReceptoraEnquadramentoContagemDeCaracteres
 
 
   /*********************************************************************
@@ -127,9 +127,9 @@ public class CamadaEnlaceDadosReceptora {
   * Retorno: quadro desenquadrado.
   *********************************************************************/
   private int[] camadaEnlaceDadosReceptoraEnquadramentoInsercaoDeBytes(int[] quadro) {
-    // TO-DO
+    
     return quadro;
-  }
+  } // Fim do metodo camadaEnlaceDadosReceptoraEnquadramentoInsercaoDeBytes
 
 
   /*********************************************************************
@@ -141,7 +141,7 @@ public class CamadaEnlaceDadosReceptora {
   private int[] camadaEnlaceDadosReceptoraEnquadramentoInsercaoDeBits(int[] quadro) {
     // TO-DO
     return quadro;
-  }
+  } // Fim do metodo camadaEnlaceDadosReceptoraEnquadramentoInsercaoDeBits
 
 
   /*********************************************************************
@@ -153,7 +153,7 @@ public class CamadaEnlaceDadosReceptora {
   private int[] camadaEnlaceDadosReceptoraEnquadramentoViolacaoDaCamadaFisica(int[] quadro) {
     // TO-DO
     return quadro;
-  }
+  } // Fim do metodo camadaEnlaceDadosReceptoraEnquadramentoViolacaoDaCamadaFisica
 
 
   /*********************************************************************
@@ -164,7 +164,7 @@ public class CamadaEnlaceDadosReceptora {
   *********************************************************************/
   public void camadaEnlaceDadosReceptoraControleDeErro(int[] quadro) {
 
-  }
+  } // Fim do metodo camadaEnlaceDadosReceptoraControleDeErro
 
 
   /*********************************************************************
@@ -175,6 +175,6 @@ public class CamadaEnlaceDadosReceptora {
   *********************************************************************/
   public void camadaEnlaceDadosReceptoraControleDeFluxo(int[] quadro) {
 
-  }
+  } // Fim do metodo camadaEnlaceDadosReceptoraControleDeFluxo
 
-}
+} // Fim da classe CamadaEnlaceDadosReceptora

@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 29/09/2026
+* Ultima alteracao.: 30/09/2026
 * Nome.............: CamadaEnlaceDadosTransmissora.java
 * Funcao...........: Simular a camada de enlace de dados transmissora.
 *********************************************************************/
@@ -275,4 +275,4 @@ public class CamadaEnlaceDadosTransmissora {
 
   } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeFluxo
 
-}
+} // Fim da classe CamadaEnlaceDadosTransmissora
