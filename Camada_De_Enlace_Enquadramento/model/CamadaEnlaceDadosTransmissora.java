@@ -147,13 +147,73 @@ public class CamadaEnlaceDadosTransmissora {
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBytes
-  * Funcao: realizar enquadramento por insercao de bytes.
-  * Parametros: quadro = quadro original.
+  * Funcao: enquadrar os dados utilizando insercao de bytes.
+  *         Utiliza FLAG para delimitar os quadros e ESCAPE quando
+  *         um dado for igual a FLAG ou ao proprio ESCAPE.
+  * Parametros: quadro = quadro recebido da camada de aplicacao.
   * Retorno: quadro enquadrado.
   *********************************************************************/
   private int[] camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBytes(int[] quadro) {
-    // TO-DO
-    return quadro;
+    final int DADOS_POR_QUADRO = 3;
+    final int FLAG = 'F';
+    final int ESCAPE = '|';
+
+    int quantidadeDeCaracteres = contarCaracteres(quadro);
+    int quantidadeDeQuadros = quantidadeDeCaracteres / DADOS_POR_QUADRO;
+
+    if (quantidadeDeCaracteres % DADOS_POR_QUADRO != 0) {
+      quantidadeDeQuadros++;
+    }
+
+    int quantidadeDeEscapes = 0;
+
+    for (int i = 0; i < quantidadeDeCaracteres; i++) {
+      int caractere = obterCaractere(quadro, i);
+      
+      if (caractere == FLAG || caractere == ESCAPE) {
+        quantidadeDeEscapes++;
+      }
+    }
+
+    int quantidadeDeBytes = quantidadeDeCaracteres + quantidadeDeEscapes + (quantidadeDeQuadros * 2);
+    int quantidadeDeInteiros = quantidadeDeBytes / 4;
+
+    if (quantidadeDeBytes % 4 != 0) {
+      quantidadeDeInteiros++;
+    }
+
+    int[] quadroEnquadrado = new int[quantidadeDeInteiros];
+    int indiceCaractere = 0;
+    int indiceByteSaida = 0;
+
+    for (int i = 0; i < quantidadeDeQuadros; i++) {
+      inserirByteNoQuadro(quadroEnquadrado, indiceByteSaida, FLAG);
+
+      indiceByteSaida++;
+      int caracteresRestantes = quantidadeDeCaracteres - indiceCaractere;
+      int quantidadeDeDados = Math.min(DADOS_POR_QUADRO, caracteresRestantes);
+
+      for (int j = 0; j < quantidadeDeDados; j++) {
+        int caractere = obterCaractere(quadro, indiceCaractere);
+
+        if (caractere == FLAG || caractere == ESCAPE) {
+          inserirByteNoQuadro(quadroEnquadrado, indiceByteSaida, ESCAPE);
+
+          indiceByteSaida++;
+        }
+
+        inserirByteNoQuadro(quadroEnquadrado, indiceByteSaida, caractere);
+
+        indiceByteSaida++;
+        indiceCaractere++;
+      }
+
+      inserirByteNoQuadro(quadroEnquadrado, indiceByteSaida, FLAG);
+      
+      indiceByteSaida++;
+    }
+
+    return quadroEnquadrado;
   }
 
   /*********************************************************************
