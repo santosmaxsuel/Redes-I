@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 28/09/2026
+* Ultima alteracao.: 30/09/2026
 * Nome.............: ControllerPrincipal.java
 * Funcao...........: Controlar a tela principal da simulacao.
 *********************************************************************/
@@ -270,19 +270,11 @@ public class ControllerPrincipal implements Initializable {
     };
 
     atualizarTextoCodificacao();
-
     atualizarTextoEnquadramento();
-
     atualizarTextoPorcentagemErro();
+    atualizarStatus("AGUARDANDO","status-aguardando");
 
-    atualizarStatus(
-      "AGUARDANDO",
-      "status-aguardando"
-    );
-
-    atualizarTempoEntreBits(
-      controleVelocidade.getValue()
-    );
+    atualizarTempoEntreBits(controleVelocidade.getValue());
 
     controleVelocidade.valueProperty().addListener(
       (observavel, valorAnterior, valorAtual) ->
