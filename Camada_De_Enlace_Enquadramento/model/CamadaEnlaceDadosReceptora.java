@@ -73,8 +73,50 @@ public class CamadaEnlaceDadosReceptora {
   * Retorno: quadro desenquadrado.
   *********************************************************************/
   private int[] camadaEnlaceDadosReceptoraEnquadramentoContagemDeCaracteres(int[] quadro) {
-    // TO-DO
-    return quadro;
+    int quantidadeDeCaracteres = 0;
+
+    for (int i = 0; i < quadro.length; i++) {
+      int valorContagem = (quadro[i] >>> 24) & 255;
+      
+      if (valorContagem == 0) {
+        break;
+      }
+
+      quantidadeDeCaracteres += valorContagem - 1;
+    }
+
+    int quantidadeDeInteiros = quantidadeDeCaracteres / 4;
+
+    if (quantidadeDeCaracteres % 4 != 0) {
+      quantidadeDeInteiros++;
+    }
+
+    int[] quadroDesenquadrado = new int[quantidadeDeInteiros];
+    int indiceCaractereDestino = 0;
+
+    for (int i = 0; i < quadro.length; i++) {
+      int valorContagem = (quadro[i] >>> 24) & 255;
+
+      if (valorContagem == 0) {
+        break;
+      }
+
+      int quantidadeDeDados = valorContagem - 1;
+
+      // [CONTAGEM][DADO 1][DADO 2][DADO 3]
+      for (int j = 0; j < quantidadeDeDados; j++) {
+        int deslocamentoOrigem = 16 - (j * 8);
+        int caractere = (quadro[i] >>> deslocamentoOrigem) & 255;
+        int indiceDoInteiroDestino = indiceCaractereDestino / 4;
+        int posicaoNoInteiroDestino = indiceCaractereDestino % 4;
+        int deslocamentoDestino = 24 - (posicaoNoInteiroDestino * 8);
+
+        quadroDesenquadrado[indiceDoInteiroDestino] |= caractere << deslocamentoDestino;
+        indiceCaractereDestino++;
+      }
+    }
+
+    return quadroDesenquadrado;
   }
 
 
