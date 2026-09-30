@@ -181,6 +181,37 @@ public class CamadaEnlaceDadosReceptora {
     return resultado;
   } // Fim do metodo camadaEnlaceDadosReceptoraEnquadramentoInsercaoDeBytes
 
+  /*********************************************************************
+  * Metodo: obterByteDoQuadro
+  * Funcao: obter um grupo de 8 bits de uma determinada posicao.
+  * Parametros: quadro = quadro recebido;
+  * indiceByte = posicao desejada.
+  * Retorno: valor dos 8 bits.
+  *********************************************************************/
+  private int obterByteDoQuadro(int[] quadro, int indiceByte) {
+    int indiceDoInteiro = indiceByte / 4;
+    int posicaoNoInteiro = indiceByte % 4;
+    int deslocamento = 24 - (posicaoNoInteiro * 8);
+
+    return (quadro[indiceDoInteiro] >>> deslocamento) & 255;
+  } // Fim do metodo obterByteDoQuadro
+
+  /*********************************************************************
+  * Metodo: inserirByteNoQuadro
+  * Funcao: inserir um valor de 8 bits em uma determinada
+  *         posicao do quadro.
+  * Parametros: quadro = quadro destino;
+  * indiceByte = posicao desejada;
+  * valor = valor que sera inserido.
+  * Retorno: void.
+  *********************************************************************/
+  private void inserirByteNoQuadro(int[] quadro, int indiceByte, int valor) {
+    int indiceDoInteiro = indiceByte / 4;
+    int posicaoNoInteiro = indiceByte % 4;
+    int deslocamento = 24 - (posicaoNoInteiro * 8);
+
+    quadro[indiceDoInteiro] |= (valor & 255) << deslocamento;
+  } // Fim do metodo inserirByteNoQuadro
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptoraEnquadramentoInsercaoDeBits
