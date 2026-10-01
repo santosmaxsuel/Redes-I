@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 29/09/2026
+* Ultima alteracao.: 01/10/2026
 * Nome.............: CamadaFisicaReceptora.java
 * Funcao...........: Simular a camada fisica receptora.
 *********************************************************************/
@@ -19,7 +19,7 @@ public class CamadaFisicaReceptora {
   * Parametros: fluxoBrutoDeBits = fluxo recebido do meio de comunicacao.
   * Retorno: void.
   *********************************************************************/
-  public void camadaFisicaReceptora(int[] fluxoBrutoDeBits) {
+  public void camadaFisicaReceptora(int[] fluxoBrutoDeBits, int quantidadeDeBitsRecebidos) {
     int tipoDeDecodificacao = ControllerInicial.getTipoDeCodificacao();
     int[] quadro = null;
 
@@ -28,10 +28,10 @@ public class CamadaFisicaReceptora {
         quadro = camadaFisicaReceptoraDecodificacaoBinaria(fluxoBrutoDeBits);
         break;
       case 1:
-        quadro = camadaFisicaReceptoraDecodificacaoManchester(fluxoBrutoDeBits);
+        quadro = camadaFisicaReceptoraDecodificacaoManchester(fluxoBrutoDeBits, quantidadeDeBitsRecebidos);
         break;
       case 2:
-        quadro = camadaFisicaReceptoraDecodificacaoManchesterDiferencial(fluxoBrutoDeBits);
+        quadro = camadaFisicaReceptoraDecodificacaoManchesterDiferencial(fluxoBrutoDeBits, quantidadeDeBitsRecebidos);
         break;
     }
 
@@ -55,32 +55,20 @@ public class CamadaFisicaReceptora {
   * Parametros: fluxoBrutoDeBits = fluxo de bits recebido.
   * Retorno: quadro decodificado.
   *********************************************************************/
-  public int[] camadaFisicaReceptoraDecodificacaoManchester(int[] fluxoBrutoDeBits) {
-    int quantidadeDeInteiros = (int) Math.ceil(fluxoBrutoDeBits.length / 2.0);
+  public int[] camadaFisicaReceptoraDecodificacaoManchester(int[] fluxoBrutoDeBits, int quantidadeDeBitsRecebidos) {
+    int quantidadeDeBitsOriginais = quantidadeDeBitsRecebidos / 2;
+    int quantidadeDeInteiros = quantidadeDeBitsOriginais / 32;
+
+    if (quantidadeDeBitsOriginais % 32 != 0) {
+      quantidadeDeInteiros++;
+    }
+
     int[] quadro = new int[quantidadeDeInteiros];
 
-    int indiceDoFluxo = 0;
-    int indiceDoQuadro = 0;
-    int deslocamentoFluxo = 31;
-    int deslocamentoQuadro = 31;
+    for (int i = 0; i < quantidadeDeBitsOriginais; i++) {
+      int bit = obterBitDoQuadro(fluxoBrutoDeBits, i * 2);
 
-    for (int i = 0; i < fluxoBrutoDeBits.length * 16; i++) {
-      if (i % 16 == 0 && i != 0) {
-        indiceDoFluxo++;
-        deslocamentoFluxo = 31;
-      }
-
-      if (i % 32 == 0 && i != 0) {
-        indiceDoQuadro++;
-        deslocamentoQuadro = 31;
-      }
-
-      int bit = (fluxoBrutoDeBits[indiceDoFluxo] >>> deslocamentoFluxo) & 1;
-
-      quadro[indiceDoQuadro] |= bit << deslocamentoQuadro;
-
-      deslocamentoFluxo -= 2;
-      deslocamentoQuadro--;
+      inserirBitNoQuadro(quadro, i, bit);
     }
 
     return quadro;
@@ -92,48 +80,58 @@ public class CamadaFisicaReceptora {
   * Parametros: fluxoBrutoDeBits = fluxo de bits recebido.
   * Retorno: quadro decodificado.
   *********************************************************************/
-  public int[] camadaFisicaReceptoraDecodificacaoManchesterDiferencial(int[] fluxoBrutoDeBits) {
-    int quantidadeDeInteiros = (int) Math.ceil(fluxoBrutoDeBits.length / 2.0);
+  public int[] camadaFisicaReceptoraDecodificacaoManchesterDiferencial(int[] fluxoBrutoDeBits, int quantidadeDeBitsRecebidos) {
+    int quantidadeDeBitsOriginais = quantidadeDeBitsRecebidos / 2;
+    int quantidadeDeInteiros = quantidadeDeBitsOriginais / 32;
+
+    if (quantidadeDeBitsOriginais % 32 != 0) {
+      quantidadeDeInteiros++;
+    }
 
     int[] quadro = new int[quantidadeDeInteiros];
 
-    int indiceDoFluxo = 0;
-    int indiceDoQuadro = 0;
-    int deslocamentoFluxo = 31;
-    int deslocamentoQuadro = 31;
     int sinalAnterior = 1;
 
-    for (int i = 0; i < fluxoBrutoDeBits.length * 16; i++) {
-      if (i % 16 == 0 && i != 0) {
-        indiceDoFluxo++;
-        deslocamentoFluxo = 31;
-      }
+    for (int i = 0; i < quantidadeDeBitsOriginais; i++) {
+      int primeiroSinal = obterBitDoQuadro(fluxoBrutoDeBits, i * 2);
+      int bit;
 
-      if (i % 32 == 0 && i != 0) {
-        indiceDoQuadro++;
-        deslocamentoQuadro = 31;
-      }
-
-      if (i % 8 == 0 && i != 0) {
-        int proximoCaractere = (fluxoBrutoDeBits[indiceDoFluxo] >>> (deslocamentoFluxo - 7)) & 255;
-
-        if (proximoCaractere == 0) {
-          break;
-        }
-      }
-
-      int sinalAtual = (fluxoBrutoDeBits[indiceDoFluxo] >>> deslocamentoFluxo) & 1;
-
-      if (sinalAtual == sinalAnterior) {
-        quadro[indiceDoQuadro] |= 1 << deslocamentoQuadro;
+      if (primeiroSinal == sinalAnterior) {
+        bit = 1;
         sinalAnterior = 1 - sinalAnterior;
       }
+      else {
+        bit = 0;
+      }
 
-      deslocamentoFluxo -= 2;
-      deslocamentoQuadro--;
+      inserirBitNoQuadro(quadro, i, bit);
     }
 
     return quadro;
   } // Fim do metodo camadaFisicaReceptoraDecodificacaoManchesterDiferencial
+
+  /*********************************************************************
+  * Metodo: obterBitDoQuadro
+  * Funcao: obter um bit de uma determinada posicao.
+  *********************************************************************/
+  private int obterBitDoQuadro(int[] quadro, int indiceBit) {
+    int indiceDoInteiro = indiceBit / 32;
+    int posicaoNoInteiro = indiceBit % 32;
+    int deslocamento = 31 - posicaoNoInteiro;
+
+    return (quadro[indiceDoInteiro] >>> deslocamento) & 1;
+  } // Fim do metodo obterBitDoQuadro
+
+  /*********************************************************************
+  * Metodo: inserirBitNoQuadro
+  * Funcao: inserir um bit em uma determinada posicao.
+  *********************************************************************/
+  private void inserirBitNoQuadro(int[] quadro, int indiceBit, int bit) {
+    int indiceDoInteiro = indiceBit / 32;
+    int posicaoNoInteiro = indiceBit % 32;
+    int deslocamento = 31 - posicaoNoInteiro;
+
+    quadro[indiceDoInteiro] |= (bit & 1) << deslocamento;
+  } // Fim do metodo inserirBitNoQuadro
 
 } // Fim da classe CamadaFisicaReceptora
