@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 30/09/2026
+* Ultima alteracao.: 01/10/2026
 * Nome.............: CamadaEnlaceDadosTransmissora.java
 * Funcao...........: Simular a camada de enlace de dados transmissora.
 *********************************************************************/
@@ -12,6 +12,8 @@ package model;
 import controller.ControllerInicial;
 
 public class CamadaEnlaceDadosTransmissora {
+
+  private static int quantidadeDeBitsEnquadrados = 0;
     
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissora
@@ -38,7 +40,6 @@ public class CamadaEnlaceDadosTransmissora {
   *********************************************************************/
   public int[] camadaEnlaceDadosTransmissoraEnquadramento(int[] quadro) {
     int tipoDeEnquadramento = ControllerInicial.getTipoDeEnquadramento();
-
     int[] quadroEnquadrado = null;
 
     switch (tipoDeEnquadramento) {
@@ -101,6 +102,8 @@ public class CamadaEnlaceDadosTransmissora {
         indiceCaractere++;
       }
     }
+
+    quantidadeDeBitsEnquadrados = (quantidadeDeCaracteres + quantidadeDeQuadros) * 8;
 
     return quadroEnquadrado;
   } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramentoContagemDeCaracteres
@@ -213,6 +216,8 @@ public class CamadaEnlaceDadosTransmissora {
       indiceByteSaida++;
     }
 
+    quantidadeDeBitsEnquadrados = quantidadeDeBytes * 8;
+
     return quadroEnquadrado;
   } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBytes
 
@@ -240,7 +245,8 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: quadro enquadrado.
   *********************************************************************/
   private int[] camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBits(int[] quadro) {
-    // TO-DO
+    
+
     return quadro;
   } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBits
 
@@ -251,7 +257,7 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: quadro enquadrado.
   *********************************************************************/
   private int[] camadaEnlaceDadosTransmissoraEnquadramentoViolacaoDaCamadaFisica(int[] quadro) {
-    // TO-DO
+    quantidadeDeBitsEnquadrados = contarCaracteres(quadro) * 8;
     return quadro;
   } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramentoViolacaoDaCamadaFisica
 
@@ -262,7 +268,7 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosTransmissoraControleDeErro(int[] quadro) {
-
+    // TO-DO
   } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeErro
 
   /*********************************************************************
@@ -274,5 +280,16 @@ public class CamadaEnlaceDadosTransmissora {
   public void camadaEnlaceDadosTransmissoraControleDeFluxo(int[] quadro) {
 
   } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeFluxo
+
+  /*********************************************************************
+  * Metodo: getQuantidadeDeBitsEnquadrados
+  * Funcao: informar quantos bits validos existem no quadro
+  *         produzido pela camada de enlace.
+  * Parametros: nenhum.
+  * Retorno: quantidade de bits validos.
+  *********************************************************************/
+  public static int getQuantidadeDeBitsEnquadrados() {
+    return quantidadeDeBitsEnquadrados;
+  }
 
 } // Fim da classe CamadaEnlaceDadosTransmissora
