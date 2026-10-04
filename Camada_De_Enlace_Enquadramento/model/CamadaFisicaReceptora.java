@@ -20,8 +20,13 @@ public class CamadaFisicaReceptora {
   * Retorno: void.
   *********************************************************************/
   public void camadaFisicaReceptora(int[] fluxoBrutoDeBits) {
+    int tipoDeEnquadramento = ControllerInicial.getTipoDeEnquadramento();
     int tipoDeDecodificacao = ControllerInicial.getTipoDeCodificacao();
     int[] quadro = null;
+
+    if (tipoDeEnquadramento == 3) {
+      fluxoBrutoDeBits = desenquadramentoViolacaoCamadaFisica(fluxoBrutoDeBits);
+    }
 
     switch (tipoDeDecodificacao) {
       case 0:
@@ -135,5 +140,56 @@ public class CamadaFisicaReceptora {
 
     quadro[indiceDoInteiro] |= (bit & 1) << deslocamento;
   } // Fim do metodo inserirBitNoQuadro
+
+  /*********************************************************************
+  * Metodo: desenquadramentoViolacaoCamadaFisica
+  * Funcao: remover os pares invalidos 11 utilizados para delimitar
+  *         os quadros antes da decodificacao fisica.
+  * Parametros: fluxoBrutoDeBits = fluxo recebido.
+  * Retorno: fluxo fisico sem os delimitadores.
+  *********************************************************************/
+  private int[] desenquadramentoViolacaoCamadaFisica(int[] fluxoBrutoDeBits) {
+    int quantidadeTotalDeBits = fluxoBrutoDeBits.length * 32;
+    int[] fluxoDesenquadrado = new int[fluxoBrutoDeBits.length];
+    int indiceDestino = 0;
+
+    for (int indiceOrigem = 0; (indiceOrigem + 1) < quantidadeTotalDeBits; indiceOrigem+=2) {
+      int primeiroBit = obterBitDoQuadro(fluxoBrutoDeBits, indiceOrigem);
+      int segundoBit = obterBitDoQuadro(fluxoBrutoDeBits, indiceOrigem + 1);
+
+      // 00 nao pertence ao fluxo valido
+      if (primeiroBit == 0 & segundoBit == 0) {
+        break;
+      }
+
+      // 11 violacao utilizada como delimitador (nao copia para a decodificacao)
+      if (primeiroBit == 1 & segundoBit == 1) {
+        continue;
+      }
+
+      // 01 ou 10 simbolos Manchester normal
+      inserirBitNoQuadro(fluxoDesenquadrado, indiceDestino, primeiroBit);
+
+      indiceDestino++;
+
+      inserirBitNoQuadro(fluxoDesenquadrado, indiceDestino, segundoBit);
+
+      indiceDestino++;
+    }
+
+    int quantidadeDeInteiros = indiceDestino / 32;
+
+    if (indiceDestino % 32 != 0) {
+      quantidadeDeInteiros++;
+    }
+
+    int[] resultado = new int[quantidadeDeInteiros];
+
+    for (int i = 0; i < quantidadeDeInteiros; i++) {
+      resultado[i] = fluxoDesenquadrado[i];
+    }
+
+    return resultado;
+  } // Fim do metodo desenquadramentoViolacaoCamadaFisica
 
 } // Fim da classe CamadaFisicaReceptora
