@@ -43,6 +43,11 @@ public class CamadaFisicaTransmissora {
         break;
     }
 
+    if (ControllerInicial.getTipoDeEnquadramento() == 3) {
+      fluxoBrutoDeBits = enquadramentoViolacaoCamadaFisica(fluxoBrutoDeBits);
+      quantidadeDeBitsCodificados = calcularQuantidadeDeBitsFisicosValidos(fluxoBrutoDeBits);
+    }
+
     // Array com um bit em cada posicao: 0 ou 1.
     int[] fluxoDeBits = converterFluxoBrutoParaArrayDeBits(fluxoBrutoDeBits, quantidadeDeBitsCodificados);
 
