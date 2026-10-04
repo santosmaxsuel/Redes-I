@@ -260,7 +260,7 @@ public class CamadaEnlaceDadosReceptora {
   * Retorno: quadro desenquadrado.
   *********************************************************************/
   private int[] camadaEnlaceDadosReceptoraEnquadramentoViolacaoDaCamadaFisica(int[] quadro) {
-    // TO-DO
+    
     return quadro;
   } // Fim do metodo camadaEnlaceDadosReceptoraEnquadramentoViolacaoDaCamadaFisica
 
