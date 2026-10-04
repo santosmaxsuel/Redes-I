@@ -240,13 +240,13 @@ public class CamadaEnlaceDadosTransmissora {
   *********************************************************************/
   private int[] camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBits(int[] quadro) {
     final int FLAG = 0x7E; // 01111110 -> ~
-    final int BITS_POR_QAUDRO = 24;
+    final int BITS_POR_QUADRO = 24;
 
     int quantidadeDeCaracteres = contarCaracteres(quadro);
     int quantidadeDeBits = quantidadeDeCaracteres * 8;
-    int quantidadeDeQuadros = quantidadeDeBits / BITS_POR_QAUDRO;
+    int quantidadeDeQuadros = quantidadeDeBits / BITS_POR_QUADRO;
 
-    if (quantidadeDeBits % BITS_POR_QAUDRO != 0) {
+    if (quantidadeDeBits % BITS_POR_QUADRO != 0) {
       quantidadeDeQuadros++;
     }
 
@@ -265,7 +265,7 @@ public class CamadaEnlaceDadosTransmissora {
       indiceBitEnquadrado = inserirFlag(quadroEnquadrado, indiceBitEnquadrado, FLAG);
       
       int bitsRestantes = quantidadeDeBits - indiceBitOriginal;
-      int bitsNesteQuadro = Math.min(BITS_POR_QAUDRO, bitsRestantes);
+      int bitsNesteQuadro = Math.min(BITS_POR_QUADRO, bitsRestantes);
       int quantidadeDeUns = 0;
     
       for (int i = 0; i < bitsNesteQuadro; i++) {
@@ -293,7 +293,7 @@ public class CamadaEnlaceDadosTransmissora {
       indiceBitEnquadrado = inserirFlag(quadroEnquadrado, indiceBitEnquadrado, FLAG);
     }
 
-    int inteirosUtilizados = indiceBitOriginal / 32;
+    int inteirosUtilizados = indiceBitEnquadrado / 32;
 
     if (indiceBitEnquadrado % 32 != 0) {
       inteirosUtilizados++;

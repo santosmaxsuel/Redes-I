@@ -56,6 +56,7 @@ public class CamadaFisicaReceptora {
   * Retorno: quadro decodificado.
   *********************************************************************/
   public int[] camadaFisicaReceptoraDecodificacaoManchester(int[] fluxoBrutoDeBits) {
+    int quantidadeDeBitsRecebidos = fluxoBrutoDeBits.length * 32;
     int quantidadeDeBitsOriginais = quantidadeDeBitsRecebidos / 2;
     int quantidadeDeInteiros = quantidadeDeBitsOriginais / 32;
 
@@ -81,6 +82,7 @@ public class CamadaFisicaReceptora {
   * Retorno: quadro decodificado.
   *********************************************************************/
   public int[] camadaFisicaReceptoraDecodificacaoManchesterDiferencial(int[] fluxoBrutoDeBits) {
+    int quantidadeDeBitsRecebidos = fluxoBrutoDeBits.length * 32;
     int quantidadeDeBitsOriginais = quantidadeDeBitsRecebidos / 2;
     int quantidadeDeInteiros = quantidadeDeBitsOriginais / 32;
 

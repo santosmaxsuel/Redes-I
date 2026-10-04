@@ -21,6 +21,7 @@ public class CamadaFisicaTransmissora {
   * Retorno: void.
   *********************************************************************/
   public void camadaFisicaTransmissora(int[] quadro) {
+    int quantidadeDeBits = calcularQuantidadeDeBitsValidos(quadro);
     int tipoDeCodificacao = ControllerInicial.getTipoDeCodificacao();
     int[] fluxoBrutoDeBits = null;
     int quantidadeDeBitsCodificados = 0;
@@ -28,19 +29,22 @@ public class CamadaFisicaTransmissora {
     switch (tipoDeCodificacao) {
       case 0:
         fluxoBrutoDeBits = camadaFisicaTransmissoraCodificacaoBinaria(quadro);
+        quantidadeDeBitsCodificados = quantidadeDeBits;
         break;
 
       case 1:
         fluxoBrutoDeBits = camadaFisicaTransmissoraCodificacaoManchester(quadro);
+        quantidadeDeBitsCodificados = quantidadeDeBits * 2;
         break;
 
       case 2:
         fluxoBrutoDeBits = camadaFisicaTransmissoraCodificacaoManchesterDiferencial(quadro);
+        quantidadeDeBitsCodificados = quantidadeDeBits * 2;
         break;
     }
 
     // Array com um bit em cada posicao: 0 ou 1.
-    int[] fluxoDeBits = converterFluxoBrutoParaArrayDeBits(fluxoBrutoDeBits);
+    int[] fluxoDeBits = converterFluxoBrutoParaArrayDeBits(fluxoBrutoDeBits, quantidadeDeBitsCodificados);
 
     // Array com a representacao fisica do sinal: A = alto e B = baixo.
     char[] fluxoDeSinais = converterBitsParaSinais(fluxoDeBits);
@@ -69,6 +73,7 @@ public class CamadaFisicaTransmissora {
   * Retorno: fluxo codificado.
   *********************************************************************/
   public int[] camadaFisicaTransmissoraCodificacaoManchester(int[] quadro) {
+    int quantidadeDeBits = calcularQuantidadeDeBitsValidos(quadro);
     int quantidadeDeBitsCodificados = quantidadeDeBits * 2;
     int quantidadeDeInteiros = quantidadeDeBitsCodificados / 32;
 
@@ -96,6 +101,7 @@ public class CamadaFisicaTransmissora {
   * Retorno: fluxo bruto de bits codificado.
   *********************************************************************/
   public int[] camadaFisicaTransmissoraCodificacaoManchesterDiferencial(int[] quadro) {
+    int quantidadeDeBits = calcularQuantidadeDeBitsValidos(quadro);
     int quantidadeDeBitsCodificados = quantidadeDeBits * 2;
     int quantidadeDeInteiros = quantidadeDeBitsCodificados / 32;
 
@@ -208,5 +214,58 @@ public class CamadaFisicaTransmissora {
 
     quadro[indiceDoInteiro] |= (bit & 1) << deslocamento;
   } // Fim do metodo inserirBitNoQuadro
+
+  /*********************************************************************
+  * Metodo: calcularQuantidadeDeBitsValidos
+  * Funcao: descobrir quantos bits validos existem no quadro.
+  *********************************************************************/
+  private int calcularQuantidadeDeBitsValidos(int[] quadro) {
+    int tipoDeEnquadramento = ControllerInicial.getTipoDeEnquadramento();
+
+    if (tipoDeEnquadramento == 2) {
+      final int FLAG = 0x7E;
+
+      int quantidadeTotalDeBits = quadro.length * 32;
+      int fimDaUltimaFlag = 0;
+
+      for (int i = 0; i <= quantidadeTotalDeBits - 8; i++) {
+        boolean encontrouFlag = true;
+
+        for (int j = 0; j < 8; j++) {
+          int bitDoQuadro = obterBitDoQuadro(quadro, i + j);
+          int bitDaFlag = (FLAG >>> (7 - j)) & 1;
+
+          if (bitDoQuadro != bitDaFlag) {
+            encontrouFlag = false;
+            break;
+          }
+        }
+
+        if (encontrouFlag) {
+          fimDaUltimaFlag =
+          i + 8;
+        }
+      }
+
+      return fimDaUltimaFlag;
+    }
+
+    int quantidadeDeBits = 0;
+
+    for (int i = 0; i < quadro.length; i++) {
+      for (int j = 0; j < 4; j++) {
+        int deslocamento = 24 - (j * 8);
+        int valor = (quadro[i] >>> deslocamento) & 255;
+
+        if (valor == 0) {
+          return quantidadeDeBits;
+        }
+
+        quantidadeDeBits += 8;
+      }
+    }
+
+    return quantidadeDeBits;
+  } // Fim do metodo calcularQuantidadeDeBitsValidos
 
 } // Fim da classe CamadaFisicaTransmissora
