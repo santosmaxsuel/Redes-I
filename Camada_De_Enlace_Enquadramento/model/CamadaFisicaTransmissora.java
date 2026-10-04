@@ -273,4 +273,100 @@ public class CamadaFisicaTransmissora {
     return quantidadeDeBits;
   } // Fim do metodo calcularQuantidadeDeBitsValidos
 
+  /*********************************************************************
+  * Metodo: enquadramentoViolacaoCamadaFisica
+  * Funcao: inserir o par invalido 11 no inicio e no fim de cada
+  *         quadro fisico.
+  *         Cada quadro possui ate 48 bits fisicos, correspondentes
+  *         a 24 bits originais codificados em Manchester.
+  * Parametros: fluxoBrutoDeBits = fluxo ja codificado fisicamente.
+  * Retorno: fluxo enquadrado com as violacoes.
+  *********************************************************************/
+  private int[] enquadramentoViolacaoCamadaFisica(int[] fluxoBrutoDeBits) {
+    final int BITS_FISICOS_POR_QUADRO = 48;
+    
+    int quantidadeDeBits = calcularQuantidadeDeBitsFisicosValidos(fluxoBrutoDeBits);
+    int quantidadeDeQuadros = quantidadeDeBits / BITS_FISICOS_POR_QUADRO;
+
+    if (quantidadeDeBits % BITS_FISICOS_POR_QUADRO != 0) {
+      quantidadeDeQuadros++;
+    }
+
+    int quantidadeDeBitsEnquadrados = quantidadeDeBits + (quantidadeDeQuadros * 4);
+    int quantidadeDeInteiros = quantidadeDeBitsEnquadrados / 32;
+
+    if (quantidadeDeBitsEnquadrados % 32 != 0) {
+      quantidadeDeInteiros++;
+    }
+
+    int[] fluxoEnquadrado = new int[quantidadeDeInteiros];
+    int indiceOrigem = 0;
+    int indiceDestino = 0;
+
+    // Violacao de inicio - 11
+    for (int numeroDoQuadro = 0; numeroDoQuadro < quantidadeDeQuadros; numeroDoQuadro++) {
+      inserirBitNoQuadro(fluxoEnquadrado, indiceDestino, 1);
+
+      indiceDestino++;
+
+      inserirBitNoQuadro(fluxoEnquadrado, indiceDestino, 1);
+
+      indiceDestino++;
+
+      int bitsRestantes = quantidadeDeBits - indiceOrigem;
+      int bitsNesteQuadro = Math.min(BITS_FISICOS_POR_QUADRO, bitsRestantes);
+
+      for (int i = 0; i < bitsNesteQuadro; i++) {
+        int bit = obterBitDoQuadro(fluxoBrutoDeBits, indiceOrigem);
+
+        inserirBitNoQuadro(fluxoEnquadrado, indiceDestino, bit);
+
+        indiceOrigem++;
+        indiceDestino++;
+      }
+
+      // Violacao de fim - 11
+      inserirBitNoQuadro(fluxoEnquadrado, indiceDestino, 1);
+
+      indiceDestino++;
+
+      inserirBitNoQuadro(fluxoEnquadrado, indiceDestino, 1);
+
+      indiceDestino++;
+    }
+
+    return fluxoEnquadrado;
+  } // Fim do metodo enquadramentoViolacaoCamadaFisica
+
+  /*********************************************************************
+  * Metodo: calcularQuantidadeDeBitsFisicosValidos
+  * Funcao: descobrir quantos bits validos existem em um fluxo
+  *         Manchester ou Manchester Diferencial.
+  * Parametros: fluxo = fluxo fisico.
+  * Retorno: quantidade de bits validos.
+  *********************************************************************/
+  private int calcularQuantidadeDeBitsFisicosValidos(int[] fluxo) {
+    int quantidadeTotalDeBits = fluxo.length * 32;
+    int quantidadeDeBitsValidos = 0;
+
+    for (int i = 0; (i + 1) < quantidadeTotalDeBits; i+=2) {
+      int primeiroBit = obterBitDoQuadro(fluxo, i);
+      int segundoBit = obterBitDoQuadro(fluxo, i + 1);
+
+      /*
+       * 01 = valido
+       * 10 = valido
+       * 11 = valido como delimitador (violacao)
+       * 00 = fim dos dados validos (preenchimento)
+      */
+      if (primeiroBit == 0 & segundoBit == 0) {
+        break;
+      }
+
+      quantidadeDeBitsValidos += 2;
+    }
+
+    return quantidadeDeBitsValidos;
+  } // Fim do metodo calcularQuantidadeDeBitsFisicosValidos
+
 } // Fim da classe CamadaFisicaTransmissora
