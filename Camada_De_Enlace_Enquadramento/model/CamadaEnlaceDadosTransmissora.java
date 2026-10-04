@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 01/10/2026
+* Ultima alteracao.: 04/10/2026
 * Nome.............: CamadaEnlaceDadosTransmissora.java
 * Funcao...........: Simular a camada de enlace de dados transmissora.
 *********************************************************************/
@@ -13,8 +13,6 @@ import controller.ControllerInicial;
 
 public class CamadaEnlaceDadosTransmissora {
 
-  private static int quantidadeDeBitsEnquadrados = 0;
-    
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissora
   * Funcao: executar as funcoes da camada de enlace transmissora
@@ -102,8 +100,6 @@ public class CamadaEnlaceDadosTransmissora {
         indiceCaractere++;
       }
     }
-
-    quantidadeDeBitsEnquadrados = (quantidadeDeCaracteres + quantidadeDeQuadros) * 8;
 
     return quadroEnquadrado;
   } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramentoContagemDeCaracteres
@@ -216,8 +212,6 @@ public class CamadaEnlaceDadosTransmissora {
       indiceByteSaida++;
     }
 
-    quantidadeDeBitsEnquadrados = quantidadeDeBytes * 8;
-
     return quadroEnquadrado;
   } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBytes
 
@@ -245,9 +239,73 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: quadro enquadrado.
   *********************************************************************/
   private int[] camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBits(int[] quadro) {
-    
+    final int FLAG = 0x7E; // 01111110 -> ~
+    final int BITS_POR_QAUDRO = 24;
 
-    return quadro;
+    int quantidadeDeCaracteres = contarCaracteres(quadro);
+    int quantidadeDeBits = quantidadeDeCaracteres * 8;
+    int quantidadeDeQuadros = quantidadeDeBits / BITS_POR_QAUDRO;
+
+    if (quantidadeDeBits % BITS_POR_QAUDRO != 0) {
+      quantidadeDeQuadros++;
+    }
+
+    int quantidadeMaximaDeBits = quantidadeDeQuadros * 44;
+    int quantidadeDeInteiros = quantidadeMaximaDeBits / 32;
+
+    if (quantidadeMaximaDeBits % 32 != 0) {
+      quantidadeDeInteiros++;
+    }
+
+    int[] quadroEnquadrado = new int[quantidadeDeInteiros];
+    int indiceBitOriginal = 0;
+    int indiceBitEnquadrado = 0;
+    
+    for (int numeroDoQuadro = 0; numeroDoQuadro < quantidadeDeQuadros; numeroDoQuadro++) {
+      indiceBitEnquadrado = inserirFlag(quadroEnquadrado, indiceBitEnquadrado, FLAG);
+      
+      int bitsRestantes = quantidadeDeBits - indiceBitOriginal;
+      int bitsNesteQuadro = Math.min(BITS_POR_QAUDRO, bitsRestantes);
+      int quantidadeDeUns = 0;
+    
+      for (int i = 0; i < bitsNesteQuadro; i++) {
+        int bit = obterBitDoQuadro(quadro, indiceBitOriginal);
+        inserirBitNoQuadro(quadroEnquadrado, indiceBitEnquadrado, bit);
+
+        indiceBitOriginal++;
+        indiceBitEnquadrado++;
+
+        if (bit == 1) {
+          quantidadeDeUns++;
+
+          if (quantidadeDeUns == 5) {
+            inserirBitNoQuadro(quadroEnquadrado, indiceBitEnquadrado, 0);
+            
+            indiceBitEnquadrado++;
+            quantidadeDeUns = 0;
+          }
+        }
+        else {
+          quantidadeDeUns = 0;
+        }
+      }
+
+      indiceBitEnquadrado = inserirFlag(quadroEnquadrado, indiceBitEnquadrado, FLAG);
+    }
+
+    int inteirosUtilizados = indiceBitOriginal / 32;
+
+    if (indiceBitEnquadrado % 32 != 0) {
+      inteirosUtilizados++;
+    }
+
+    int[] resultado = new int[inteirosUtilizados];
+
+    for (int i = 0; i < inteirosUtilizados; i++) {
+      resultado[i] = quadroEnquadrado[i];
+    }
+
+    return resultado;
   } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramentoInsercaoDeBits
 
   /*********************************************************************
@@ -257,7 +315,6 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: quadro enquadrado.
   *********************************************************************/
   private int[] camadaEnlaceDadosTransmissoraEnquadramentoViolacaoDaCamadaFisica(int[] quadro) {
-    quantidadeDeBitsEnquadrados = contarCaracteres(quadro) * 8;
     return quadro;
   } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramentoViolacaoDaCamadaFisica
 
@@ -282,14 +339,48 @@ public class CamadaEnlaceDadosTransmissora {
   } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeFluxo
 
   /*********************************************************************
-  * Metodo: getQuantidadeDeBitsEnquadrados
-  * Funcao: informar quantos bits validos existem no quadro
-  *         produzido pela camada de enlace.
-  * Parametros: nenhum.
-  * Retorno: quantidade de bits validos.
+  * Metodo: inserirFlag
+  * Funcao: inserir os oito bits da FLAG no quadro.
+  * Parametros: quadro = quadro destino;
+  * indiceBit = posicao inicial;
+  * flag = valor da FLAG.
+  * Retorno: proxima posicao disponivel.
   *********************************************************************/
-  public static int getQuantidadeDeBitsEnquadrados() {
-    return quantidadeDeBitsEnquadrados;
-  }
+  private int inserirFlag(int[] quadro, int indiceBit, int flag) {
+    // Do bit mais significativo para o menos significativo
+    for (int i = 7; i >= 0; i--) {
+      int bit = (flag >>> i) & 1;
+      
+      inserirBitNoQuadro(quadro, indiceBit, bit);
+
+      indiceBit++;
+    }
+
+    return indiceBit;
+  } // Fim do metodo inserirFlag
+
+  /*********************************************************************
+  * Metodo: obterBitDoQuadro
+  * Funcao: obter um bit em uma determinada posicao do quadro.
+  *********************************************************************/
+  private int obterBitDoQuadro(int[] quadro, int indiceBit) {
+    int indiceDoInteiro = indiceBit / 32;
+    int posicaoNoInteiro = indiceBit % 32;
+    int deslocamento = 31 - posicaoNoInteiro;
+
+    return (quadro[indiceDoInteiro] >>> deslocamento) & 1;
+  } // Fim do metodo obterBitDoQuadro
+
+  /*********************************************************************
+  * Metodo: inserirBitNoQuadro
+  * Funcao: inserir um bit em determinada posicao do quadro.
+  *********************************************************************/
+  private void inserirBitNoQuadro(int[] quadro, int indiceBit, int bit) {
+    int indiceDoInteiro = indiceBit / 32;
+    int posicaoNoInteiro = indiceBit % 32;
+    int deslocamento = 31 - posicaoNoInteiro;
+
+    quadro[indiceDoInteiro] |= (bit & 1) << deslocamento;
+  } // Fim do metodo inserirBitNoQuadro
 
 } // Fim da classe CamadaEnlaceDadosTransmissora

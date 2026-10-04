@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 01/10/2026
+* Ultima alteracao.: 04/10/2026
 * Nome.............: MeioDeComunicacao.java
 * Funcao...........: Simular o meio de comunicacao entre transmissor e receptor.
 *********************************************************************/
@@ -53,7 +53,7 @@ public class MeioDeComunicacao {
 
       Platform.runLater(() -> {
         CamadaFisicaReceptora camadaFisicaReceptora = new CamadaFisicaReceptora();
-        camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB, fluxoBrutoDeBits.length);
+        camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB);
         ControllerPrincipal.liberarControlesDepoisDaTransmissao();
       });
     });

@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 01/10/2026
+* Ultima alteracao.: 04/10/2026
 * Nome.............: CamadaFisicaTransmissora.java
 * Funcao...........: Simular a camada fisica transmissora.
 *********************************************************************/
@@ -22,29 +22,25 @@ public class CamadaFisicaTransmissora {
   *********************************************************************/
   public void camadaFisicaTransmissora(int[] quadro) {
     int tipoDeCodificacao = ControllerInicial.getTipoDeCodificacao();
-    int quantidadeDeBits = CamadaEnlaceDadosTransmissora.getQuantidadeDeBitsEnquadrados();
     int[] fluxoBrutoDeBits = null;
     int quantidadeDeBitsCodificados = 0;
 
     switch (tipoDeCodificacao) {
       case 0:
         fluxoBrutoDeBits = camadaFisicaTransmissoraCodificacaoBinaria(quadro);
-        quantidadeDeBitsCodificados = quantidadeDeBits;
         break;
 
       case 1:
-        fluxoBrutoDeBits = camadaFisicaTransmissoraCodificacaoManchester(quadro, quantidadeDeBits);
-        quantidadeDeBitsCodificados = quantidadeDeBits * 2;
+        fluxoBrutoDeBits = camadaFisicaTransmissoraCodificacaoManchester(quadro);
         break;
 
       case 2:
-        fluxoBrutoDeBits = camadaFisicaTransmissoraCodificacaoManchesterDiferencial(quadro, quantidadeDeBits);
-        quantidadeDeBitsCodificados = quantidadeDeBits * 2;
+        fluxoBrutoDeBits = camadaFisicaTransmissoraCodificacaoManchesterDiferencial(quadro);
         break;
     }
 
     // Array com um bit em cada posicao: 0 ou 1.
-    int[] fluxoDeBits = converterFluxoBrutoParaArrayDeBits(fluxoBrutoDeBits, quantidadeDeBitsCodificados);
+    int[] fluxoDeBits = converterFluxoBrutoParaArrayDeBits(fluxoBrutoDeBits);
 
     // Array com a representacao fisica do sinal: A = alto e B = baixo.
     char[] fluxoDeSinais = converterBitsParaSinais(fluxoDeBits);
@@ -72,7 +68,7 @@ public class CamadaFisicaTransmissora {
   * quantidadeDeBits = quantidade de bits validos.
   * Retorno: fluxo codificado.
   *********************************************************************/
-  public int[] camadaFisicaTransmissoraCodificacaoManchester(int[] quadro, int quantidadeDeBits) {
+  public int[] camadaFisicaTransmissoraCodificacaoManchester(int[] quadro) {
     int quantidadeDeBitsCodificados = quantidadeDeBits * 2;
     int quantidadeDeInteiros = quantidadeDeBitsCodificados / 32;
 
@@ -99,7 +95,7 @@ public class CamadaFisicaTransmissora {
   * Parametros: quadro = quadro de bits a ser codificado.
   * Retorno: fluxo bruto de bits codificado.
   *********************************************************************/
-  public int[] camadaFisicaTransmissoraCodificacaoManchesterDiferencial(int[] quadro, int quantidadeDeBits) {
+  public int[] camadaFisicaTransmissoraCodificacaoManchesterDiferencial(int[] quadro) {
     int quantidadeDeBitsCodificados = quantidadeDeBits * 2;
     int quantidadeDeInteiros = quantidadeDeBitsCodificados / 32;
 

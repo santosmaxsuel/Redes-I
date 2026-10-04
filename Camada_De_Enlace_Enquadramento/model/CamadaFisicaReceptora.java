@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 01/10/2026
+* Ultima alteracao.: 04/10/2026
 * Nome.............: CamadaFisicaReceptora.java
 * Funcao...........: Simular a camada fisica receptora.
 *********************************************************************/
@@ -19,7 +19,7 @@ public class CamadaFisicaReceptora {
   * Parametros: fluxoBrutoDeBits = fluxo recebido do meio de comunicacao.
   * Retorno: void.
   *********************************************************************/
-  public void camadaFisicaReceptora(int[] fluxoBrutoDeBits, int quantidadeDeBitsRecebidos) {
+  public void camadaFisicaReceptora(int[] fluxoBrutoDeBits) {
     int tipoDeDecodificacao = ControllerInicial.getTipoDeCodificacao();
     int[] quadro = null;
 
@@ -28,10 +28,10 @@ public class CamadaFisicaReceptora {
         quadro = camadaFisicaReceptoraDecodificacaoBinaria(fluxoBrutoDeBits);
         break;
       case 1:
-        quadro = camadaFisicaReceptoraDecodificacaoManchester(fluxoBrutoDeBits, quantidadeDeBitsRecebidos);
+        quadro = camadaFisicaReceptoraDecodificacaoManchester(fluxoBrutoDeBits);
         break;
       case 2:
-        quadro = camadaFisicaReceptoraDecodificacaoManchesterDiferencial(fluxoBrutoDeBits, quantidadeDeBitsRecebidos);
+        quadro = camadaFisicaReceptoraDecodificacaoManchesterDiferencial(fluxoBrutoDeBits);
         break;
     }
 
@@ -55,7 +55,7 @@ public class CamadaFisicaReceptora {
   * Parametros: fluxoBrutoDeBits = fluxo de bits recebido.
   * Retorno: quadro decodificado.
   *********************************************************************/
-  public int[] camadaFisicaReceptoraDecodificacaoManchester(int[] fluxoBrutoDeBits, int quantidadeDeBitsRecebidos) {
+  public int[] camadaFisicaReceptoraDecodificacaoManchester(int[] fluxoBrutoDeBits) {
     int quantidadeDeBitsOriginais = quantidadeDeBitsRecebidos / 2;
     int quantidadeDeInteiros = quantidadeDeBitsOriginais / 32;
 
@@ -80,7 +80,7 @@ public class CamadaFisicaReceptora {
   * Parametros: fluxoBrutoDeBits = fluxo de bits recebido.
   * Retorno: quadro decodificado.
   *********************************************************************/
-  public int[] camadaFisicaReceptoraDecodificacaoManchesterDiferencial(int[] fluxoBrutoDeBits, int quantidadeDeBitsRecebidos) {
+  public int[] camadaFisicaReceptoraDecodificacaoManchesterDiferencial(int[] fluxoBrutoDeBits) {
     int quantidadeDeBitsOriginais = quantidadeDeBitsRecebidos / 2;
     int quantidadeDeInteiros = quantidadeDeBitsOriginais / 32;
 
