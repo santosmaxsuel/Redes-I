@@ -336,7 +336,7 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosTransmissoraControleDeFluxo(int[] quadro) {
-
+    // TO_DO
   } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeFluxo
 
   /*********************************************************************

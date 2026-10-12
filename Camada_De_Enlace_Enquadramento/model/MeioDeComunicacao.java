@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 04/10/2026
+* Ultima alteracao.: 11/10/2026
 * Nome.............: MeioDeComunicacao.java
 * Funcao...........: Simular o meio de comunicacao entre transmissor e receptor.
 *********************************************************************/
@@ -12,31 +12,49 @@ package model;
 import controller.ControllerPrincipal;
 import javafx.application.Platform;
 
+import controller.ControllerInicial;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+
 public class MeioDeComunicacao {
 
   /*********************************************************************
   * Metodo: meioDeComunicacao
-  * Funcao: transferir os bits e exibir os niveis fisicos A e B.
-  * Parametros: fluxoBrutoDeBits = fluxo codificado em inteiros;
-  * fluxoDeBits = array contendo um bit em cada posicao;
-  * fluxoDeSinais = array contendo A para alto e B para baixo.
+  * Funcao: transmitir os sinais do ponto A para o ponto B,
+  *         podendo provocar um problema em apenas um sinal
+  *         de cada quadro, conforme a porcentagem escolhida.
+  * Parametros: fluxoBrutoDeBits = fluxo fisico compactado;
+  * fluxoDeBits = fluxo contendo um sinal em cada posicao;
+  * fluxoDeSinais = representacao grafica dos sinais.
   * Retorno: void.
   *********************************************************************/
   public void meioDeComunicacao(int[] fluxoBrutoDeBits, int[] fluxoDeBits, char[] fluxoDeSinais) {
     int[] fluxoBrutoDeBitsPontoB = new int[fluxoBrutoDeBits.length];
 
+    boolean[] sinaisComProblema = escolherSinaisComProblema(fluxoDeBits);
+
     ControllerPrincipal.bloquearControlesDuranteTransmissao();
 
     Thread transmissao = new Thread(() -> {char sinalAnterior = ' ';
+
+    boolean ocorreuProblema = false;
 
       for (int i = 0; i < fluxoDeBits.length; i++) {
         int indiceDoFluxo = i / 32;
         int deslocamento = 31 - (i % 32);
         int bit = fluxoDeBits[i];
 
+        if (sinaisComProblema[i]) {
+          bit = bit == 0 ? 1 : 0;
+          ocorreuProblema = true;
+        }
+
         fluxoBrutoDeBitsPontoB[indiceDoFluxo] |= bit << deslocamento;
 
-        char sinalAtual = fluxoDeSinais[i];
+        char sinalAtual = bit == 1 ? 'A' : 'B';
 
         ControllerPrincipal.deslocarSinal();
         ControllerPrincipal.atualizarSinal(sinalAtual, sinalAnterior);
@@ -51,16 +69,335 @@ public class MeioDeComunicacao {
         pausarTransmissao();
       }
 
+      final boolean problemaNaTransmissao = ocorreuProblema;
+
       Platform.runLater(() -> {
-        CamadaFisicaReceptora camadaFisicaReceptora = new CamadaFisicaReceptora();
-        camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB);
-        ControllerPrincipal.liberarControlesDepoisDaTransmissao();
+        try {
+          CamadaFisicaReceptora camadaFisicaReceptora = new CamadaFisicaReceptora();
+          camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB);
+
+          if (problemaNaTransmissao) {
+            ControllerPrincipal.mostrarStatusProblema();
+          }
+          else {
+            ControllerPrincipal.mostrarStatusOk();
+          }
+        }
+        finally {
+          ControllerPrincipal.liberarControlesDepoisDaTransmissao();
+        }
       });
     });
 
     transmissao.setDaemon(true);
     transmissao.start();
   } // Fim do metodo meioDeComunicacao
+
+  /*********************************************************************
+  * Metodo: escolherSinaisComProblema
+  * Funcao: escolher no maximo um sinal para sofrer problema
+  *         dentro de cada quadro.
+  * Parametros: fluxoDeBits = fluxo fisico transmitido.
+  * Retorno: vetor indicando os sinais que serao invertidos.
+  *********************************************************************/
+  private boolean[] escolherSinaisComProblema(int[] fluxoDeBits) {
+    boolean[] sinaisComProblema = new boolean[fluxoDeBits.length];
+
+    int porcentagemDeErro = ControllerInicial.getPorcentagemDeErro();
+
+    if (porcentagemDeErro == 0) {
+      return sinaisComProblema;
+    }
+
+    int tipoDeEnquadramento = ControllerInicial.getTipoDeEnquadramento();
+
+    if (tipoDeEnquadramento == 3) {
+      escolherProblemasViolacaoCamadaFisica(fluxoDeBits, sinaisComProblema, porcentagemDeErro);
+
+      return sinaisComProblema;
+    }
+
+    int[] bitsDeEnlace = recuperarBitsDeEnlace(fluxoDeBits);
+    List<int[]> quadros = localizarQuadros(bitsDeEnlace, tipoDeEnquadramento);
+
+    Random sorteador = new Random();
+    int tipoDeCodificacao = ControllerInicial.getTipoDeCodificacao();
+
+    int sinaisPorBit = tipoDeCodificacao == 0 ? 1 : 2;
+
+    for (int i = 0; i < quadros.size(); i++) {
+      int sorteio = sorteador.nextInt(100);
+
+      if (sorteio < porcentagemDeErro) {
+        int inicioDoQuadro = quadros.get(i)[0];
+        int fimDoQuadro = quadros.get(i)[1];
+        int quantidadeDeBitsDoQuadro = fimDoQuadro - inicioDoQuadro;
+        int bitEscolhido = inicioDoQuadro + sorteador.nextInt(quantidadeDeBitsDoQuadro);
+        int sinalEscolhido = bitEscolhido * sinaisPorBit;
+
+        if (sinalEscolhido < sinaisComProblema.length) {
+          sinaisComProblema[sinalEscolhido] = true;
+        }
+      }
+    }
+
+    return sinaisComProblema;
+
+  } // Fim do metodo escolherSinaisComProblema
+
+  /*********************************************************************
+  * Metodo: recuperarBitsDeEnlace
+  * Funcao: recuperar temporariamente os bits antes da codificacao
+  *         fisica para localizar os limites dos quadros.
+  * Parametros: fluxoDeBits = fluxo fisico.
+  * Retorno: bits da camada de enlace.
+  *********************************************************************/
+  private int[] recuperarBitsDeEnlace(int[] fluxoDeBits) {
+    int tipoDeCodificacao = ControllerInicial.getTipoDeCodificacao();
+
+    if (tipoDeCodificacao == 0) {
+      int[] resultado = new int[fluxoDeBits.length];
+
+      for (int i = 0; i < fluxoDeBits.length; i++) {
+        resultado[i] = fluxoDeBits[i];
+      }
+
+      return resultado;
+    }
+
+    int quantidadeDeBits = fluxoDeBits.length / 2;
+    int[] resultado = new int[quantidadeDeBits];
+
+    if (tipoDeCodificacao == 1) {
+      for (int i = 0; i < quantidadeDeBits; i++) {
+        resultado[i] = fluxoDeBits[i * 2];
+      }
+
+      return resultado;
+    }
+
+    int sinalAnterior = 1;
+
+    for (int i = 0; i < quantidadeDeBits; i++) {
+      int primeiroSinal = fluxoDeBits[i * 2];
+
+      if (primeiroSinal == sinalAnterior) {
+        resultado[i] = 1;
+        sinalAnterior = 1 - sinalAnterior;        
+      }
+      else {
+        resultado[i] = 0;
+      }
+    }
+
+    return resultado;
+  } // Fim do metodo recuperarBitsDeEnlace
+
+  /*********************************************************************
+  * Metodo: localizarQuadros
+  * Funcao: localizar inicio e fim dos quadros conforme
+  *         o algoritmo de enquadramento.
+  * Parametros: bits = bits da camada de enlace;
+  * tipoDeEnquadramento = enquadramento escolhido.
+  * Retorno: lista contendo [inicio, fim] de cada quadro.
+  *********************************************************************/
+  private List<int[]> localizarQuadros(int[] bits, int tipoDeEnquadramento) {
+    if (tipoDeEnquadramento == 0) {
+      return localizarQuadrosContagemDeCaracteres(bits);
+    }
+    if (tipoDeEnquadramento == 1) {
+      return localizarQuadrosInsercaoDeBytes(bits);
+    }
+
+    return localizarQuadrosInsercaoDeBits(bits);
+  } // Fim do metodo localizarQuadros
+
+  /*********************************************************************
+  * Metodo: localizarQuadrosContagemDeCaracteres
+  * Funcao: localizar os quadros utilizando o campo de contagem.
+  *********************************************************************/
+  private List<int[]> localizarQuadrosContagemDeCaracteres(int[] bits) {
+    List<int[]> quadros = new ArrayList<int[]>();
+
+    int indiceBit = 0;
+
+    while (indiceBit + 8 <= bits.length) {
+      int valorContagem = lerByte(bits, indiceBit);
+
+      if (valorContagem == 0) {
+        break;
+      }
+
+      int tamanhoDoQuadro = valorContagem * 8;
+      int fimDoQuadro = indiceBit + tamanhoDoQuadro;
+
+      if (fimDoQuadro > bits.length) {
+        fimDoQuadro = bits.length;
+      }
+
+      quadros.add(new int[] { indiceBit, fimDoQuadro });
+
+      indiceBit = fimDoQuadro;
+    }
+
+    return quadros;
+  } // Fim do metodo localizarQuadrosContagemDeCaracteres
+
+  /*********************************************************************
+  * Metodo: localizarQuadrosInsercaoDeBytes
+  * Funcao: localizar quadros delimitados pela FLAG 'F',
+  *         respeitando o caractere ESCAPE '|'.
+  *********************************************************************/
+  private List<int[]> localizarQuadrosInsercaoDeBytes(int[] bits) {
+    final int FLAG = 'F';
+    final int ESCAPE = '|';
+
+    List<int[]> quadros = new ArrayList<int[]>();
+
+    boolean dentroDoQuadro = false;
+    boolean proximoByteEscapado = false;
+
+    int inicioDoQuadro = 0;
+
+    for (int indiceBit = 0; indiceBit + 8 <= bits.length; indiceBit += 8) {
+      int valor = lerByte(bits, indiceBit);
+
+      if (!dentroDoQuadro) {
+        if (valor == FLAG) {
+          dentroDoQuadro = true;
+          inicioDoQuadro = indiceBit;
+          proximoByteEscapado = false;
+        }
+
+        continue;
+      }
+      if (proximoByteEscapado) {
+        proximoByteEscapado =  false;
+        continue;
+      }
+      if (valor == ESCAPE) {
+        proximoByteEscapado = true;
+        continue;
+      }
+      if (valor == FLAG) {
+        quadros.add(new int[] { inicioDoQuadro, indiceBit + 8 });
+        dentroDoQuadro = false;
+      }
+    }
+
+    return quadros;
+  } // Fim do metodo localizarQuadrosInsercaoDeBytes
+
+  /*********************************************************************
+  * Metodo: localizarQuadrosInsercaoDeBits
+  * Funcao: localizar quadros delimitados por 01111110.
+  *********************************************************************/
+  private List<int[]> localizarQuadrosInsercaoDeBits(int[] bits) {
+    final int FLAG = 0x7E;
+
+    List<int[]> quadros = new ArrayList<int[]>();
+
+    boolean dentroDoQuadro = false;
+
+    int inicioDoQuadro = 0;
+    int indiceBit = 0;
+
+    while (indiceBit + 8 <= bits.length) {
+      if (correspondeAFlag(bits, indiceBit, FLAG)) {
+        if (!dentroDoQuadro) {
+          inicioDoQuadro = indiceBit;
+          dentroDoQuadro = true;
+        }
+        else {
+          quadros.add(new int[] { inicioDoQuadro, indiceBit + 8 });
+          dentroDoQuadro = false;
+        }
+
+        indiceBit += 8; // Pula os bits da FLAG
+      }
+      else {
+        indiceBit++;
+      }
+    }
+
+    return quadros;
+  } // Fim do metodo localizarQuadrosInsercaoDeBits
+
+  /*********************************************************************
+  * Metodo: escolherProblemasViolacaoCamadaFisica
+  * Funcao: aplicar a probabilidade de problema aos quadros
+  *         delimitados pela violacao 11.
+  *********************************************************************/
+  private void escolherProblemasViolacaoCamadaFisica(int[] fluxoDeBits, boolean[] sinaisComProblema, int porcentagemDeErro) {
+    List<int[]> quadros = new ArrayList<int[]>();
+
+    boolean dentroDoQuadro = false;
+
+    int indiceDoQuadro = 0;
+
+    for (int i = 0; i + 1 < fluxoDeBits.length; i += 2) {
+      boolean violacao = fluxoDeBits[i] == 1 && fluxoDeBits[i + 1] == 1;
+
+      if (violacao) {
+        if (!dentroDoQuadro) {
+          indiceDoQuadro = i;
+          dentroDoQuadro = true;
+        }
+        else {
+          quadros.add(new int[] { indiceDoQuadro, i + 2 });
+          dentroDoQuadro = false;
+        }
+      }
+    }
+
+    Random sorteador = new Random();
+
+    for (int i = 0; i < quadros.size(); i++) {
+      int sorteio = sorteador.nextInt(100);
+
+      if (sorteio < porcentagemDeErro) {
+        int inicio = quadros.get(i)[0];
+        int fim = quadros.get(i)[1];
+        int sinalEscolhido = inicio + sorteador.nextInt(fim - inicio);
+
+        sinaisComProblema[sinalEscolhido] = true;
+      }
+    }
+  } // Fim do metodo escolherProblemasViolacaoCamadaFisica
+
+  /*********************************************************************
+  * Metodo: lerByte
+  * Funcao: transformar oito bits consecutivos em um valor inteiro.
+  *********************************************************************/
+  private int lerByte(int[] bits, int indiceInicial) { 
+    int valor = 0;
+
+    for (int i = 0; i < 8; i++) {
+      valor = (valor << 1) | bits[indiceInicial + i];
+    }
+
+    return valor;
+  } // Fim do metodo lerByte
+
+  /*********************************************************************
+  * Metodo: correspondeAFlag
+  * Funcao: verificar se oito bits correspondem a FLAG informada.
+  *********************************************************************/
+  private boolean correspondeAFlag(int[] bits, int indiceInicial, int flag) {
+    if (indiceInicial + 8 > bits.length) {
+      return false;
+    }
+
+    for (int i = 0; i < 8; i++) {
+      int bitDaFlag = (flag >>> (7 - i)) & 1;
+
+      if (bits[indiceInicial + i] != bitDaFlag) {
+        return false;
+      }
+    }
+
+    return true;
+  } // Fim do metodo correspondeAFlag
 
   /*********************************************************************
   * Metodo: pausarTransmissao
