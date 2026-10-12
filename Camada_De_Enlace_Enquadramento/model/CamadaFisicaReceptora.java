@@ -61,7 +61,7 @@ public class CamadaFisicaReceptora {
   * Retorno: quadro decodificado.
   *********************************************************************/
   public int[] camadaFisicaReceptoraDecodificacaoManchester(int[] fluxoBrutoDeBits) {
-    int quantidadeDeBitsRecebidos = fluxoBrutoDeBits.length * 32;
+    int quantidadeDeBitsRecebidos = calcularQuantidadeDeBitsFisicosValidos(fluxoBrutoDeBits);
     int quantidadeDeBitsOriginais = quantidadeDeBitsRecebidos / 2;
     int quantidadeDeInteiros = quantidadeDeBitsOriginais / 32;
 
@@ -87,7 +87,7 @@ public class CamadaFisicaReceptora {
   * Retorno: quadro decodificado.
   *********************************************************************/
   public int[] camadaFisicaReceptoraDecodificacaoManchesterDiferencial(int[] fluxoBrutoDeBits) {
-    int quantidadeDeBitsRecebidos = fluxoBrutoDeBits.length * 32;
+    int quantidadeDeBitsRecebidos = calcularQuantidadeDeBitsFisicosValidos(fluxoBrutoDeBits);
     int quantidadeDeBitsOriginais = quantidadeDeBitsRecebidos / 2;
     int quantidadeDeInteiros = quantidadeDeBitsOriginais / 32;
 
@@ -191,5 +191,31 @@ public class CamadaFisicaReceptora {
 
     return resultado;
   } // Fim do metodo desenquadramentoViolacaoCamadaFisica
+
+  /*********************************************************************
+  * Metodo: calcularQuantidadeDeBitsFisicosValidos
+  * Funcao: descobrir quantos bits fisicos realmente fazem parte
+  *         da transmissao, ignorando o preenchimento do ultimo int.
+  * Parametros: fluxo = fluxo fisico recebido.
+  * Retorno: quantidade de bits fisicos validos.
+  *********************************************************************/
+  private int calcularQuantidadeDeBitsFisicosValidos(int[] fluxo) {
+    int quantidadeTotalDeBits = fluxo.length * 32;
+    int quantidadeDeBitsValidos = 0;
+
+    for (int i = 0; (i + 1) < quantidadeTotalDeBits; i += 2) {
+      int primeiroBit = obterBitDoQuadro(fluxo, i);
+
+      int segundoBit = obterBitDoQuadro(fluxo, i + 1);
+
+      if (primeiroBit == 0 && segundoBit == 0) {
+        break;
+      }
+
+      quantidadeDeBitsValidos += 2;
+    }
+
+    return quantidadeDeBitsValidos;
+  }
 
 } // Fim da classe CamadaFisicaReceptora
