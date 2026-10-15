@@ -12,17 +12,17 @@
 
   <children>
 
-        <Label alignment="CENTER" layoutY="55.0" prefWidth="1227.0" styleClass="titulo-principal" text="SIMULAÇÃO DE REDES" />
+        <Label alignment="CENTER" layoutY="55.0" prefWidth="1227.0" styleClass="titulo-principal" text="SIMULACAO DE REDES" />
  
     <Label alignment="CENTER" layoutY="115.0" prefWidth="1227.0" styleClass="subtitulo-principal" text="CAMADA FÍSICA + CAMADA DE ENLACE" />
   
-    <Label alignment="CENTER" layoutY="190.0" prefWidth="1227.0" styleClass="titulo-secao" text="CODIFICAÇÃO" />
+    <Label alignment="CENTER" layoutY="190.0" prefWidth="1227.0" styleClass="titulo-secao" text="CODIFICACAO" />
 
     <HBox alignment="CENTER" layoutX="221.0" layoutY="230.0" prefWidth="785.0" spacing="25.0">
 
       <children>
 
-        <Button fx:id="botaoBinaria" onAction="#selecionarCodificacao" prefHeight="48.0" prefWidth="210.0" styleClass="botao-opcao" text="BINÁRIA" />
+        <Button fx:id="botaoBinaria" onAction="#selecionarCodificacao" prefHeight="48.0" prefWidth="210.0" styleClass="botao-opcao" text="BINARIA" />
 
         <Button fx:id="botaoManchester" onAction="#selecionarCodificacao" prefHeight="48.0" prefWidth="210.0" styleClass="botao-opcao" text="MANCHESTER" />
 
@@ -41,11 +41,11 @@
 
         <Button fx:id="botaoContagemCaracteres" onAction="#selecionarEnquadramento" prefHeight="52.0" prefWidth="235.0" styleClass="botao-opcao" text="CONTAGEM DE CARACTERES" wrapText="true" />
 
-        <Button fx:id="botaoInsercaoBytes" onAction="#selecionarEnquadramento" prefHeight="52.0" prefWidth="220.0" styleClass="botao-opcao" text="INSERÇÃO DE BYTES" />
+        <Button fx:id="botaoInsercaoBytes" onAction="#selecionarEnquadramento" prefHeight="52.0" prefWidth="220.0" styleClass="botao-opcao" text="INSERCAO DE BYTES" />
 
-        <Button fx:id="botaoInsercaoBits" onAction="#selecionarEnquadramento" prefHeight="52.0" prefWidth="210.0" styleClass="botao-opcao" text="INSERÇÃO DE BITS" />
+        <Button fx:id="botaoInsercaoBits" onAction="#selecionarEnquadramento" prefHeight="52.0" prefWidth="210.0" styleClass="botao-opcao" text="INSERCAO DE BITS" />
 
-        <Button fx:id="botaoViolacaoCamadaFisica" onAction="#selecionarEnquadramento" prefHeight="52.0" prefWidth="260.0" styleClass="botao-opcao" text="VIOLAÇÃO DA CAMADA FÍSICA" wrapText="true" />
+        <Button fx:id="botaoViolacaoCamadaFisica" onAction="#selecionarEnquadramento" prefHeight="52.0" prefWidth="260.0" styleClass="botao-opcao" text="VIOLACAO DA CAMADA FISICA" wrapText="true" />
 
       </children>
 
