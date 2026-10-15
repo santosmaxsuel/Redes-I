@@ -315,7 +315,6 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: quadro enquadrado.
   *********************************************************************/
   private int[] camadaEnlaceDadosTransmissoraEnquadramentoViolacaoDaCamadaFisica(int[] quadro) {
-
     return quadro;
   } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramentoViolacaoDaCamadaFisica
 
