@@ -69,6 +69,9 @@ public class ControllerPrincipal implements Initializable {
   private TextArea textoFluxoBits;
 
   @FXML
+  private TextArea textoQuadroRecebido;
+
+  @FXML
   private Slider controleVelocidade;
 
   @FXML
@@ -169,6 +172,7 @@ public class ControllerPrincipal implements Initializable {
 
       campoMensagem.clear();
       textoFluxoBits.clear();
+      textoQuadroRecebido.clear();
 
       ajustarMensagemTransmissor(mensagem, quantidadeDeLinhas);
 
@@ -297,6 +301,20 @@ public class ControllerPrincipal implements Initializable {
       instancia.textoFluxoBits.setText(fluxoDeBits);
     }
   } // Fim do metodo atualizarFluxoDeBits
+
+  /*********************************************************************
+  * Metodo: atualizarQuadroRecebido
+  * Funcao: mostrar os bits recebidos pelo meio de comunicacao.
+  * Parametros: fluxoDeBits = representacao textual dos bits recebidos.
+  * Retorno: void.
+  *********************************************************************/
+  public static void atualizarQuadroRecebido(String fluxoDeBits) {
+    if (instancia != null) {
+      Platform.runLater(() -> {
+        instancia.textoQuadroRecebido.setText(fluxoDeBits);
+      });
+    }
+  } // Fim do metodo atualizarQuadroRecebido
 
   /*********************************************************************
   * Metodo: atualizarTempoEntreBits

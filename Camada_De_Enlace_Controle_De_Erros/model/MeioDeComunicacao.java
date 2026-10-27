@@ -40,6 +40,8 @@ public class MeioDeComunicacao {
 
     Thread transmissao = new Thread(() -> {char sinalAnterior = ' ';
 
+    StringBuilder bitsRecebidos = new StringBuilder();
+
     boolean ocorreuProblema = false;
 
       for (int i = 0; i < fluxoDeBits.length; i++) {
@@ -53,6 +55,7 @@ public class MeioDeComunicacao {
         }
 
         fluxoBrutoDeBitsPontoB[indiceDoFluxo] |= bit << deslocamento;
+        bitsRecebidos.append(bit);
 
         char sinalAtual = bit == 1 ? 'A' : 'B';
 
@@ -68,6 +71,8 @@ public class MeioDeComunicacao {
         ControllerPrincipal.deslocarSinal();
         pausarTransmissao();
       }
+
+      ControllerPrincipal.atualizarQuadroRecebido(bitsRecebidos.toString());
 
       final boolean problemaNaTransmissao = ocorreuProblema;
 

@@ -16,7 +16,7 @@ public class AplicacaoReceptora {
 
   private static final int CARACTERES_POR_LINHA = 21;
   private static final double ALTURA_MINIMA_MENSAGEM = 35.0;
-  private static final double BASE_INFERIOR_MENSAGEM = 480.0;
+  private static final double BASE_INFERIOR_MENSAGEM = 465.0;
 
   private Label textoMensagemReceptor;
   private ImageView fundoMensagemReceptor;

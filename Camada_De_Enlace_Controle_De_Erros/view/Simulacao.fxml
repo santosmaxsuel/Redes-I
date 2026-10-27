@@ -9,7 +9,7 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 
-<AnchorPane prefHeight="684.0" prefWidth="1227.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControllerPrincipal">
+<AnchorPane prefHeight="684.0" prefWidth="1227.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControllerPrincipal">
   <children>
     <ImageView fitHeight="684.0" fitWidth="1227.0" mouseTransparent="true" preserveRatio="false">
       <image>
@@ -17,27 +17,29 @@
       </image>
     </ImageView>
 
-    <TextField fx:id="campoMensagem" layoutX="193.0" layoutY="501.0" prefHeight="22.0" prefWidth="90.0" promptText="Mensagem" styleClass="campo-mensagem" />
+    <TextField fx:id="campoMensagem" layoutX="100.0" layoutY="476.0" prefHeight="23.0" prefWidth="105.0" promptText="Mensagem" styleClass="campo-mensagem" />
 
-    <Button fx:id="botaoEnviar" layoutX="334.0" layoutY="494.0" onMouseClicked="#enviar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" prefHeight="35.0" prefWidth="31.0" styleClass="botao-transparente" />
+    <Button fx:id="botaoEnviar" layoutX="230.0" layoutY="471.0" onMouseClicked="#enviar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" prefHeight="37.0" prefWidth="34.0" styleClass="botao-transparente" />
 
-    <ImageView fx:id="fundoMensagemTransmissor" fitHeight="35.0" fitWidth="155.0" layoutX="205.0" layoutY="445.0" preserveRatio="false" visible="false">
+    <ImageView fx:id="fundoMensagemTransmissor" fitHeight="35.0" fitWidth="155.0" layoutX="83.0" layoutY="410.0" preserveRatio="false" visible="false">
       <image>
         <Image url="@../img/mensagem_transmissor.png" />
       </image>
     </ImageView>
 
-    <Label fx:id="textoMensagemTransmissor" layoutX="213.0" layoutY="452.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" wrapText="true" />
+    <Label fx:id="textoMensagemTransmissor" layoutX="91.0" layoutY="417.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" wrapText="true" />
 
-    <ImageView fx:id="fundoMensagemReceptor" fitHeight="35.0" fitWidth="155.0" layoutX="894.0" layoutY="445.0" preserveRatio="false" visible="false">
+    <ImageView fx:id="fundoMensagemReceptor" fitHeight="35.0" fitWidth="155.0" layoutX="996.0" layoutY="410.0" preserveRatio="false" visible="false">
       <image>
         <Image url="@../img/mensagem_receptor.png" />
       </image>
     </ImageView>
 
-    <Label fx:id="textoMensagemReceptor" layoutX="902.0" layoutY="452.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" wrapText="true" />
+    <Label fx:id="textoMensagemReceptor" layoutX="1004.0" layoutY="417.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" wrapText="true" />
 
-    <TextArea fx:id="textoFluxoBits" editable="false" focusTraversable="false" layoutX="497.0" layoutY="278.0" prefHeight="62.0" prefWidth="264.0" styleClass="fluxo-bits" wrapText="true" />
+    <TextArea fx:id="textoFluxoBits" editable="false" focusTraversable="false" layoutX="326.0" layoutY="220.0" prefHeight="84.0" prefWidth="280.0" styleClass="fluxo-bits" wrapText="true" />
+
+    <TextArea fx:id="textoQuadroRecebido" editable="false" focusTraversable="false" layoutX="640.0" layoutY="220.0" prefHeight="84.0" prefWidth="280.0" styleClass="fluxo-bits" wrapText="true" />
 
     <Label alignment="CENTER" layoutX="473.0" layoutY="365.0" prefWidth="125.0" styleClass="rotulo-pequeno" text="CODIFICACAO" />
     <Label fx:id="codificacaoSelecionada" alignment="CENTER" layoutX="458.0" layoutY="388.0" prefHeight="30.0" prefWidth="160.0" styleClass="informacao-simulacao" />
@@ -54,7 +56,7 @@
     <Label alignment="CENTER" layoutX="576.0" layoutY="497.0" prefWidth="112.0" styleClass="rotulo-pequeno" text="VELOCIDADE" />
     <Slider fx:id="controleVelocidade" blockIncrement="1.0" layoutX="548.0" layoutY="518.0" max="10.0" min="1.0" prefWidth="170.0" styleClass="slider-velocidade" value="5.0" />
 
-    <ImageView fx:id="botaoVoltar" fitHeight="30.0" fitWidth="105.0" layoutX="581.0" layoutY="162.0" onMouseClicked="#voltar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" pickOnBounds="true" preserveRatio="true" styleClass="botao-imagem-view">
+    <ImageView fx:id="botaoVoltar" fitHeight="30.0" fitWidth="105.0" layoutX="580.0" layoutY="119.0" onMouseClicked="#voltar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" pickOnBounds="true" preserveRatio="true" styleClass="botao-imagem-view">
       <image>
         <Image url="@../img/voltar_btn.png" />
       </image>
