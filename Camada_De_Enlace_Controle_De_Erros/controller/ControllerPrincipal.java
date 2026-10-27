@@ -32,116 +32,51 @@ import static util.Constantes.*;
 
 public class ControllerPrincipal implements Initializable {
 
-  @FXML
-  private TextField campoMensagem;
+  @FXML private TextField campoMensagem;
 
-  @FXML
-  private Button botaoEnviar;
+  @FXML private Button botaoEnviar;
 
-  @FXML
-  private Label codificacaoSelecionada;
+  @FXML private Label codificacaoSelecionada;
+  @FXML private Label enquadramentoSelecionado;
+  @FXML private Label porcentagemErroSelecionada;
+  @FXML private Label statusTransmissao;
+  @FXML private Label textoMensagemTransmissor;
+  @FXML private Label textoMensagemReceptor;
 
-  @FXML
-  private Label enquadramentoSelecionado;
+  @FXML private ImageView fundoMensagemTransmissor;
+  @FXML private ImageView fundoMensagemReceptor;
+  @FXML private ImageView botaoVoltar;
 
-  @FXML
-  private Label porcentagemErroSelecionada;
+  @FXML private TextArea textoFluxoBits;
+  @FXML private TextArea textoQuadroRecebido;
 
-  @FXML
-  private Label statusTransmissao;
+  @FXML private Slider controleVelocidade;
 
-  @FXML
-  private Label textoMensagemTransmissor;
+  @FXML private ImageView sinalAlto0;
+  @FXML private ImageView sinalAlto1;
+  @FXML private ImageView sinalAlto2;
+  @FXML private ImageView sinalAlto3;
+  @FXML private ImageView sinalAlto4;
+  @FXML private ImageView sinalAlto5;
+  @FXML private ImageView sinalAlto6;
+  @FXML private ImageView sinalAlto7;
+  
+  @FXML private ImageView sinalBaixo0;
+  @FXML private ImageView sinalBaixo1;
+  @FXML private ImageView sinalBaixo2;
+  @FXML private ImageView sinalBaixo3;
+  @FXML private ImageView sinalBaixo4;
+  @FXML private ImageView sinalBaixo5;
+  @FXML private ImageView sinalBaixo6;
+  @FXML private ImageView sinalBaixo7;
 
-  @FXML
-  private Label textoMensagemReceptor;
-
-  @FXML
-  private ImageView fundoMensagemTransmissor;
-
-  @FXML
-  private ImageView fundoMensagemReceptor;
-
-  @FXML
-  private ImageView botaoVoltar;
-
-  @FXML
-  private TextArea textoFluxoBits;
-
-  @FXML
-  private TextArea textoQuadroRecebido;
-
-  @FXML
-  private Slider controleVelocidade;
-
-  @FXML
-  private ImageView sinalAlto0;
-
-  @FXML
-  private ImageView sinalAlto1;
-
-  @FXML
-  private ImageView sinalAlto2;
-
-  @FXML
-  private ImageView sinalAlto3;
-
-  @FXML
-  private ImageView sinalAlto4;
-
-  @FXML
-  private ImageView sinalAlto5;
-
-  @FXML
-  private ImageView sinalAlto6;
-
-  @FXML
-  private ImageView sinalAlto7;
-
-  @FXML
-  private ImageView sinalBaixo0;
-
-  @FXML
-  private ImageView sinalBaixo1;
-
-  @FXML
-  private ImageView sinalBaixo2;
-
-  @FXML
-  private ImageView sinalBaixo3;
-
-  @FXML
-  private ImageView sinalBaixo4;
-
-  @FXML
-  private ImageView sinalBaixo5;
-
-  @FXML
-  private ImageView sinalBaixo6;
-
-  @FXML
-  private ImageView sinalBaixo7;
-
-  @FXML
-  private ImageView sinalTransicao0;
-
-  @FXML
-  private ImageView sinalTransicao1;
-
-  @FXML
-  private ImageView sinalTransicao2;
-
-  @FXML
-  private ImageView sinalTransicao3;
-
-  @FXML
-  private ImageView sinalTransicao4;
-
-  @FXML
-  private ImageView sinalTransicao5;
-
-  @FXML
-  private ImageView sinalTransicao6;
+  @FXML private ImageView sinalTransicao0;
+  @FXML private ImageView sinalTransicao1;
+  @FXML private ImageView sinalTransicao2;
+  @FXML private ImageView sinalTransicao3;
+  @FXML private ImageView sinalTransicao4;
+  @FXML private ImageView sinalTransicao5;
+  @FXML private ImageView sinalTransicao6;
 
   public static AplicacaoReceptora aplicacaoReceptora;
 

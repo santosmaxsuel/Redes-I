@@ -29,42 +29,26 @@ import javafx.stage.Stage;
 
 public class ControllerInicial implements Initializable {
 
-  @FXML
-  private Button botaoBinaria;
-
-  @FXML
-  private Button botaoManchester;
-
-  @FXML
-  private Button botaoManchesterDiferencial;
-
-  @FXML
-  private Button botaoContagemCaracteres;
-
-  @FXML
-  private Button botaoInsercaoBytes;
-
-  @FXML
-  private Button botaoInsercaoBits;
-
-  @FXML
-  private Button botaoViolacaoCamadaFisica;
-
-  @FXML
-  private ComboBox<String> caixaPorcentagemErro;
-
-  @FXML
-  private Label mensagemSelecao;
-
-  @FXML
-  private Button botaoIniciar;
-
-  @FXML
-  private Button botaoSair;
+  @FXML private Button botaoBinaria;
+  @FXML private Button botaoManchester;
+  @FXML private Button botaoManchesterDiferencial;
+  @FXML private Button botaoContagemCaracteres;
+  @FXML private Button botaoInsercaoBytes;
+  @FXML private Button botaoInsercaoBits;
+  @FXML private Button botaoViolacaoCamadaFisica;
+  @FXML private Button botaoParidadePar;
+  @FXML private Button botaoParidadeImpar;
+  @FXML private Button botaoCRC;
+  @FXML private Button botaoHamming;
+  @FXML private ComboBox<String> caixaPorcentagemErro;
+  @FXML private Label mensagemSelecao;
+  @FXML private Button botaoIniciar;
+  @FXML private Button botaoSair;
 
   private static int tipoDeCodificacao = -1;
   private static int tipoDeEnquadramento = -1;
   private static int porcentagemDeErro = 0;
+  private static int tipoDeControleDeErro = -1;
 
   /*********************************************************************
   * Metodo: selecionarCodificacao
@@ -127,6 +111,38 @@ public class ControllerInicial implements Initializable {
   } // Fim do metodo selecionarEnquadramento
 
   /*********************************************************************
+  * Metodo: selecionarControleDeErro
+  * Funcao: registrar o tipo de controle de erro escolhido pelo usuario.
+  * Parametros: evento = evento gerado pelo botao selecionado.
+  * Retorno: void.
+  *********************************************************************/
+  @FXML
+  public void selecionarControleDeErro(ActionEvent evento) {
+    Button botaoSelecionado = (Button) evento.getSource();
+
+    removerSelecaoControleDeErro();
+
+    if (botaoSelecionado == botaoParidadePar) {
+      tipoDeControleDeErro = 0;
+      mensagemSelecao.setText("Bit de Paridade Par selecionado");
+    }
+    else if (botaoSelecionado == botaoParidadeImpar) {
+      tipoDeControleDeErro = 1;
+      mensagemSelecao.setText("Bit de Paridade Impar selecionado");
+    }
+    else if (botaoSelecionado == botaoCRC) {
+      tipoDeControleDeErro = 2;
+      mensagemSelecao.setText("CRC-32 selecionado");
+    }
+    else if (botaoSelecionado == botaoHamming) {
+      tipoDeControleDeErro = 3;
+      mensagemSelecao.setText("Codigo de Hamming selecionado");
+    }
+
+    botaoSelecionado.getStyleClass().add("botao-opcao-selecionado");
+  } // Fim do metodo selecionarControleDeErro
+
+  /*********************************************************************
   * Metodo: removerSelecaoCodificacao
   * Funcao: retirar o estilo de selecionado dos botoes de codificacao.
   * Parametros: nenhum.
@@ -151,6 +167,19 @@ public class ControllerInicial implements Initializable {
     botaoViolacaoCamadaFisica.getStyleClass().remove("botao-opcao-selecionado");
   } // Fim do metodo removerSelecaoEnquadramento
 
+  /*********************************************************************
+  * Metodo: removerSelecaoControleDeErro
+  * Funcao: retirar o estilo de selecionado dos botoes de controle de erro.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  private void removerSelecaoControleDeErro() {
+    botaoParidadePar.getStyleClass().remove("botao-opcao-selecionado");
+    botaoParidadeImpar.getStyleClass().remove("botao-opcao-selecionado");
+    botaoCRC.getStyleClass().remove("botao-opcao-selecionado");
+    botaoHamming.getStyleClass().remove("botao-opcao-selecionado");
+  } // Fim do metodo removerSelecaoControleDeErro
+
 
   /*********************************************************************
   * Metodo: iniciar
@@ -164,12 +193,14 @@ public class ControllerInicial implements Initializable {
       mensagemSelecao.setText("Selecione uma codificacao antes de iniciar");
       return;
     }
-
     if (tipoDeEnquadramento == -1) {
       mensagemSelecao.setText("Selecione um enquadramento antes de iniciar");
       return;
     }
-
+    if (tipoDeControleDeErro == -1) {
+      mensagemSelecao.setText("Selecione um controle de erro antes de iniciar");
+      return;
+    }
     if (tipoDeEnquadramento == 3 && tipoDeCodificacao == 0) {
       mensagemSelecao.setText("Violacao da Camada Fisica exige Manchester ou Manchester Diferencial.");
       return;
@@ -227,6 +258,16 @@ public class ControllerInicial implements Initializable {
   public static int getPorcentagemDeErro() {
     return porcentagemDeErro;
   } // Fim do metodo getPorcentagemDeErro
+
+  /*********************************************************************
+  * Metodo: getTipoDeControleDeErro
+  * Funcao: retornar o controle de erro escolhido pelo usuario.
+  * Parametros: nenhum.
+  * Retorno: tipoDeControleDeErro.
+  *********************************************************************/
+  public static int getTipoDeControleDeErro() {
+    return tipoDeControleDeErro;
+  } // Fim do metodo getTipoDeControleDeErro
 
   /*********************************************************************
   * Metodo: initialize
