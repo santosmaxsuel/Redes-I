@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 04/10/2026
+* Ultima alteracao.: 27/10/2026
 * Nome.............: ControllerInicial.java
 * Funcao...........: Controlar a tela de escolha da codificacao,
 *                    enquadramento e porcentagem de erro.
@@ -17,179 +17,171 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-
 import javafx.stage.Stage;
 
 public class ControllerInicial implements Initializable {
 
-  @FXML
-  private Button botaoBinaria;
+  @FXML private Button botaoBinaria;
+  @FXML private Button botaoManchester;
+  @FXML private Button botaoManchesterDiferencial;
 
-  @FXML
-  private Button botaoManchester;
+  @FXML private Button botaoContagemCaracteres;
+  @FXML private Button botaoInsercaoBytes;
+  @FXML private Button botaoInsercaoBits;
+  @FXML private Button botaoViolacaoCamadaFisica;
 
-  @FXML
-  private Button botaoManchesterDiferencial;
+  @FXML private Button botaoParidadePar;
+  @FXML private Button botaoParidadeImpar;
+  @FXML private Button botaoCRC;
+  @FXML private Button botaoHamming;
 
-  @FXML
-  private Button botaoContagemCaracteres;
+  @FXML private ComboBox<String> caixaPorcentagemErro;
+  @FXML private Label mensagemSelecao;
 
-  @FXML
-  private Button botaoInsercaoBytes;
-
-  @FXML
-  private Button botaoInsercaoBits;
-
-  @FXML
-  private Button botaoViolacaoCamadaFisica;
-
-  @FXML
-  private ComboBox<String> caixaPorcentagemErro;
-
-  @FXML
-  private Label mensagemSelecao;
-
-  @FXML
-  private Button botaoIniciar;
-
-  @FXML
-  private Button botaoSair;
+  @FXML private Button botaoIniciar;
+  @FXML private Button botaoSair;
 
   private static int tipoDeCodificacao = -1;
   private static int tipoDeEnquadramento = -1;
+  private static int tipoDeControleDeErro = -1;
   private static int porcentagemDeErro = 0;
 
   /*********************************************************************
   * Metodo: selecionarCodificacao
-  * Funcao: registrar a codificacao escolhida pelo usuario.
-  * Parametros: evento = evento gerado pelo botao selecionado.
+  * Funcao: registrar a codificacao fisica escolhida.
+  * Parametros: evento = clique no botao.
   * Retorno: void.
   *********************************************************************/
   @FXML
   public void selecionarCodificacao(ActionEvent evento) {
-    Button botaoSelecionado = (Button) evento.getSource();
+    botaoBinaria.getStyleClass().remove("botao-opcao-selecionado");
+    botaoManchester.getStyleClass().remove("botao-opcao-selecionado");
+    botaoManchesterDiferencial.getStyleClass().remove("botao-opcao-selecionado");
 
-    removerSelecaoCodificacao();
+    Button botao = (Button) evento.getSource();
 
-    if (botaoSelecionado == botaoBinaria) {
+    if (botao == botaoBinaria) {
       tipoDeCodificacao = 0;
-      mensagemSelecao.setText("Codificacao Binaria selecionada");
     }
-    else if (botaoSelecionado == botaoManchester) {
+    else if (botao == botaoManchester) {
       tipoDeCodificacao = 1;
-      mensagemSelecao.setText("Codificacao Manchester selecionada");
     }
-    else if (botaoSelecionado == botaoManchesterDiferencial) {
+    else {
       tipoDeCodificacao = 2;
-      mensagemSelecao.setText("Codificacao Manchester Diferencial selecionada");
     }
 
-    botaoSelecionado.getStyleClass().add("botao-opcao-selecionado");
+    botao.getStyleClass().add("botao-opcao-selecionado");
   } // Fim do metodo selecionarCodificacao
 
   /*********************************************************************
   * Metodo: selecionarEnquadramento
-  * Funcao: registrar o tipo de enquadramento escolhido pelo usuario.
-  * Parametros: evento = evento gerado pelo botao selecionado.
+  * Funcao: registrar o enquadramento escolhido.
+  * Parametros: evento = clique no botao.
   * Retorno: void.
   *********************************************************************/
   @FXML
   public void selecionarEnquadramento(ActionEvent evento) {
-    Button botaoSelecionado = (Button) evento.getSource();
-
-    removerSelecaoEnquadramento();
-
-    if (botaoSelecionado == botaoContagemCaracteres) {
-      tipoDeEnquadramento = 0;
-      mensagemSelecao.setText("Contagem de Caracteres selecionada");
-    }
-    else if (botaoSelecionado == botaoInsercaoBytes) {
-      tipoDeEnquadramento = 1;
-      mensagemSelecao.setText("Insercao de Bytes selecionada");
-    }
-    else if (botaoSelecionado == botaoInsercaoBits) {
-      tipoDeEnquadramento = 2;
-      mensagemSelecao.setText("Insercao de Bits selecionada");
-    }
-    else if (botaoSelecionado == botaoViolacaoCamadaFisica) {
-      tipoDeEnquadramento = 3;
-      mensagemSelecao.setText("Violacao da Camada Fisica selecionada");
-    }
-
-    botaoSelecionado.getStyleClass().add("botao-opcao-selecionado");
-  } // Fim do metodo selecionarEnquadramento
-
-  /*********************************************************************
-  * Metodo: removerSelecaoCodificacao
-  * Funcao: retirar o estilo de selecionado dos botoes de codificacao.
-  * Parametros: nenhum.
-  * Retorno: void.
-  *********************************************************************/
-  private void removerSelecaoCodificacao() {
-    botaoBinaria.getStyleClass().remove("botao-opcao-selecionado");
-    botaoManchester.getStyleClass().remove("botao-opcao-selecionado");
-    botaoManchesterDiferencial.getStyleClass().remove("botao-opcao-selecionado");
-  } // Fim do metodo removerSelecaoCodificacao
-
-  /*********************************************************************
-  * Metodo: removerSelecaoEnquadramento
-  * Funcao: retirar o estilo de selecionado dos botoes de enquadramento.
-  * Parametros: nenhum.
-  * Retorno: void.
-  *********************************************************************/
-  private void removerSelecaoEnquadramento() {
     botaoContagemCaracteres.getStyleClass().remove("botao-opcao-selecionado");
     botaoInsercaoBytes.getStyleClass().remove("botao-opcao-selecionado");
     botaoInsercaoBits.getStyleClass().remove("botao-opcao-selecionado");
     botaoViolacaoCamadaFisica.getStyleClass().remove("botao-opcao-selecionado");
-  } // Fim do metodo removerSelecaoEnquadramento
 
+    Button botao = (Button) evento.getSource();
+
+    if (botao == botaoContagemCaracteres) {
+      tipoDeEnquadramento = 0;
+    }
+    else if (botao == botaoInsercaoBytes) {
+      tipoDeEnquadramento = 1;
+    }
+    else if (botao == botaoInsercaoBits) {
+      tipoDeEnquadramento = 2;
+    }
+    else {
+      tipoDeEnquadramento = 3;
+    }
+
+    botao.getStyleClass().add("botao-opcao-selecionado");
+  } // Fim do metodo selecionarEnquadramento
+
+  /*********************************************************************
+  * Metodo: selecionarControleDeErro
+  * Funcao: registrar o algoritmo de controle de erro escolhido.
+  * Parametros: evento = clique no botao.
+  * Retorno: void.
+  *********************************************************************/
+  @FXML
+  public void selecionarControleDeErro(ActionEvent evento) {
+    botaoParidadePar.getStyleClass().remove("botao-opcao-selecionado");
+    botaoParidadeImpar.getStyleClass().remove("botao-opcao-selecionado");
+    botaoCRC.getStyleClass().remove("botao-opcao-selecionado");
+    botaoHamming.getStyleClass().remove("botao-opcao-selecionado");
+
+    Button botao = (Button) evento.getSource();
+
+    if (botao == botaoParidadePar) {
+      tipoDeControleDeErro = 0;
+    }
+    else if (botao == botaoParidadeImpar) {
+      tipoDeControleDeErro = 1;
+    }
+    else if (botao == botaoCRC) {
+      tipoDeControleDeErro = 2;
+    }
+    else {
+      tipoDeControleDeErro = 3;
+    }
+
+    botao.getStyleClass().add("botao-opcao-selecionado");
+  } // Fim do metodo selecionarControleDeErro
 
   /*********************************************************************
   * Metodo: iniciar
-  * Funcao: validar as escolhas e abrir a tela principal da simulacao.
-  * Parametros: evento = evento do botao iniciar.
+  * Funcao: validar as escolhas e abrir a simulacao.
+  * Parametros: evento = clique no botao iniciar.
   * Retorno: void.
   *********************************************************************/
   @FXML
   public void iniciar(ActionEvent evento) throws Exception {
-    if (tipoDeCodificacao == -1) {
-      mensagemSelecao.setText("Selecione uma codificacao antes de iniciar");
-      return;
-    }
+    if (tipoDeCodificacao < 0 ||
+        tipoDeEnquadramento < 0 ||
+        tipoDeControleDeErro < 0) {
 
-    if (tipoDeEnquadramento == -1) {
-      mensagemSelecao.setText("Selecione um enquadramento antes de iniciar");
+      mensagemSelecao.setText(
+        "Selecione codificacao, enquadramento e controle de erro."
+      );
       return;
     }
 
     if (tipoDeEnquadramento == 3 && tipoDeCodificacao == 0) {
-      mensagemSelecao.setText("Violacao da Camada Fisica exige Manchester ou Manchester Diferencial.");
+      mensagemSelecao.setText(
+        "A violacao da camada fisica requer Manchester ou Manchester Diferencial."
+      );
       return;
     }
 
-    String valorSelecionado = caixaPorcentagemErro.getValue();
-    porcentagemDeErro = Integer.parseInt(valorSelecionado.replace("%", ""));
+    porcentagemDeErro = Integer.parseInt(
+      caixaPorcentagemErro.getValue().replace("%", "")
+    );
 
-    Parent raiz = FXMLLoader.load(getClass().getResource("/view/Simulacao.fxml"));
-    Scene cena = new Scene(raiz);
+    Parent raiz = FXMLLoader.load(
+      getClass().getResource("/view/Simulacao.fxml")
+    );
+
     Stage palco = (Stage) botaoIniciar.getScene().getWindow();
-
-    palco.setScene(cena);
+    palco.setScene(new Scene(raiz));
     palco.centerOnScreen();
   } // Fim do metodo iniciar
 
   /*********************************************************************
   * Metodo: fechar
   * Funcao: fechar a aplicacao.
-  * Parametros: evento = evento do botao sair.
+  * Parametros: evento = clique no botao sair.
   * Retorno: void.
   *********************************************************************/
   @FXML
@@ -198,51 +190,40 @@ public class ControllerInicial implements Initializable {
     palco.close();
   } // Fim do metodo fechar
 
-  /*********************************************************************
-  * Metodo: getTipoDeCodificacao
-  * Funcao: retornar a codificacao escolhida pelo usuario.
-  * Parametros: nenhum.
-  * Retorno: tipoDeCodificacao.
-  *********************************************************************/
   public static int getTipoDeCodificacao() {
     return tipoDeCodificacao;
-  } // Fim do metodo getTipoDeCodificacao
+  }
 
-  /*********************************************************************
-  * Metodo: getTipoDeEnquadramento
-  * Funcao: retornar o enquadramento escolhido pelo usuario.
-  * Parametros: nenhum.
-  * Retorno: tipoDeEnquadramento.
-  *********************************************************************/
   public static int getTipoDeEnquadramento() {
     return tipoDeEnquadramento;
-  } // Fim do metodo getTipoDeEnquadramento
+  }
 
-  /*********************************************************************
-  * Metodo: getPorcentagemDeErro
-  * Funcao: retornar a porcentagem de erro escolhida pelo usuario.
-  * Parametros: nenhum.
-  * Retorno: porcentagemDeErro.
-  *********************************************************************/
+  public static int getTipoDeControleDeErro() {
+    return tipoDeControleDeErro;
+  }
+
   public static int getPorcentagemDeErro() {
     return porcentagemDeErro;
-  } // Fim do metodo getPorcentagemDeErro
+  }
 
   /*********************************************************************
   * Metodo: initialize
-  * Funcao: inicializar os componentes da tela.
-  * Parametros: localizacao = localizacao do arquivo FXML;
-  * recursos = recursos utilizados pela interface.
+  * Funcao: configurar os valores iniciais da interface.
+  * Parametros: localizacao e recursos = dados do JavaFX.
   * Retorno: void.
   *********************************************************************/
   @Override
   public void initialize(URL localizacao, ResourceBundle recursos) {
-    for (int porcentagem = 0; porcentagem <= 100; porcentagem += 10) {
-      caixaPorcentagemErro.getItems().add(porcentagem + "%");
+    tipoDeCodificacao = -1;
+    tipoDeEnquadramento = -1;
+    tipoDeControleDeErro = -1;
+    porcentagemDeErro = 0;
+
+    for (int i = 0; i <= 100; i += 10) {
+      caixaPorcentagemErro.getItems().add(i + "%");
     }
 
     caixaPorcentagemErro.setValue("0%");
-    porcentagemDeErro = 0;
     mensagemSelecao.setText("");
   } // Fim do metodo initialize
 
