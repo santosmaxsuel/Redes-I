@@ -336,7 +336,7 @@ public class CamadaEnlaceDadosTransmissora {
         break;
 
       case 1:
-        // Bit de Paridade Impar
+        camadaEnlaceDadosTransmissoraControleDeErroBitParidadeImpar(quadro);
         break;
 
       case 2:
@@ -379,6 +379,20 @@ public class CamadaEnlaceDadosTransmissora {
 
     quantidadeDeBitsComControleDeErro = quadro.length * 32 + 1;
   } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar
+
+  /*********************************************************************
+  * Metodo: camadaEnlaceDadosTransmissoraControleDeErroBitParidadeImpar
+  * Funcao: calcular e acrescentar o bit de paridade impar ao quadro.
+  * Parametros: quadro = vetor contendo os dados em grupos de 32 bits.
+  * Retorno: void.
+  *********************************************************************/
+  public void camadaEnlaceDadosTransmissoraControleDeErroBitParidadeImpar(int[] quadro) {
+    camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar(quadro);
+
+    int indiceDaParidade = quadro.length;
+
+    quadroComControleDeErro[indiceDaParidade] ^= (1 << 31); // Inverte o bit da paridade par para o bit de paridade impar
+  } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeErroBitParidadeImpar
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraControleDeFluxo
