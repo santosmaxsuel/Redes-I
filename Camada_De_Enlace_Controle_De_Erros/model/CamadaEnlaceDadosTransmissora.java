@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 04/10/2026
+* Ultima alteracao.: 27/10/2026
 * Nome.............: CamadaEnlaceDadosTransmissora.java
 * Funcao...........: Simular a camada de enlace de dados transmissora.
 *********************************************************************/
@@ -12,6 +12,9 @@ package model;
 import controller.ControllerInicial;
 
 public class CamadaEnlaceDadosTransmissora {
+
+  private int[] quadroComControleDeErro;
+  private int quantidadeDeBitsComControleDeErro;
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissora
@@ -320,13 +323,62 @@ public class CamadaEnlaceDadosTransmissora {
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraControleDeErro
-  * Funcao: representar a etapa de controle de erro da camada de enlace.
-  * Parametros: quadro = quadro atual.
+  * Funcao: selecionar o algoritmo de controle de erro.
+  * Parametros: quadro = quadro enquadrado.
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosTransmissoraControleDeErro(int[] quadro) {
-    // TO-DO
+    int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
+    
+    switch (tipoDeControleDeErro) {
+      case 0:
+        camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar(quadro);
+        break;
+
+      case 1:
+        // Bit de Paridade Impar
+        break;
+
+      case 2:
+        // CRC-32
+        break;
+
+      case 3:
+        // Codigo de Hamming
+        break;
+
+      default:
+        break;
+    }
   } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeErro
+
+  /*********************************************************************
+  * Metodo: camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar
+  * Funcao: calcular e acrescentar o bit de paridade par ao quadro.
+  * Parametros: quadro = vetor contendo os dados em grupos de 32 bits.
+  * Retorno: void.
+  *********************************************************************/
+  public void camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar(int[] quadro) {
+    int paridade = 0;
+
+    for (int i = 0; i < quadro.length; i++) {
+      for (int deslocamento = 31; deslocamento >= 0; deslocamento--) {
+        int bit = (quadro[i] >>> deslocamento) & 1;
+
+        paridade ^= bit;
+      }
+    }
+
+    quadroComControleDeErro = new int[quadro.length + 1]; // Acrescenta +1 para o bit de paridade
+
+    for (int i = 0; i < quadro.length; i++) {
+      quadroComControleDeErro[i] = quadro[i];
+    }
+
+    quadroComControleDeErro[quadro.length] = paridade << 31;
+
+    quantidadeDeBitsComControleDeErro = quadro.length * 32 + 1;
+  } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraControleDeFluxo
@@ -382,5 +434,25 @@ public class CamadaEnlaceDadosTransmissora {
 
     quadro[indiceDoInteiro] |= (bit & 1) << deslocamento;
   } // Fim do metodo inserirBitNoQuadro
+
+  /*********************************************************************
+  * Metodo: getQuadroComControleDeErro
+  * Funcao: retornar o quadro com os bits de controle de erro.
+  * Parametros: nenhum.
+  * Retorno: quadroComControleDeErro.
+  *********************************************************************/
+  public int[] getQuadroComControleDeErro() {
+    return quadroComControleDeErro;
+  } // Fim do metodo getQuadroComControleDeErro
+
+  /*********************************************************************
+  * Metodo: getQuantidadeDeBitsComControleDeErro
+  * Funcao: retornar a quantidade de bits do quadro protegido.
+  * Parametros: nenhum.
+  * Retorno: quantidadeDeBitsComControleDeErro.
+  *********************************************************************/
+  public int getQuantidadeDeBitsComControleDeErro() {
+    return quantidadeDeBitsComControleDeErro;
+  } // Fim do metodo getQuantidadeDeBitsComControleDeErro
 
 } // Fim da classe CamadaEnlaceDadosTransmissora
