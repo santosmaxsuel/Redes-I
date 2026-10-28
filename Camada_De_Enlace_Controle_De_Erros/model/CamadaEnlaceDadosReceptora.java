@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 04/10/2026
+* Ultima alteracao.: 28/10/2026
 * Nome.............: CamadaEnlaceDadosReceptora.java
 * Funcao...........: Simular a camada de enlace de dados receptora.
 *********************************************************************/
@@ -12,6 +12,8 @@ package model;
 import controller.ControllerInicial;
 
 public class CamadaEnlaceDadosReceptora {
+
+  private boolean erroDetectado;
  
   /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptora
@@ -260,7 +262,6 @@ public class CamadaEnlaceDadosReceptora {
   * Retorno: quadro desenquadrado.
   *********************************************************************/
   private int[] camadaEnlaceDadosReceptoraEnquadramentoViolacaoDaCamadaFisica(int[] quadro) {
-    
     return quadro;
   } // Fim do metodo camadaEnlaceDadosReceptoraEnquadramentoViolacaoDaCamadaFisica
 
@@ -275,6 +276,56 @@ public class CamadaEnlaceDadosReceptora {
 
   } // Fim do metodo camadaEnlaceDadosReceptoraControleDeErro
 
+  /*********************************************************************
+  * Metodo: camadaEnlaceDadosReceptoraControleDeErroBitDeParidadePar
+  * Funcao: verificar o bit de paridade par recebido.
+  * Parametros: quadro = dados e bit de paridade.
+  * Retorno: void.
+  *********************************************************************/
+  public void camadaEnlaceDadosReceptoraControleDeErroBitDeParidadePar(int[] quadro) {
+    verificarParidade(quadro, 0);
+  } // Fim do metodo camadaEnlaceDadosReceptoraControleDeErroBitDeParidadePar
+  
+  /*********************************************************************
+   * Metodo: camadaEnlaceDadosReceptoraControleDeErroBitDeParidadeImpar
+   * Funcao: verificar o bit de paridade impar recebido.
+   * Parametros: quadro = dados e bit de paridade.
+   * Retorno: void.
+  *********************************************************************/
+ public void camadaEnlaceDadosReceptoraControleDeErroBitDeParidadeImpar(int[] quadro) {
+    verificarParidade(quadro, 1);
+  } // Fim do metodo camadaEnlaceDadosReceptoraControleDeErroBitDeParidadeImpar
+
+  /*********************************************************************
+  * Metodo: verificarParidade
+  * Funcao: conferir o bit de paridade dos dados recebidos.
+  * Parametros: quadro = dados e bit recebido;
+  * tipo = 0 para paridade par e 1 para paridade impar.
+  * Retorno: void.
+  *********************************************************************/
+  private void verificarParidade(int[] quadro, int tipo) {
+    if (quadro == null || quadro.length < 2) {
+      erroDetectado = true;
+      return;
+    }
+
+    int paridadeCalculada = 0;
+
+    for (int i = 0; i < quadro.length - 1; i++) {
+      for (int deslocamento = 31; deslocamento >= 0; deslocamento--) {
+        int bit = (quadro[i] >>> deslocamento) & 1;
+        paridadeCalculada ^= bit;
+      }
+    }
+
+    int bitDeParidadeRecebido = (quadro[quadro.length - 1] >>> 31) & 1;
+
+    if (tipo == 1) {
+      paridadeCalculada ^= 1;
+    }
+
+    erroDetectado = paridadeCalculada != bitDeParidadeRecebido;
+  } // Fim do metodo verificarParidade
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptoraControleDeFluxo
@@ -362,5 +413,15 @@ public class CamadaEnlaceDadosReceptora {
 
     quadro[indiceDoInteiro] |= (bit & 1) << deslocamento;
   } // Fim do metodo inserirBitNoQuadro
+
+  /*********************************************************************
+  * Metodo: isErroDetectado
+  * Funcao: informar o resultado da ultima verificacao de paridade.
+  * Parametros: nenhum.
+  * Retorno: true se houve erro e false caso contrario.
+  *********************************************************************/
+  public boolean isErroDetectado() {
+    return erroDetectado;
+  } // Fim do metodo isErroDetectado
 
 } // Fim da classe CamadaEnlaceDadosReceptora
