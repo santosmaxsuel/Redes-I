@@ -389,13 +389,13 @@ public class CamadaEnlaceDadosTransmissora {
         camadaEnlaceDadosTransmissoraControleDeErroBitParidadeImpar(quadroIndividual);
       }
 
-      int bitParidade = (quadroComControleDeErro[i] >>> 31) & 1;
+      int bitParidade = (quadroComControleDeErro[1] >>> 31) & 1;
       int inicio = i * 33;
 
       for (int j = 0; j < 32; j++) {
-        int bit = (quadro[i] >> (31 - j)) & 1;
+        int bit = (quadro[i] >>> (31 - j)) & 1;
 
-        inserirBitNoQuadro(protegido, inicio + j, bitParidade);
+        inserirBitNoQuadro(protegido, inicio + j, bit);
       }
 
       inserirBitNoQuadro(protegido, inicio + 32, bitParidade);

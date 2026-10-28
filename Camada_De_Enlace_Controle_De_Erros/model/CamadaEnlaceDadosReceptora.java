@@ -369,6 +369,7 @@ public class CamadaEnlaceDadosReceptora {
       }
 
       if (erroDetectado) {
+        System.out.println("Quadro " + (i + 1) + " descartado por erro de paridade.");
         return;
       }
 
@@ -380,7 +381,6 @@ public class CamadaEnlaceDadosReceptora {
     camadaEnlaceDadosReceptoraControleDeFluxo(desenquadrado);
 
     CamadaAplicacaoReceptora aplicacao = new CamadaAplicacaoReceptora();
-
     aplicacao.camadaAplicacaoReceptora(desenquadrado);
   } // Fim do metodo camadaEnlaceDadosReceptoraComParidade
 

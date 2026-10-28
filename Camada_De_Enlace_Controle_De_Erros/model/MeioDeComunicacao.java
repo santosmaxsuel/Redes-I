@@ -80,28 +80,29 @@ public class MeioDeComunicacao {
         try {
           CamadaFisicaReceptora camadaFisicaReceptora = new CamadaFisicaReceptora();
 
-          boolean paridadeIntegrada = ControllerInicial.getTipoDeEnquadramento() == 0 && ControllerInicial.getTipoDeCodificacao() == 0 && (ControllerInicial.getTipoDeControleDeErro() == 0 || ControllerInicial.getTipoDeControleDeErro() == 1);
+          int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
+
+          boolean paridadeIntegrada = ControllerInicial.getTipoDeEnquadramento() == 0 && ControllerInicial.getTipoDeCodificacao() == 0 && (tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1);
 
           if (paridadeIntegrada) {
-            boolean erro = camadaFisicaReceptora.camadaFisicaReceptoraComParidade(fluxoBrutoDeBitsPontoB, fluxoDeBits.length);
+            boolean erroDetectado = camadaFisicaReceptora.camadaFisicaReceptoraComParidade(fluxoBrutoDeBitsPontoB,fluxoDeBits.length);
 
-            if (erro) {
+            if (erroDetectado) {
               ControllerPrincipal.mostrarStatusProblema();
             }
             else {
               ControllerPrincipal.mostrarStatusOk();
             }
-
-            return;
-          }
-
-          camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB);
-
-          if (problemaNaTransmissao) {
-            ControllerPrincipal.mostrarStatusProblema();
           }
           else {
-            ControllerPrincipal.mostrarStatusOk();
+            camadaFisicaReceptora.camadaFisicaReceptora( fluxoBrutoDeBitsPontoB);
+
+            if (problemaNaTransmissao) {
+              ControllerPrincipal.mostrarStatusProblema();
+            }
+            else {
+              ControllerPrincipal.mostrarStatusOk();
+            }
           }
         }
         finally {
