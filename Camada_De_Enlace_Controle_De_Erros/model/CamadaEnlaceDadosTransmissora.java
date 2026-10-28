@@ -2,7 +2,8 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 27/10/2026
+* Ultima alteracao.: 28
+/10/2026
 * Nome.............: CamadaEnlaceDadosTransmissora.java
 * Funcao...........: Simular a camada de enlace de dados transmissora.
 *********************************************************************/
@@ -30,7 +31,15 @@ public class CamadaEnlaceDadosTransmissora {
     camadaEnlaceDadosTransmissoraControleDeFluxo(quadroEnquadrado);
 
     CamadaFisicaTransmissora camadaFisicaTransmissora = new CamadaFisicaTransmissora();
-    camadaFisicaTransmissora.camadaFisicaTransmissora(quadroEnquadrado);
+
+    int tipo = ControllerInicial.getTipoDeControleDeErro();
+
+    if (ControllerInicial.getTipoDeEnquadramento() == 0 && ControllerInicial.getTipoDeCodificacao() == 0 && (tipo == 0 || tipo == 1)) {
+      camadaFisicaTransmissora.camadaFisicaTransmissora(quadroComControleDeErro, quantidadeDeBitsComControleDeErro);
+    }
+    else {
+      camadaFisicaTransmissora.camadaFisicaTransmissora(quadroEnquadrado);
+    }
   } // Fim do metodo camadaEnlaceDadosTransmissora
 
   /*********************************************************************
@@ -329,6 +338,11 @@ public class CamadaEnlaceDadosTransmissora {
   *********************************************************************/
   public void camadaEnlaceDadosTransmissoraControleDeErro(int[] quadro) {
     int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
+
+    if ((tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1) && ControllerInicial.getTipoDeEnquadramento() == 0 && ControllerInicial.getTipoDeCodificacao() == 0) {
+      adicionarParidadeEmCadaQuadro(quadro, tipoDeControleDeErro);
+      return;
+    }
     
     switch (tipoDeControleDeErro) {
       case 0:
@@ -351,6 +365,45 @@ public class CamadaEnlaceDadosTransmissora {
         break;
     }
   } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeErro
+
+  /*********************************************************************
+  * Metodo: adicionarParidadeEmCadaQuadro
+  * Funcao: acrescentar um bit de paridade em cada quadro enquadrado.
+  * Parametros: quadro = quadros de 32 bits;
+  * tipo = algoritmo de paridade escolhido.
+  * Retorno: void.
+  *********************************************************************/
+  public void adicionarParidadeEmCadaQuadro(int[] quadro, int tipo) {
+    quantidadeDeBitsComControleDeErro = quadro.length * 33;
+
+    int quantidadeInteiros = (quantidadeDeBitsComControleDeErro + 31) / 32;
+    int[] protegido = new int[quantidadeInteiros];
+
+    for (int i = 0; i < quadro.length; i++) {
+      int[] quadroIndividual = { quadro[i] };
+
+      if (tipo == 0) {
+        camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar(quadroIndividual);
+      }
+      else {
+        camadaEnlaceDadosTransmissoraControleDeErroBitParidadeImpar(quadroIndividual);
+      }
+
+      int bitParidade = (quadroComControleDeErro[i] >>> 31) & 1;
+      int inicio = i * 33;
+
+      for (int j = 0; j < 32; j++) {
+        int bit = (quadro[i] >> (31 - j)) & 1;
+
+        inserirBitNoQuadro(protegido, inicio + j, bitParidade);
+      }
+
+      inserirBitNoQuadro(protegido, inicio + 32, bitParidade);
+    }
+
+    quadroComControleDeErro = protegido;
+    quantidadeDeBitsComControleDeErro = quadro.length * 33;
+  } // Fim do metodo adicionarParidadeEmCadaQuadro
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar

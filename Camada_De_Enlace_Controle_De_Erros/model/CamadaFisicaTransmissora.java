@@ -61,6 +61,24 @@ public class CamadaFisicaTransmissora {
   } // Fim do metodo camadaFisicaTransmissora
 
   /*********************************************************************
+  * Metodo: camadaFisicaTransmissora (sobrecarga)
+  * Funcao: transmitir os bits validos utilizando codificacao binaria.
+  * Parametros: quadro = fluxo compactado;
+  * quantidadeDeBits = quantidade de bits validos.
+  * Retorno: void.
+  *********************************************************************/
+  public void camadaFisicaTransmissora(int[] quadro, int quantidadeDeBits) {
+    int[] fluxoDeBits = converterFluxoBrutoParaArrayDeBits(quadro, quantidadeDeBits);
+
+    char[] fluxoDeSinais = converterBitsParaSinais(fluxoDeBits);
+
+    ControllerPrincipal.atualizarFluxoDeBits(converterFluxoDeBitsParaTexto(fluxoDeBits));
+    MeioDeComunicacao meio = new MeioDeComunicacao();
+
+    meio.meioDeComunicacao(quadro, fluxoDeBits, fluxoDeSinais);
+  } // Fim do metodo camadaFisicaTransmissora
+
+  /*********************************************************************
   * Metodo: camadaFisicaTransmissoraCodificacaoBinaria
   * Funcao: codificar o quadro utilizando codificacao binaria.
   * Parametros: quadro = quadro de bits a ser codificado.

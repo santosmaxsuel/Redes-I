@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 11/10/2026
+* Ultima alteracao.: 28/10/2026
 * Nome.............: MeioDeComunicacao.java
 * Funcao...........: Simular o meio de comunicacao entre transmissor e receptor.
 *********************************************************************/
@@ -79,6 +79,22 @@ public class MeioDeComunicacao {
       Platform.runLater(() -> {
         try {
           CamadaFisicaReceptora camadaFisicaReceptora = new CamadaFisicaReceptora();
+
+          boolean paridadeIntegrada = ControllerInicial.getTipoDeEnquadramento() == 0 && ControllerInicial.getTipoDeCodificacao() == 0 && (ControllerInicial.getTipoDeControleDeErro() == 0 || ControllerInicial.getTipoDeControleDeErro() == 1);
+
+          if (paridadeIntegrada) {
+            boolean erro = camadaFisicaReceptora.camadaFisicaReceptoraComParidade(fluxoBrutoDeBitsPontoB, fluxoDeBits.length);
+
+            if (erro) {
+              ControllerPrincipal.mostrarStatusProblema();
+            }
+            else {
+              ControllerPrincipal.mostrarStatusOk();
+            }
+
+            return;
+          }
+
           camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB);
 
           if (problemaNaTransmissao) {
@@ -115,6 +131,20 @@ public class MeioDeComunicacao {
     }
 
     int tipoDeEnquadramento = ControllerInicial.getTipoDeEnquadramento();
+
+    if (tipoDeEnquadramento == 0 && ControllerInicial.getTipoDeCodificacao() == 0 && (ControllerInicial.getTipoDeControleDeErro() == 0 || ControllerInicial.getTipoDeControleDeErro() == 1)) {
+      Random sorteador = new Random();
+
+      for (int inicio = 0; inicio + 33 <= fluxoDeBits.length; inicio += 33) {
+        if (sorteador.nextInt(100) < porcentagemDeErro) {
+          int indiceBit = inicio + sorteador.nextInt(33);
+
+          sinaisComProblema[indiceBit] = true;
+        }
+      }
+
+      return sinaisComProblema;
+    }
 
     if (tipoDeEnquadramento == 3) {
       escolherProblemasViolacaoCamadaFisica(fluxoDeBits, sinaisComProblema, porcentagemDeErro);

@@ -328,6 +328,63 @@ public class CamadaEnlaceDadosReceptora {
   } // Fim do metodo verificarParidade
 
   /*********************************************************************
+  * Metodo: camadaEnlaceDadosReceptoraComParidade
+  * Funcao: verificar e remover a paridade dos quadros recebidos.
+  * Parametros: quadro = fluxo recebido;
+  * quantidadeDeBits = quantidade de bits validos.
+  * Retorno: void.
+  *********************************************************************/
+  public void camadaEnlaceDadosReceptoraComParidade(int[] quadro, int quantidadeDeBits) {
+    erroDetectado = false;
+
+    if (quantidadeDeBits == 0 || quantidadeDeBits % 33 != 0) {
+      erroDetectado = true;
+      return;
+    }
+
+    int quantidadeDeQuadros = quantidadeDeBits / 33;
+    int[] quadrosSemParidade = new int[quantidadeDeQuadros];
+
+    int tipo = ControllerInicial.getTipoDeControleDeErro();
+
+    for (int i = 0; i < quantidadeDeQuadros; i++) {
+      int dados = 0;
+      int inicio = i * 33;
+
+      for (int j = 0; j < 32; j++) {
+        int bit = obterBitDoQuadro(quadro, inicio + j);
+
+        dados |= bit << (31 - j);
+      }
+
+      int paridade = obterBitDoQuadro(quadro, inicio + 32);
+
+      int[] quadroIndividual = { dados, paridade << 31 };
+
+      if (tipo == 0) {
+        camadaEnlaceDadosReceptoraControleDeErroBitDeParidadePar(quadroIndividual);
+      }
+      else {
+        camadaEnlaceDadosReceptoraControleDeErroBitDeParidadeImpar(quadroIndividual);
+      }
+
+      if (erroDetectado) {
+        return;
+      }
+
+      quadrosSemParidade[i] = dados;
+    }
+
+    int[] desenquadrado = camadaEnlaceDadosReceptoraEnquadramento(quadrosSemParidade);
+
+    camadaEnlaceDadosReceptoraControleDeFluxo(desenquadrado);
+
+    CamadaAplicacaoReceptora aplicacao = new CamadaAplicacaoReceptora();
+
+    aplicacao.camadaAplicacaoReceptora(desenquadrado);
+  } // Fim do metodo camadaEnlaceDadosReceptoraComParidade
+
+  /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptoraControleDeFluxo
   * Funcao: representar a etapa de controle de fluxo da camada receptora.
   * Parametros: quadro = quadro atual.

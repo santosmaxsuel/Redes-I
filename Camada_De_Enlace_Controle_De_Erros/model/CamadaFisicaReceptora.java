@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 11/10/2026
+* Ultima alteracao.: 28/10/2026
 * Nome.............: CamadaFisicaReceptora.java
 * Funcao...........: Simular a camada fisica receptora.
 *********************************************************************/
@@ -216,6 +216,21 @@ public class CamadaFisicaReceptora {
     }
 
     return quantidadeDeBitsValidos;
-  }
+  } // Fim do metodo calcularQuantidadeDeBitsFisicosValidos
+
+  /*********************************************************************
+  * Metodo: camadaFisicaReceptoraComParidade
+  * Funcao: encaminhar o fluxo binario para verificacao de paridade.
+  * Parametros: fluxo = bits recebidos;
+  * quantidadeDeBits = tamanho real do fluxo.
+  * Retorno: true se houve erro de paridade.
+  *********************************************************************/
+  public boolean camadaFisicaReceptoraComParidade(int[] fluxo, int quantidadeDeBits) {
+    CamadaEnlaceDadosReceptora enlace = new CamadaEnlaceDadosReceptora();
+
+    enlace.camadaEnlaceDadosReceptoraComParidade(fluxo, quantidadeDeBits);
+
+    return enlace.isErroDetectado();
+  } // Fim do metodo camadaFisicaReceptoraComParidade
 
 } // Fim da classe CamadaFisicaReceptora
