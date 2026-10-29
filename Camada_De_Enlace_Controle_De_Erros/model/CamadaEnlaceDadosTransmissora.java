@@ -415,6 +415,42 @@ public class CamadaEnlaceDadosTransmissora {
   } // Fim do metodo adicionarParidade
 
   /*********************************************************************
+  * Metodo: calcularRestoCRC32
+  * Funcao: calcular o resto da divisao binaria pelo polinomio CRC-32.
+  * Parametros: quadro = vetor contendo os bits;
+  * inicio = posicao inicial do quadro;
+  * fim = posicao final exclusiva do quadro.
+  * Retorno: resto da divisao CRC-32.
+  *********************************************************************/
+  private int calcularRestoCRC32(int[] quadro, int inicio, int fim) {
+    int polinomio = 0x04C11DB7; // 100000100110000010001110110110111
+    int resto = 0;
+
+    for (int i = inicio; i < fim; i++) {
+      int bit = obterBitDoQuadro(quadro, i);
+      int bitMaisSignificativo = (resto >>> 31) & 1;
+      
+      resto = (resto << 1) | bit;
+    
+      if (bitMaisSignificativo == 1) {
+        resto ^= polinomio;
+      }
+    }
+
+    for (int i = 0; i < 32; i++) {
+      int bitMaisSignificativo = (resto >>> 31) & 1;
+
+      resto <<= 1;
+
+      if (bitMaisSignificativo == 1) {
+        resto ^= polinomio;
+      }
+    }
+
+    return resto;
+  } // Fim do metodo calcularRestoCRC32
+
+  /*********************************************************************
   * Metodo: localizarQuadros
   * Funcao: identificar os limites dos quadros ja enquadrados, sem
   *         considerar os zeros de preenchimento do int[].
