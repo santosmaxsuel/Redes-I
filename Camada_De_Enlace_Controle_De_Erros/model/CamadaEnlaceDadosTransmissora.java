@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 28/10/2026
+* Ultima alteracao.: 29/10/2026
 * Nome.............: CamadaEnlaceDadosTransmissora.java
 * Funcao...........: Simular a camada de enlace de dados transmissora.
 *********************************************************************/
@@ -413,6 +413,45 @@ public class CamadaEnlaceDadosTransmissora {
       inserirBitNoQuadro(quadroComControleDeErro, indiceDestino++, paridade);
     }
   } // Fim do metodo adicionarParidade
+
+  /*********************************************************************
+  * Metodo: camadaEnlaceDadosTransmissoraControleDeErroCRC
+  * Funcao: acrescentar o resto CRC-32 a cada quadro enquadrado.
+  * Parametros: quadro = bits dos quadros ja enquadrados.
+  * Retorno: void.
+  *********************************************************************/
+  public void camadaEnlaceDadosTransmissoraControleDeErroCRC(int[] quadro) {
+    List<int[]> limites = localizarQuadros(quadro);
+
+    int quantidadeDeBits = 0;
+
+    for (int[] limite : limites) {
+      quantidadeDeBits += limite[1] - limite[0] + 32;
+    }
+
+    quantidadeDeBitsComControleDeErro = quantidadeDeBits;
+    quadroComControleDeErro = new int[(quantidadeDeBits + 31) / 32];
+
+    int indiceDestino = 0;
+
+    for (int[] limite : limites) {
+      for (int i = limite[0]; i < limite[1]; i++) {
+        int bit = obterBitDoQuadro(quadro, i);
+
+        inserirBitNoQuadro(quadroComControleDeErro, indiceDestino++, bit);
+      }
+
+      // Calcula CRC do quadro atual
+      int resto = calcularRestoCRC32(quadro, limite[0], limite[1]);
+
+      // Acrescent os 32 bits do resto
+      for (int deslocamento = 31; deslocamento >= 0; deslocamento--) {
+        int bit = (resto >>> deslocamento) & 1;
+
+        inserirBitNoQuadro(quadroComControleDeErro, indiceDestino++, bit);
+      }
+    }
+  } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeErroCRC
 
   /*********************************************************************
   * Metodo: calcularRestoCRC32
