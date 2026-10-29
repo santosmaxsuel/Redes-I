@@ -10,6 +10,8 @@
 package model;
 
 import controller.ControllerInicial;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CamadaEnlaceDadosTransmissora {
 
@@ -380,30 +382,142 @@ public class CamadaEnlaceDadosTransmissora {
 
   /*********************************************************************
   * Metodo: adicionarParidade
-  * Funcao: copiar cada grupo de 32 bits e acrescentar a sua paridade.
-  * Parametros: quadro = dados agrupados em inteiros de 32 bits;
+  * Funcao: acrescentar um bit de paridade ao final de cada quadro
+  *         delimitado pelo enquadramento escolhido.
+  * Parametros: quadro = dados enquadrados;
   * tipo = 0 para paridade par e 1 para paridade impar.
   * Retorno: void.
   *********************************************************************/
   private void adicionarParidade(int[] quadro, int tipo) {
-    quantidadeDeBitsComControleDeErro = quadro.length * 33;
-    int quantidadeDeInteiros = (quantidadeDeBitsComControleDeErro + 31) / 32;
-    quadroComControleDeErro = new int[quantidadeDeInteiros];
+    List<int[]> limites = localizarQuadros(quadro);
+    int quantidadeDeBits = 0;
 
-    for (int i = 0; i < quadro.length; i++) {
+    for (int[] limite : limites) {
+      quantidadeDeBits += limite[1] - limite[0] + 1;
+    }
+
+    quantidadeDeBitsComControleDeErro = quantidadeDeBits;
+    quadroComControleDeErro = new int[(quantidadeDeBits + 31) / 32];
+
+    int indiceDestino = 0;
+
+    for (int[] limite : limites) {
       int paridade = tipo;
-      int inicio = i * 33;
 
-      for (int j = 0; j < 32; j++) {
-        int bit = (quadro[i] >>> (31 - j)) & 1;
-
+      for (int i = limite[0]; i < limite[1]; i++) {
+        int bit = obterBitDoQuadro(quadro, i);
         paridade ^= bit;
-        inserirBitNoQuadro(quadroComControleDeErro, inicio + j, bit);
+        inserirBitNoQuadro(quadroComControleDeErro, indiceDestino++, bit);
       }
 
-      inserirBitNoQuadro(quadroComControleDeErro, inicio + 32, paridade);
+      inserirBitNoQuadro(quadroComControleDeErro, indiceDestino++, paridade);
     }
   } // Fim do metodo adicionarParidade
+
+  /*********************************************************************
+  * Metodo: localizarQuadros
+  * Funcao: identificar os limites dos quadros ja enquadrados, sem
+  *         considerar os zeros de preenchimento do int[].
+  * Parametros: quadro = dados enquadrados.
+  * Retorno: lista com as posicoes [inicio, fim) de cada quadro.
+  *********************************************************************/
+  private List<int[]> localizarQuadros(int[] quadro) {
+    List<int[]> limites = new ArrayList<int[]>();
+
+    int totalDeBits = quadro.length * 32;
+    int tipo = ControllerInicial.getTipoDeEnquadramento();
+
+    if (tipo == 0) {
+      for (int inicio = 0; inicio < totalDeBits; inicio += 32) {
+        limites.add(new int[] { inicio, inicio + 32 });
+      }
+      return limites;
+    }
+
+    int inicio = 0;
+
+    while (inicio < totalDeBits) {
+      if (tipo == 1) {
+        if (inicio + 8 > totalDeBits || lerByte(quadro, inicio) != 'F') {
+          break; // Preenchimento do ultimo inteiro
+        }
+
+        boolean escapado = false;
+        boolean encontrouFim = false;
+        int posicao = inicio + 8;
+
+        while (posicao + 8 <= totalDeBits) {
+          int valor = lerByte(quadro, posicao);
+          posicao += 8;
+
+          if (escapado) {
+            escapado = false;
+          }
+          else if (valor == '|') {
+            escapado = true;
+          }
+          else if (valor == 'F') {
+            limites.add(new int[] { inicio, posicao });
+            inicio = posicao;
+            encontrouFim = true;
+            break;
+          }
+        }
+
+        if (!encontrouFim) {
+          throw new IllegalArgumentException("Quadro sem FLAG final");
+        }
+      }
+      else if (tipo == 2) {
+        if (!ehFlag(quadro, inicio, totalDeBits)) {
+          break; // Preenchimento do ultimo inteiro.
+        }
+
+        int posicao = inicio + 8;
+        while (posicao + 8 <= totalDeBits &&
+               !ehFlag(quadro, posicao, totalDeBits)) {
+          posicao++;
+        }
+
+        if (!ehFlag(quadro, posicao, totalDeBits)) {
+          throw new IllegalArgumentException("Quadro sem FLAG final");
+        }
+
+        posicao += 8;
+        limites.add(new int[] { inicio, posicao });
+        inicio = posicao;
+      }
+      else {
+        break; // Violacao da Camada Fisica: etapa 4.2.
+      }
+    }
+
+    return limites;
+  } // Fim do metodo localizarQuadros
+
+  /*********************************************************************
+  * Metodo: lerByte
+  * Funcao: ler oito bits a partir de uma posicao do fluxo.
+  * Parametros: quadro = fluxo compactado; inicio = posicao em bits.
+  * Retorno: byte encontrado.
+  *********************************************************************/
+  private int lerByte(int[] quadro, int inicio) {
+    int valor = 0;
+    for (int i = 0; i < 8; i++) {
+      valor = (valor << 1) | obterBitDoQuadro(quadro, inicio + i);
+    }
+    return valor;
+  } // Fim do metodo lerByte
+
+  /*********************************************************************
+  * Metodo: ehFlag
+  * Funcao: identificar a FLAG 01111110 de insercao de bits.
+  * Parametros: quadro = fluxo; inicio = posicao; total = limite.
+  * Retorno: true se a FLAG foi encontrada.
+  *********************************************************************/
+  private boolean ehFlag(int[] quadro, int inicio, int total) {
+    return inicio + 8 <= total && lerByte(quadro, inicio) == 0x7E;
+  } // Fim do metodo ehFlag
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraControleDeFluxo

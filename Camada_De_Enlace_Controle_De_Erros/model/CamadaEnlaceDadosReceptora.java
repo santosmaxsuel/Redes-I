@@ -17,6 +17,8 @@ public class CamadaEnlaceDadosReceptora {
   private int quantidadeDeBitsValidos = -1;
   private int[] quadroSemControleDeErro;
   private int[] quadroDesenquadrado;
+  private int inicioDoQuadroEmVerificacao = 0;
+  private int tamanhoDoQuadroEmVerificacao = 32;
  
   /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptora
@@ -334,78 +336,144 @@ public class CamadaEnlaceDadosReceptora {
 
   /*********************************************************************
   * Metodo: verificarParidade
-  * Funcao: conferir o bit de paridade dos dados recebidos.
-  * Parametros: quadro = dados e bit recebido;
+  * Funcao: verificar a paridade dos bits validos de um quadro.
+  * Parametros: quadro = fluxo recebido;
   * tipo = 0 para paridade par e 1 para paridade impar.
   * Retorno: void.
   *********************************************************************/
   private void verificarParidade(int[] quadro, int tipo) {
-    if (quadro == null || quadro.length < 2) {
-      erroDetectado = true;
-      return;
+    erroDetectado = false;
+    int paridadeCalculada = tipo;
+
+    for (int i = 0; i < tamanhoDoQuadroEmVerificacao; i++) {
+      paridadeCalculada ^= obterBitDoQuadro(quadro, inicioDoQuadroEmVerificacao + i);
     }
 
-    int paridadeCalculada = 0;
+    int paridadeRecebida = obterBitDoQuadro(quadro, inicioDoQuadroEmVerificacao + tamanhoDoQuadroEmVerificacao);
 
-    for (int i = 0; i < quadro.length - 1; i++) {
-      for (int deslocamento = 31; deslocamento >= 0; deslocamento--) {
-        int bit = (quadro[i] >>> deslocamento) & 1;
-        paridadeCalculada ^= bit;
-      }
-    }
-
-    int bitDeParidadeRecebido = (quadro[quadro.length - 1] >>> 31) & 1;
-
-    if (tipo == 1) {
-      paridadeCalculada ^= 1;
-    }
-
-    erroDetectado = paridadeCalculada != bitDeParidadeRecebido;
+    erroDetectado = paridadeCalculada != paridadeRecebida;
   } // Fim do metodo verificarParidade
 
   /*********************************************************************
   * Metodo: verificarQuadrosComParidade
-  * Funcao: verificar um bit de paridade para cada grupo de 32 bits
-  *         e reconstruir os dados sem os bits de controle.
-  * Parametros: quadro = bits recebidos; tipo = paridade par ou impar.
+  * Funcao: verificar a paridade de cada quadro logico e reconstruir
+  *         o fluxo enquadrado sem os bits de controle.
+  * Parametros: quadro = fluxo protegido; tipo = paridade par ou impar.
   * Retorno: void.
   *********************************************************************/
   private void verificarQuadrosComParidade(int[] quadro, int tipo) {
-    if (quantidadeDeBitsValidos <= 0 || quantidadeDeBitsValidos % 33 != 0) {
+    if (quantidadeDeBitsValidos <= 0 || quantidadeDeBitsValidos > quadro.length * 32) {
       erroDetectado = true;
       return;
     }
 
-    int quantidadeDeQuadros = quantidadeDeBitsValidos / 33;
-    quadroSemControleDeErro = new int[quantidadeDeQuadros];
+    int[] semParidade = new int[quadro.length];
+    int origem = 0;
+    int destino = 0;
 
-    for (int i = 0; i < quantidadeDeQuadros; i++) {
-      int dados = 0;
-      int inicio = i * 33;
+    while (origem < quantidadeDeBitsValidos) {
+      int fim = encontrarFimDoQuadro(quadro, origem);
 
-      for (int j = 0; j < 32; j++) {
-        int bit = obterBitDoQuadro(quadro, inicio + j);
-        dados |= bit << (31 - j);
-      }
-
-      int paridade = obterBitDoQuadro(quadro, inicio + 32);
-      int[] quadroIndividual = { dados, paridade << 31 };
-
-      if (tipo == 0) {
-        camadaEnlaceDadosReceptoraControleDeErroBitDeParidadePar(quadroIndividual);
-      }
-      else {
-        camadaEnlaceDadosReceptoraControleDeErroBitDeParidadeImpar(quadroIndividual);
-      }
-
-      if (erroDetectado) {
-        System.out.println("Quadro " + (i + 1) + " descartado por erro de paridade.");
+      // Deve existir um bit de paridade logo depois do quadro
+      if (fim <= origem || fim >= quantidadeDeBitsValidos) {
+        erroDetectado = true;
         return;
       }
 
-      quadroSemControleDeErro[i] = dados;
+      inicioDoQuadroEmVerificacao = origem;
+      tamanhoDoQuadroEmVerificacao = fim - origem;
+
+      if (tipo == 0) {
+        camadaEnlaceDadosReceptoraControleDeErroBitDeParidadePar(quadro);
+      }
+      else {
+        camadaEnlaceDadosReceptoraControleDeErroBitDeParidadeImpar(quadro);
+      }
+
+      if (erroDetectado) {
+        System.out.println("Quadro descartado por erro de paridade.");
+        return;
+      }
+
+      for (int i = origem; i < fim; i++) {
+        inserirBitNoQuadro(semParidade, destino++, obterBitDoQuadro(quadro, i));
+      }
+
+      origem = fim + 1; // Ignora o bit de paridade verificado
+    }
+
+    if (origem != quantidadeDeBitsValidos) {
+      erroDetectado = true;
+      return;
+    }
+
+    quadroSemControleDeErro = new int[(destino + 31) / 32];
+    for (int i = 0; i < quadroSemControleDeErro.length; i++) {
+      quadroSemControleDeErro[i] = semParidade[i];
     }
   } // Fim do metodo verificarQuadrosComParidade
+
+  /*********************************************************************
+  * Metodo: encontrarFimDoQuadro
+  * Funcao: encontrar o fim de um quadro dentro do fluxo protegido.
+  * Parametros: quadro = fluxo protegido; inicio = primeiro bit.
+  * Retorno: primeiro indice apos os bits do quadro, ou -1.
+  *********************************************************************/
+  private int encontrarFimDoQuadro(int[] quadro, int inicio) {
+    int tipo = ControllerInicial.getTipoDeEnquadramento();
+    int total = quantidadeDeBitsValidos;
+
+    if (tipo == 0) {
+      return inicio + 33 <= total ? inicio + 32 : -1;
+    }
+
+    if (tipo == 1) {
+      if (inicio + 8 > total || lerByte(quadro, inicio) != 'F') {
+        return -1;
+      }
+
+      boolean escapado = false;
+      for (int posicao = inicio + 8; posicao + 8 < total; posicao += 8) {
+        int valor = lerByte(quadro, posicao);
+        if (escapado) {
+          escapado = false;
+        }
+        else if (valor == '|') {
+          escapado = true;
+        }
+        else if (valor == 'F') {
+          return posicao + 8;
+        }
+      }
+    }
+    else if (tipo == 2) {
+      if (!ehFlag(quadro, inicio, total, 0x7E)) {
+        return -1;
+      }
+
+      for (int posicao = inicio + 8; posicao + 8 < total; posicao++) {
+        if (ehFlag(quadro, posicao, total, 0x7E)) {
+          return posicao + 8;
+        }
+      }
+    }
+
+    return -1;
+  } // Fim do metodo encontrarFimDoQuadro
+
+  /*********************************************************************
+  * Metodo: lerByte
+  * Funcao: ler oito bits do fluxo em uma posicao especifica.
+  * Parametros: quadro = bits compactados; inicio = posicao inicial.
+  * Retorno: valor de 8 bits.
+  *********************************************************************/
+  private int lerByte(int[] quadro, int inicio) {
+    int valor = 0;
+    for (int i = 0; i < 8; i++) {
+      valor = (valor << 1) | obterBitDoQuadro(quadro, inicio + i);
+    }
+    return valor;
+  } // Fim do metodo lerByte
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptoraControleDeFluxo
