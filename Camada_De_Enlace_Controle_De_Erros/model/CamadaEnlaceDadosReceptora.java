@@ -14,6 +14,9 @@ import controller.ControllerInicial;
 public class CamadaEnlaceDadosReceptora {
 
   private boolean erroDetectado;
+  private int quantidadeDeBitsValidos = -1;
+  private int[] quadroSemControleDeErro;
+  private int[] quadroDesenquadrado;
  
   /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptora
@@ -23,25 +26,44 @@ public class CamadaEnlaceDadosReceptora {
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosReceptora(int[] quadro) {
-    int[] quadroDesenquadrado = camadaEnlaceDadosReceptoraEnquadramento(quadro);
+    erroDetectado = false;
+    int[] quadroRecebido = quadro;
 
-    camadaEnlaceDadosReceptoraControleDeErro(quadroDesenquadrado);
+    if (quantidadeDeBitsValidos >= 0) {
+      camadaEnlaceDadosReceptoraControleDeErro(quadro);
+
+      if (erroDetectado) {
+        return;
+      }
+
+      quadroRecebido = quadroSemControleDeErro;
+    }
+
+    camadaEnlaceDadosReceptoraEnquadramento(quadroRecebido);
     camadaEnlaceDadosReceptoraControleDeFluxo(quadroDesenquadrado);
 
     CamadaAplicacaoReceptora camadaAplicacaoReceptora = new CamadaAplicacaoReceptora();
     camadaAplicacaoReceptora.camadaAplicacaoReceptora(quadroDesenquadrado);
-  }
+  } // Fim do metodo camadaEnlaceDadosReceptora
+
+  /*********************************************************************
+  * Metodo: definirQuantidadeDeBitsValidos
+  * Funcao: informar a quantidade de bits de enlace recebidos.
+  * Parametros: quantidadeDeBits = quantidade de bits validos.
+  * Retorno: void.
+  *********************************************************************/
+  public void definirQuantidadeDeBitsValidos(int quantidadeDeBits) {
+    quantidadeDeBitsValidos = quantidadeDeBits;
+  } // Fim do metodo definirQuantidadeDeBitsValidos
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptoraEnquadramento
   * Funcao: escolher o algoritmo de desenquadramento.
   * Parametros: quadro = quadro recebido da camada fisica.
-  * Retorno: quadro desenquadrado.
+  * Retorno: void.
   *********************************************************************/
-  public int[] camadaEnlaceDadosReceptoraEnquadramento(int[] quadro) {
+  public void camadaEnlaceDadosReceptoraEnquadramento(int[] quadro) {
     int tipoDeEnquadramento = ControllerInicial.getTipoDeEnquadramento();
-
-    int[] quadroDesenquadrado = null;
 
     switch (tipoDeEnquadramento) {
       case 0:
@@ -65,7 +87,6 @@ public class CamadaEnlaceDadosReceptora {
         break;
     }
 
-    return quadroDesenquadrado;
   } // Fim do metodo camadaEnlaceDadosReceptoraEnquadramento
 
    /*********************************************************************
@@ -273,7 +294,22 @@ public class CamadaEnlaceDadosReceptora {
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosReceptoraControleDeErro(int[] quadro) {
+    int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
 
+    switch (tipoDeControleDeErro) {
+      case 0:
+      case 1:
+        verificarQuadrosComParidade(quadro, tipoDeControleDeErro);
+        break;
+
+      case 2:
+        // CRC-32: etapa posterior.
+        break;
+
+      case 3:
+        // Codigo de Hamming: etapa posterior.
+        break;
+    }
   } // Fim do metodo camadaEnlaceDadosReceptoraControleDeErro
 
   /*********************************************************************
@@ -328,24 +364,20 @@ public class CamadaEnlaceDadosReceptora {
   } // Fim do metodo verificarParidade
 
   /*********************************************************************
-  * Metodo: camadaEnlaceDadosReceptoraComParidade
-  * Funcao: verificar e remover a paridade dos quadros recebidos.
-  * Parametros: quadro = fluxo recebido;
-  * quantidadeDeBits = quantidade de bits validos.
+  * Metodo: verificarQuadrosComParidade
+  * Funcao: verificar um bit de paridade para cada grupo de 32 bits
+  *         e reconstruir os dados sem os bits de controle.
+  * Parametros: quadro = bits recebidos; tipo = paridade par ou impar.
   * Retorno: void.
   *********************************************************************/
-  public void camadaEnlaceDadosReceptoraComParidade(int[] quadro, int quantidadeDeBits) {
-    erroDetectado = false;
-
-    if (quantidadeDeBits == 0 || quantidadeDeBits % 33 != 0) {
+  private void verificarQuadrosComParidade(int[] quadro, int tipo) {
+    if (quantidadeDeBitsValidos <= 0 || quantidadeDeBitsValidos % 33 != 0) {
       erroDetectado = true;
       return;
     }
 
-    int quantidadeDeQuadros = quantidadeDeBits / 33;
-    int[] quadrosSemParidade = new int[quantidadeDeQuadros];
-
-    int tipo = ControllerInicial.getTipoDeControleDeErro();
+    int quantidadeDeQuadros = quantidadeDeBitsValidos / 33;
+    quadroSemControleDeErro = new int[quantidadeDeQuadros];
 
     for (int i = 0; i < quantidadeDeQuadros; i++) {
       int dados = 0;
@@ -353,12 +385,10 @@ public class CamadaEnlaceDadosReceptora {
 
       for (int j = 0; j < 32; j++) {
         int bit = obterBitDoQuadro(quadro, inicio + j);
-
         dados |= bit << (31 - j);
       }
 
       int paridade = obterBitDoQuadro(quadro, inicio + 32);
-
       int[] quadroIndividual = { dados, paridade << 31 };
 
       if (tipo == 0) {
@@ -373,16 +403,9 @@ public class CamadaEnlaceDadosReceptora {
         return;
       }
 
-      quadrosSemParidade[i] = dados;
+      quadroSemControleDeErro[i] = dados;
     }
-
-    int[] desenquadrado = camadaEnlaceDadosReceptoraEnquadramento(quadrosSemParidade);
-
-    camadaEnlaceDadosReceptoraControleDeFluxo(desenquadrado);
-
-    CamadaAplicacaoReceptora aplicacao = new CamadaAplicacaoReceptora();
-    aplicacao.camadaAplicacaoReceptora(desenquadrado);
-  } // Fim do metodo camadaEnlaceDadosReceptoraComParidade
+  } // Fim do metodo verificarQuadrosComParidade
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptoraControleDeFluxo

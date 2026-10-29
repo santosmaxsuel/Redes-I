@@ -18,20 +18,36 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-
 public class MeioDeComunicacao {
+
+  private int quantidadeDeBitsValidos = -1;
+
+  /*********************************************************************
+  * Metodo: definirQuantidadeDeBitsValidos
+  * Funcao: informar quantos sinais fisicos serao transmitidos.
+  * Parametros: quantidadeDeBits = total de bits validos.
+  * Retorno: void.
+  *********************************************************************/
+  public void definirQuantidadeDeBitsValidos(int quantidadeDeBits) {
+    quantidadeDeBitsValidos = quantidadeDeBits;
+  } // Fim do metodo definirQuantidadeDeBitsValidos
 
   /*********************************************************************
   * Metodo: meioDeComunicacao
   * Funcao: transmitir os sinais do ponto A para o ponto B,
   *         podendo provocar um problema em apenas um sinal
   *         de cada quadro, conforme a porcentagem escolhida.
-  * Parametros: fluxoBrutoDeBits = fluxo fisico compactado;
-  * fluxoDeBits = fluxo contendo um sinal em cada posicao;
-  * fluxoDeSinais = representacao grafica dos sinais.
+  * Parametros: fluxoBrutoDeBits = fluxo fisico compactado.
   * Retorno: void.
   *********************************************************************/
-  public void meioDeComunicacao(int[] fluxoBrutoDeBits, int[] fluxoDeBits, char[] fluxoDeSinais) {
+  public void meioDeComunicacao(int[] fluxoBrutoDeBits) {
+    int quantidadeDeBits = quantidadeDeBitsValidos >= 0 ? quantidadeDeBitsValidos : fluxoBrutoDeBits.length * 32;
+    int[] fluxoDeBits = new int[quantidadeDeBits];
+
+    for (int i = 0; i < quantidadeDeBits; i++) {
+      fluxoDeBits[i] = (fluxoBrutoDeBits[i / 32] >>> (31 - i % 32)) & 1;
+    }
+
     int[] fluxoBrutoDeBitsPontoB = new int[fluxoBrutoDeBits.length];
 
     boolean[] sinaisComProblema = escolherSinaisComProblema(fluxoDeBits);
@@ -82,10 +98,12 @@ public class MeioDeComunicacao {
 
           int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
 
-          boolean paridadeIntegrada = ControllerInicial.getTipoDeEnquadramento() == 0 && ControllerInicial.getTipoDeCodificacao() == 0 && (tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1);
+          boolean paridadeIntegrada = (tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1) && ControllerInicial.getTipoDeEnquadramento() != 3;
 
           if (paridadeIntegrada) {
-            boolean erroDetectado = camadaFisicaReceptora.camadaFisicaReceptoraComParidade(fluxoBrutoDeBitsPontoB,fluxoDeBits.length);
+            camadaFisicaReceptora.definirQuantidadeDeBitsValidos(fluxoDeBits.length);
+            camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB);
+            boolean erroDetectado = camadaFisicaReceptora.isErroDetectado();
 
             if (erroDetectado) {
               ControllerPrincipal.mostrarStatusProblema();
@@ -133,14 +151,18 @@ public class MeioDeComunicacao {
 
     int tipoDeEnquadramento = ControllerInicial.getTipoDeEnquadramento();
 
-    if (tipoDeEnquadramento == 0 && ControllerInicial.getTipoDeCodificacao() == 0 && (ControllerInicial.getTipoDeControleDeErro() == 0 || ControllerInicial.getTipoDeControleDeErro() == 1)) {
+    // Para os controles de paridade, sorteia um sinal por grupo protegido.
+    // Nao depende do enquadramento nem da codificacao fisica.
+    int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
+    if (tipoDeEnquadramento != 3 && (tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1)) {
       Random sorteador = new Random();
+      int sinaisPorBit = ControllerInicial.getTipoDeCodificacao() == 0 ? 1 : 2;
+      int sinaisPorQuadro = 33 * sinaisPorBit;
 
-      for (int inicio = 0; inicio + 33 <= fluxoDeBits.length; inicio += 33) {
+      for (int inicio = 0; inicio + sinaisPorQuadro <= fluxoDeBits.length; inicio += sinaisPorQuadro) {
         if (sorteador.nextInt(100) < porcentagemDeErro) {
-          int indiceBit = inicio + sorteador.nextInt(33);
-
-          sinaisComProblema[indiceBit] = true;
+          int sinal = inicio + sorteador.nextInt(33) * sinaisPorBit;
+          sinaisComProblema[sinal] = true;
         }
       }
 

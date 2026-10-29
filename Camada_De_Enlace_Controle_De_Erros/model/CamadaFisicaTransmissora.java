@@ -14,6 +14,8 @@ import controller.ControllerPrincipal;
 
 public class CamadaFisicaTransmissora {
 
+  private int quantidadeDeBitsInformada = -1;
+
   /*********************************************************************
   * Metodo: camadaFisicaTransmissora
   * Funcao: escolher a codificacao e gerar o fluxo bruto de bits.
@@ -21,7 +23,7 @@ public class CamadaFisicaTransmissora {
   * Retorno: void.
   *********************************************************************/
   public void camadaFisicaTransmissora(int[] quadro) {
-    int quantidadeDeBits = calcularQuantidadeDeBitsValidos(quadro);
+    int quantidadeDeBits = quantidadeDeBitsInformada >= 0 ? quantidadeDeBitsInformada : calcularQuantidadeDeBitsValidos(quadro);
     int tipoDeCodificacao = ControllerInicial.getTipoDeCodificacao();
     int[] fluxoBrutoDeBits = null;
     int quantidadeDeBitsCodificados = 0;
@@ -51,32 +53,22 @@ public class CamadaFisicaTransmissora {
     // Array com um bit em cada posicao: 0 ou 1.
     int[] fluxoDeBits = converterFluxoBrutoParaArrayDeBits(fluxoBrutoDeBits, quantidadeDeBitsCodificados);
 
-    // Array com a representacao fisica do sinal: A = alto e B = baixo.
-    char[] fluxoDeSinais = converterBitsParaSinais(fluxoDeBits);
-
     ControllerPrincipal.atualizarFluxoDeBits(converterFluxoDeBitsParaTexto(fluxoDeBits));
 
     MeioDeComunicacao meioDeComunicacao = new MeioDeComunicacao();
-    meioDeComunicacao.meioDeComunicacao(fluxoBrutoDeBits, fluxoDeBits, fluxoDeSinais);
+    meioDeComunicacao.definirQuantidadeDeBitsValidos(quantidadeDeBitsCodificados);
+    meioDeComunicacao.meioDeComunicacao(fluxoBrutoDeBits);
   } // Fim do metodo camadaFisicaTransmissora
 
   /*********************************************************************
-  * Metodo: camadaFisicaTransmissora (sobrecarga)
-  * Funcao: transmitir os bits validos utilizando codificacao binaria.
-  * Parametros: quadro = fluxo compactado;
-  * quantidadeDeBits = quantidade de bits validos.
+  * Metodo: definirQuantidadeDeBitsValidos
+  * Funcao: informar quantos bits foram fornecidos pela camada de enlace.
+  * Parametros: quantidadeDeBits = quantidade de bits validos.
   * Retorno: void.
   *********************************************************************/
-  public void camadaFisicaTransmissora(int[] quadro, int quantidadeDeBits) {
-    int[] fluxoDeBits = converterFluxoBrutoParaArrayDeBits(quadro, quantidadeDeBits);
-
-    char[] fluxoDeSinais = converterBitsParaSinais(fluxoDeBits);
-
-    ControllerPrincipal.atualizarFluxoDeBits(converterFluxoDeBitsParaTexto(fluxoDeBits));
-    MeioDeComunicacao meio = new MeioDeComunicacao();
-
-    meio.meioDeComunicacao(quadro, fluxoDeBits, fluxoDeSinais);
-  } // Fim do metodo camadaFisicaTransmissora
+  public void definirQuantidadeDeBitsValidos(int quantidadeDeBits) {
+    quantidadeDeBitsInformada = quantidadeDeBits;
+  } // Fim do metodo definirQuantidadeDeBitsValidos
 
   /*********************************************************************
   * Metodo: camadaFisicaTransmissoraCodificacaoBinaria
@@ -96,7 +88,7 @@ public class CamadaFisicaTransmissora {
   * Retorno: fluxo codificado.
   *********************************************************************/
   public int[] camadaFisicaTransmissoraCodificacaoManchester(int[] quadro) {
-    int quantidadeDeBits = calcularQuantidadeDeBitsValidos(quadro);
+    int quantidadeDeBits = quantidadeDeBitsInformada >= 0 ? quantidadeDeBitsInformada : calcularQuantidadeDeBitsValidos(quadro);
     int quantidadeDeBitsCodificados = quantidadeDeBits * 2;
     int quantidadeDeInteiros = quantidadeDeBitsCodificados / 32;
 
@@ -124,7 +116,7 @@ public class CamadaFisicaTransmissora {
   * Retorno: fluxo bruto de bits codificado.
   *********************************************************************/
   public int[] camadaFisicaTransmissoraCodificacaoManchesterDiferencial(int[] quadro) {
-    int quantidadeDeBits = calcularQuantidadeDeBitsValidos(quadro);
+    int quantidadeDeBits = quantidadeDeBitsInformada >= 0 ? quantidadeDeBitsInformada : calcularQuantidadeDeBitsValidos(quadro);
     int quantidadeDeBitsCodificados = quantidadeDeBits * 2;
     int quantidadeDeInteiros = quantidadeDeBitsCodificados / 32;
 

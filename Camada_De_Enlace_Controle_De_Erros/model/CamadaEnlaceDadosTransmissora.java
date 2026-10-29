@@ -2,8 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 28
-/10/2026
+* Ultima alteracao.: 28/10/2026
 * Nome.............: CamadaEnlaceDadosTransmissora.java
 * Funcao...........: Simular a camada de enlace de dados transmissora.
 *********************************************************************/
@@ -14,6 +13,7 @@ import controller.ControllerInicial;
 
 public class CamadaEnlaceDadosTransmissora {
 
+  private int[] quadroEnquadrado;
   private int[] quadroComControleDeErro;
   private int quantidadeDeBitsComControleDeErro;
 
@@ -25,32 +25,33 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosTransmissora(int[] quadro) {
-    int[] quadroEnquadrado = camadaEnlaceDadosTransmissoraEnquadramento(quadro);
-
+    camadaEnlaceDadosTransmissoraEnquadramento(quadro);
     camadaEnlaceDadosTransmissoraControleDeErro(quadroEnquadrado);
-    camadaEnlaceDadosTransmissoraControleDeFluxo(quadroEnquadrado);
+
+    int tipo = ControllerInicial.getTipoDeControleDeErro();
+    boolean paridadeIntegrada = (tipo == 0 || tipo == 1) && ControllerInicial.getTipoDeEnquadramento() != 3;
+
+    int[] quadroParaTransmissao = paridadeIntegrada ? quadroComControleDeErro : quadroEnquadrado;
+
+    camadaEnlaceDadosTransmissoraControleDeFluxo(quadroParaTransmissao);
 
     CamadaFisicaTransmissora camadaFisicaTransmissora = new CamadaFisicaTransmissora();
 
-    int tipo = ControllerInicial.getTipoDeControleDeErro();
+    if (paridadeIntegrada) {
+      camadaFisicaTransmissora.definirQuantidadeDeBitsValidos(quantidadeDeBitsComControleDeErro);
+    }
 
-    if (ControllerInicial.getTipoDeEnquadramento() == 0 && ControllerInicial.getTipoDeCodificacao() == 0 && (tipo == 0 || tipo == 1)) {
-      camadaFisicaTransmissora.camadaFisicaTransmissora(quadroComControleDeErro, quantidadeDeBitsComControleDeErro);
-    }
-    else {
-      camadaFisicaTransmissora.camadaFisicaTransmissora(quadroEnquadrado);
-    }
+    camadaFisicaTransmissora.camadaFisicaTransmissora(quadroParaTransmissao);
   } // Fim do metodo camadaEnlaceDadosTransmissora
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraEnquadramento
   * Funcao: escolher o algoritmo de enquadramento.
   * Parametros: quadro = quadro recebido da camada de aplicacao.
-  * Retorno: quadro enquadrado.
+  * Retorno: void.
   *********************************************************************/
-  public int[] camadaEnlaceDadosTransmissoraEnquadramento(int[] quadro) {
+  public void camadaEnlaceDadosTransmissoraEnquadramento(int[] quadro) {
     int tipoDeEnquadramento = ControllerInicial.getTipoDeEnquadramento();
-    int[] quadroEnquadrado = null;
 
     switch (tipoDeEnquadramento) {
 
@@ -76,7 +77,6 @@ public class CamadaEnlaceDadosTransmissora {
 
     }
 
-    return quadroEnquadrado;
   } // Fim do metodo camadaEnlaceDadosTransmissoraEnquadramento
 
   /*********************************************************************
@@ -333,17 +333,12 @@ public class CamadaEnlaceDadosTransmissora {
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraControleDeErro
   * Funcao: selecionar o algoritmo de controle de erro.
-  * Parametros: quadro = quadro enquadrado.
+  * Parametros: quadro = dados recebidos do enquadramento.
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosTransmissoraControleDeErro(int[] quadro) {
     int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
 
-    if ((tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1) && ControllerInicial.getTipoDeEnquadramento() == 0 && ControllerInicial.getTipoDeCodificacao() == 0) {
-      adicionarParidadeEmCadaQuadro(quadro, tipoDeControleDeErro);
-      return;
-    }
-    
     switch (tipoDeControleDeErro) {
       case 0:
         camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar(quadro);
@@ -354,98 +349,61 @@ public class CamadaEnlaceDadosTransmissora {
         break;
 
       case 2:
-        // CRC-32
+        // CRC-32: proxima etapa.
         break;
 
       case 3:
-        // Codigo de Hamming
-        break;
-
-      default:
+        // Codigo de Hamming: etapa posterior.
         break;
     }
   } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeErro
 
   /*********************************************************************
-  * Metodo: adicionarParidadeEmCadaQuadro
-  * Funcao: acrescentar um bit de paridade em cada quadro enquadrado.
-  * Parametros: quadro = quadros de 32 bits;
-  * tipo = algoritmo de paridade escolhido.
+  * Metodo: camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar
+  * Funcao: acrescentar um bit de paridade par a cada grupo de 32 bits.
+  * Parametros: quadro = dados armazenados em inteiros de 32 bits.
   * Retorno: void.
   *********************************************************************/
-  public void adicionarParidadeEmCadaQuadro(int[] quadro, int tipo) {
-    quantidadeDeBitsComControleDeErro = quadro.length * 33;
+  public void camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar(int[] quadro) {
+    adicionarParidade(quadro, 0);
+  } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar
 
-    int quantidadeInteiros = (quantidadeDeBitsComControleDeErro + 31) / 32;
-    int[] protegido = new int[quantidadeInteiros];
+  /*********************************************************************
+  * Metodo: camadaEnlaceDadosTransmissoraControleDeErroBitParidadeImpar
+  * Funcao: acrescentar um bit de paridade impar a cada grupo de 32 bits.
+  * Parametros: quadro = dados armazenados em inteiros de 32 bits.
+  * Retorno: void.
+  *********************************************************************/
+  public void camadaEnlaceDadosTransmissoraControleDeErroBitParidadeImpar(int[] quadro) {
+    adicionarParidade(quadro, 1);
+  } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeErroBitParidadeImpar
+
+  /*********************************************************************
+  * Metodo: adicionarParidade
+  * Funcao: copiar cada grupo de 32 bits e acrescentar a sua paridade.
+  * Parametros: quadro = dados agrupados em inteiros de 32 bits;
+  * tipo = 0 para paridade par e 1 para paridade impar.
+  * Retorno: void.
+  *********************************************************************/
+  private void adicionarParidade(int[] quadro, int tipo) {
+    quantidadeDeBitsComControleDeErro = quadro.length * 33;
+    int quantidadeDeInteiros = (quantidadeDeBitsComControleDeErro + 31) / 32;
+    quadroComControleDeErro = new int[quantidadeDeInteiros];
 
     for (int i = 0; i < quadro.length; i++) {
-      int[] quadroIndividual = { quadro[i] };
-
-      if (tipo == 0) {
-        camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar(quadroIndividual);
-      }
-      else {
-        camadaEnlaceDadosTransmissoraControleDeErroBitParidadeImpar(quadroIndividual);
-      }
-
-      int bitParidade = (quadroComControleDeErro[1] >>> 31) & 1;
+      int paridade = tipo;
       int inicio = i * 33;
 
       for (int j = 0; j < 32; j++) {
         int bit = (quadro[i] >>> (31 - j)) & 1;
 
-        inserirBitNoQuadro(protegido, inicio + j, bit);
-      }
-
-      inserirBitNoQuadro(protegido, inicio + 32, bitParidade);
-    }
-
-    quadroComControleDeErro = protegido;
-    quantidadeDeBitsComControleDeErro = quadro.length * 33;
-  } // Fim do metodo adicionarParidadeEmCadaQuadro
-
-  /*********************************************************************
-  * Metodo: camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar
-  * Funcao: calcular e acrescentar o bit de paridade par ao quadro.
-  * Parametros: quadro = vetor contendo os dados em grupos de 32 bits.
-  * Retorno: void.
-  *********************************************************************/
-  public void camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar(int[] quadro) {
-    int paridade = 0;
-
-    for (int i = 0; i < quadro.length; i++) {
-      for (int deslocamento = 31; deslocamento >= 0; deslocamento--) {
-        int bit = (quadro[i] >>> deslocamento) & 1;
-
         paridade ^= bit;
+        inserirBitNoQuadro(quadroComControleDeErro, inicio + j, bit);
       }
+
+      inserirBitNoQuadro(quadroComControleDeErro, inicio + 32, paridade);
     }
-
-    quadroComControleDeErro = new int[quadro.length + 1]; // Acrescenta +1 para o bit de paridade
-
-    for (int i = 0; i < quadro.length; i++) {
-      quadroComControleDeErro[i] = quadro[i];
-    }
-
-    quadroComControleDeErro[quadro.length] = paridade << 31;
-
-    quantidadeDeBitsComControleDeErro = quadro.length * 32 + 1;
-  } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar
-
-  /*********************************************************************
-  * Metodo: camadaEnlaceDadosTransmissoraControleDeErroBitParidadeImpar
-  * Funcao: calcular e acrescentar o bit de paridade impar ao quadro.
-  * Parametros: quadro = vetor contendo os dados em grupos de 32 bits.
-  * Retorno: void.
-  *********************************************************************/
-  public void camadaEnlaceDadosTransmissoraControleDeErroBitParidadeImpar(int[] quadro) {
-    camadaEnlaceDadosTransmissoraControleDeErroBitParidadePar(quadro);
-
-    int indiceDaParidade = quadro.length;
-
-    quadroComControleDeErro[indiceDaParidade] ^= (1 << 31); // Inverte o bit da paridade par para o bit de paridade impar
-  } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeErroBitParidadeImpar
+  } // Fim do metodo adicionarParidade
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraControleDeFluxo

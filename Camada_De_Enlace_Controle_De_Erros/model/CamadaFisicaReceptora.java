@@ -13,6 +13,9 @@ import controller.ControllerInicial;
 
 public class CamadaFisicaReceptora {
 
+  private int quantidadeDeBitsRecebidos = -1;
+  private boolean erroDetectado;
+
   /*********************************************************************
   * Metodo: camadaFisicaReceptora
   * Funcao: escolher a decodificacao e reconstruir o quadro recebido.
@@ -20,9 +23,35 @@ public class CamadaFisicaReceptora {
   * Retorno: void.
   *********************************************************************/
   public void camadaFisicaReceptora(int[] fluxoBrutoDeBits) {
+    erroDetectado = false;
     int tipoDeEnquadramento = ControllerInicial.getTipoDeEnquadramento();
     int tipoDeDecodificacao = ControllerInicial.getTipoDeCodificacao();
     int[] quadro = null;
+
+    // Verifica os sinais recebidos antes de decodificar.
+    if (quantidadeDeBitsRecebidos >= 0) {
+      if (quantidadeDeBitsRecebidos == 0 || quantidadeDeBitsRecebidos > fluxoBrutoDeBits.length * 32) {
+        erroDetectado = true;
+        return;
+      }
+
+      if (tipoDeDecodificacao != 0) {
+        if (quantidadeDeBitsRecebidos % 2 != 0) {
+          erroDetectado = true;
+          return;
+        }
+
+        for (int i = 0; i < quantidadeDeBitsRecebidos; i += 2) {
+          int primeiro = obterBitDoQuadro(fluxoBrutoDeBits, i);
+          int segundo = obterBitDoQuadro(fluxoBrutoDeBits, i + 1);
+
+          if (primeiro == segundo) {
+            erroDetectado = true;
+            return;
+          }
+        }
+      }
+    }
 
     if (tipoDeEnquadramento == 3) {
       fluxoBrutoDeBits = desenquadramentoViolacaoCamadaFisica(fluxoBrutoDeBits);
@@ -41,8 +70,37 @@ public class CamadaFisicaReceptora {
     }
 
     CamadaEnlaceDadosReceptora camadaEnlaceDadosReceptora = new CamadaEnlaceDadosReceptora();
+
+    if (quantidadeDeBitsRecebidos >= 0) {
+      int quantidadeDeBitsDeEnlace = tipoDeDecodificacao == 0 ? quantidadeDeBitsRecebidos : quantidadeDeBitsRecebidos / 2;
+
+      camadaEnlaceDadosReceptora.definirQuantidadeDeBitsValidos(quantidadeDeBitsDeEnlace);
+    }
+
     camadaEnlaceDadosReceptora.camadaEnlaceDadosReceptora(quadro);
+
+    erroDetectado = camadaEnlaceDadosReceptora.isErroDetectado();
   } // Fim do metodo camadaFisicaReceptora
+
+  /*********************************************************************
+  * Metodo: definirQuantidadeDeBitsValidos
+  * Funcao: informar a quantidade de sinais fisicos recebidos.
+  * Parametros: quantidadeDeBits = quantidade de bits validos.
+  * Retorno: void.
+  *********************************************************************/
+  public void definirQuantidadeDeBitsValidos(int quantidadeDeBits) {
+    quantidadeDeBitsRecebidos = quantidadeDeBits;
+  } // Fim do metodo definirQuantidadeDeBitsValidos
+
+  /*********************************************************************
+  * Metodo: isErroDetectado
+  * Funcao: informar se a verificacao dos dados encontrou um erro.
+  * Parametros: nenhum.
+  * Retorno: true quando foi detectado um erro.
+  *********************************************************************/
+  public boolean isErroDetectado() {
+    return erroDetectado;
+  } // Fim do metodo isErroDetectado
 
   /*********************************************************************
   * Metodo: camadaFisicaReceptoraDecodificacaoBinaria
@@ -61,7 +119,7 @@ public class CamadaFisicaReceptora {
   * Retorno: quadro decodificado.
   *********************************************************************/
   public int[] camadaFisicaReceptoraDecodificacaoManchester(int[] fluxoBrutoDeBits) {
-    int quantidadeDeBitsRecebidos = calcularQuantidadeDeBitsFisicosValidos(fluxoBrutoDeBits);
+    int quantidadeDeBitsRecebidos = this.quantidadeDeBitsRecebidos >= 0 ? this.quantidadeDeBitsRecebidos : calcularQuantidadeDeBitsFisicosValidos(fluxoBrutoDeBits);
     int quantidadeDeBitsOriginais = quantidadeDeBitsRecebidos / 2;
     int quantidadeDeInteiros = quantidadeDeBitsOriginais / 32;
 
@@ -87,7 +145,7 @@ public class CamadaFisicaReceptora {
   * Retorno: quadro decodificado.
   *********************************************************************/
   public int[] camadaFisicaReceptoraDecodificacaoManchesterDiferencial(int[] fluxoBrutoDeBits) {
-    int quantidadeDeBitsRecebidos = calcularQuantidadeDeBitsFisicosValidos(fluxoBrutoDeBits);
+    int quantidadeDeBitsRecebidos = this.quantidadeDeBitsRecebidos >= 0 ? this.quantidadeDeBitsRecebidos : calcularQuantidadeDeBitsFisicosValidos(fluxoBrutoDeBits);
     int quantidadeDeBitsOriginais = quantidadeDeBitsRecebidos / 2;
     int quantidadeDeInteiros = quantidadeDeBitsOriginais / 32;
 
@@ -218,19 +276,5 @@ public class CamadaFisicaReceptora {
     return quantidadeDeBitsValidos;
   } // Fim do metodo calcularQuantidadeDeBitsFisicosValidos
 
-  /*********************************************************************
-  * Metodo: camadaFisicaReceptoraComParidade
-  * Funcao: encaminhar o fluxo binario para verificacao de paridade.
-  * Parametros: fluxo = bits recebidos;
-  * quantidadeDeBits = tamanho real do fluxo.
-  * Retorno: true se houve erro de paridade.
-  *********************************************************************/
-  public boolean camadaFisicaReceptoraComParidade(int[] fluxo, int quantidadeDeBits) {
-    CamadaEnlaceDadosReceptora enlace = new CamadaEnlaceDadosReceptora();
-
-    enlace.camadaEnlaceDadosReceptoraComParidade(fluxo, quantidadeDeBits);
-
-    return enlace.isErroDetectado();
-  } // Fim do metodo camadaFisicaReceptoraComParidade
 
 } // Fim da classe CamadaFisicaReceptora
