@@ -15,6 +15,8 @@ import controller.ControllerPrincipal;
 public class CamadaFisicaTransmissora {
 
   private int quantidadeDeBitsInformada = -1;
+  private int quantidadeDeBitsAntesDaViolacao;
+  private int quantidadeDeBitsAposAViolacao;
 
   /*********************************************************************
   * Metodo: camadaFisicaTransmissora
@@ -46,8 +48,10 @@ public class CamadaFisicaTransmissora {
     }
 
     if (ControllerInicial.getTipoDeEnquadramento() == 3) {
+      // A violacao e colocada apos a codificacao Manchester
+      quantidadeDeBitsAntesDaViolacao = quantidadeDeBitsCodificados;
       fluxoBrutoDeBits = enquadramentoViolacaoCamadaFisica(fluxoBrutoDeBits);
-      quantidadeDeBitsCodificados = calcularQuantidadeDeBitsFisicosValidos(fluxoBrutoDeBits);
+      quantidadeDeBitsCodificados = quantidadeDeBitsAposAViolacao;
     }
 
     // Array com um bit em cada posicao: 0 ou 1.
@@ -285,64 +289,50 @@ public class CamadaFisicaTransmissora {
 
   /*********************************************************************
   * Metodo: enquadramentoViolacaoCamadaFisica
-  * Funcao: inserir o par invalido 11 no inicio e no fim de cada
-  *         quadro fisico.
-  *         Cada quadro possui ate 48 bits fisicos, correspondentes
-  *         a 24 bits originais codificados em Manchester.
-  * Parametros: fluxoBrutoDeBits = fluxo ja codificado fisicamente.
-  * Retorno: fluxo enquadrado com as violacoes.
+  * Funcao: inserir os delimitadores fisicos 11 e, quando selecionada,
+  *         a paridade ao final de cada quadro fisico.
+  * Parametros: fluxoBrutoDeBits = sinais ja codificados em Manchester.
+  * Retorno: fluxo fisico enquadrado e protegido.
   *********************************************************************/
   private int[] enquadramentoViolacaoCamadaFisica(int[] fluxoBrutoDeBits) {
     final int BITS_FISICOS_POR_QUADRO = 48;
-    
-    int quantidadeDeBits = calcularQuantidadeDeBitsFisicosValidos(fluxoBrutoDeBits);
-    int quantidadeDeQuadros = quantidadeDeBits / BITS_FISICOS_POR_QUADRO;
 
-    if (quantidadeDeBits % BITS_FISICOS_POR_QUADRO != 0) {
-      quantidadeDeQuadros++;
-    }
+    int quantidadeDeBits = quantidadeDeBitsAntesDaViolacao;
+    int quantidadeDeQuadros = (quantidadeDeBits + 47) / BITS_FISICOS_POR_QUADRO;
+    int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
+    boolean usarParidade = tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1;
 
-    int quantidadeDeBitsEnquadrados = quantidadeDeBits + (quantidadeDeQuadros * 4);
-    int quantidadeDeInteiros = quantidadeDeBitsEnquadrados / 32;
+    int bitsAdicionaisPorQuadro = usarParidade ? 5 : 4;
+    quantidadeDeBitsAposAViolacao = quantidadeDeBits + quantidadeDeQuadros * bitsAdicionaisPorQuadro;
 
-    if (quantidadeDeBitsEnquadrados % 32 != 0) {
-      quantidadeDeInteiros++;
-    }
+    int[] fluxoEnquadrado = new int[(quantidadeDeBitsAposAViolacao + 31) / 32];
+    int origem = 0;
+    int destino = 0;
 
-    int[] fluxoEnquadrado = new int[quantidadeDeInteiros];
-    int indiceOrigem = 0;
-    int indiceDestino = 0;
-
-    // Violacao de inicio - 11
     for (int numeroDoQuadro = 0; numeroDoQuadro < quantidadeDeQuadros; numeroDoQuadro++) {
-      inserirBitNoQuadro(fluxoEnquadrado, indiceDestino, 1);
+      int paridade = tipoDeControleDeErro == 1 ? 1 : 0;
 
-      indiceDestino++;
+      // Inicio do quadro: violacao 11
+      inserirBitNoQuadro(fluxoEnquadrado, destino++, 1);
+      inserirBitNoQuadro(fluxoEnquadrado, destino++, 1);
 
-      inserirBitNoQuadro(fluxoEnquadrado, indiceDestino, 1);
-
-      indiceDestino++;
-
-      int bitsRestantes = quantidadeDeBits - indiceOrigem;
-      int bitsNesteQuadro = Math.min(BITS_FISICOS_POR_QUADRO, bitsRestantes);
+      int bitsNesteQuadro = Math.min(BITS_FISICOS_POR_QUADRO, quantidadeDeBits - origem);
 
       for (int i = 0; i < bitsNesteQuadro; i++) {
-        int bit = obterBitDoQuadro(fluxoBrutoDeBits, indiceOrigem);
-
-        inserirBitNoQuadro(fluxoEnquadrado, indiceDestino, bit);
-
-        indiceOrigem++;
-        indiceDestino++;
+        int bit = obterBitDoQuadro(fluxoBrutoDeBits, origem++);
+        inserirBitNoQuadro(fluxoEnquadrado, destino++, bit);
+        paridade ^= bit;
       }
 
-      // Violacao de fim - 11
-      inserirBitNoQuadro(fluxoEnquadrado, indiceDestino, 1);
+      // Fim do quadro: violacao 11.
+      inserirBitNoQuadro(fluxoEnquadrado, destino++, 1);
+      inserirBitNoQuadro(fluxoEnquadrado, destino++, 1);
 
-      indiceDestino++;
-
-      inserirBitNoQuadro(fluxoEnquadrado, indiceDestino, 1);
-
-      indiceDestino++;
+      // Os quatro bits dos delimitadores sao 1; seu XOR e zero.
+      // O bit de paridade protege o quadro fisico delimitado.
+      if (usarParidade) {
+        inserirBitNoQuadro(fluxoEnquadrado, destino++, paridade);
+      }
     }
 
     return fluxoEnquadrado;

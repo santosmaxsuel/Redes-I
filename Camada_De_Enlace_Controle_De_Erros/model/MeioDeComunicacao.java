@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+
 public class MeioDeComunicacao {
 
   private int quantidadeDeBitsValidos = -1;
@@ -41,7 +42,8 @@ public class MeioDeComunicacao {
   * Retorno: void.
   *********************************************************************/
   public void meioDeComunicacao(int[] fluxoBrutoDeBits) {
-    int quantidadeDeBits = quantidadeDeBitsValidos >= 0 ? quantidadeDeBitsValidos : fluxoBrutoDeBits.length * 32;
+    int quantidadeDeBits = quantidadeDeBitsValidos >= 0 ?
+        quantidadeDeBitsValidos : fluxoBrutoDeBits.length * 32;
     int[] fluxoDeBits = new int[quantidadeDeBits];
 
     for (int i = 0; i < quantidadeDeBits; i++) {
@@ -98,7 +100,8 @@ public class MeioDeComunicacao {
 
           int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
 
-          boolean paridadeIntegrada = (tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1) && ControllerInicial.getTipoDeEnquadramento() != 3;
+          boolean paridadeIntegrada = tipoDeControleDeErro == 0 ||
+              tipoDeControleDeErro == 1;
 
           if (paridadeIntegrada) {
             camadaFisicaReceptora.definirQuantidadeDeBitsValidos(fluxoDeBits.length);
@@ -154,12 +157,14 @@ public class MeioDeComunicacao {
     // Para os controles de paridade, sorteia um sinal por grupo protegido.
     // Nao depende do enquadramento nem da codificacao fisica.
     int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
-    if (tipoDeEnquadramento != 3 && (tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1)) {
+    if (tipoDeEnquadramento != 3 &&
+        (tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1)) {
       Random sorteador = new Random();
       int sinaisPorBit = ControllerInicial.getTipoDeCodificacao() == 0 ? 1 : 2;
       int sinaisPorQuadro = 33 * sinaisPorBit;
 
-      for (int inicio = 0; inicio + sinaisPorQuadro <= fluxoDeBits.length; inicio += sinaisPorQuadro) {
+      for (int inicio = 0; inicio + sinaisPorQuadro <= fluxoDeBits.length;
+          inicio += sinaisPorQuadro) {
         if (sorteador.nextInt(100) < porcentagemDeErro) {
           int sinal = inicio + sorteador.nextInt(33) * sinaisPorBit;
           sinaisComProblema[sinal] = true;
@@ -170,8 +175,12 @@ public class MeioDeComunicacao {
     }
 
     if (tipoDeEnquadramento == 3) {
-      escolherProblemasViolacaoCamadaFisica(fluxoDeBits, sinaisComProblema, porcentagemDeErro);
-
+      if (tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1) {
+        escolherProblemasViolacaoComParidade(fluxoDeBits, sinaisComProblema, porcentagemDeErro);
+      }
+      else {
+        escolherProblemasViolacaoCamadaFisica(fluxoDeBits, sinaisComProblema, porcentagemDeErro);
+      }
       return sinaisComProblema;
     }
 
@@ -380,6 +389,51 @@ public class MeioDeComunicacao {
 
     return quadros;
   } // Fim do metodo localizarQuadrosInsercaoDeBits
+
+  /*********************************************************************
+  * Metodo: escolherProblemasViolacaoComParidade
+  * Funcao: sortear um sinal de dados por quadro fisico, sem alterar
+  *         diretamente o resultado da verificacao do receptor.
+  * Parametros: fluxoDeBits = sinais a transmitir;
+  * sinaisComProblema = posicoes a inverter;
+  * porcentagemDeErro = probabilidade configurada.
+  * Retorno: void.
+  *********************************************************************/
+  private void escolherProblemasViolacaoComParidade(
+      int[] fluxoDeBits, boolean[] sinaisComProblema, int porcentagemDeErro) {
+    Random sorteador = new Random();
+    int inicio = 0;
+
+    while (inicio + 5 <= fluxoDeBits.length) {
+      // Dois sinais para abrir o quadro.
+      if (fluxoDeBits[inicio] != 1 || fluxoDeBits[inicio + 1] != 1) {
+        break;
+      }
+
+      int fim = inicio + 2;
+
+      // Encontra o delimitador 11 de fechamento, sem confundi-lo
+      // com os pares Manchester 01 e 10.
+      while (fim + 1 < fluxoDeBits.length &&
+          !(fluxoDeBits[fim] == 1 && fluxoDeBits[fim + 1] == 1)) {
+        fim += 2;
+      }
+
+      if (fim + 2 >= fluxoDeBits.length) {
+        break;
+      }
+
+      int paresDeDados = (fim - inicio - 2) / 2;
+
+      if (paresDeDados > 0 && sorteador.nextInt(100) < porcentagemDeErro) {
+        int sinal = inicio + 2 + sorteador.nextInt(paresDeDados) * 2;
+        sinaisComProblema[sinal] = true;
+      }
+
+      // Dois sinais de fechamento e um bit de paridade.
+      inicio = fim + 3;
+    }
+  } // Fim do metodo escolherProblemasViolacaoComParidade
 
   /*********************************************************************
   * Metodo: escolherProblemasViolacaoCamadaFisica

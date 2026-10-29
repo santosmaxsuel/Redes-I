@@ -15,6 +15,7 @@ public class CamadaFisicaReceptora {
 
   private int quantidadeDeBitsRecebidos = -1;
   private boolean erroDetectado;
+  private int quantidadeDeBitsSemViolacao;
 
   /*********************************************************************
   * Metodo: camadaFisicaReceptora
@@ -35,7 +36,7 @@ public class CamadaFisicaReceptora {
         return;
       }
 
-      if (tipoDeDecodificacao != 0) {
+      if (tipoDeDecodificacao != 0 && tipoDeEnquadramento != 3) {
         if (quantidadeDeBitsRecebidos % 2 != 0) {
           erroDetectado = true;
           return;
@@ -54,6 +55,18 @@ public class CamadaFisicaReceptora {
     }
 
     if (tipoDeEnquadramento == 3) {
+      int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
+
+      if (tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1) {
+        fluxoBrutoDeBits = verificarParidadeViolacaoCamadaFisica(fluxoBrutoDeBits);
+        if (erroDetectado) {
+          return;
+        }
+
+        // A decodificacao deve considerar somente os sinais sem os delimitadores.
+        quantidadeDeBitsRecebidos = quantidadeDeBitsSemViolacao;
+      }
+
       fluxoBrutoDeBits = desenquadramentoViolacaoCamadaFisica(fluxoBrutoDeBits);
     }
 
@@ -71,7 +84,7 @@ public class CamadaFisicaReceptora {
 
     CamadaEnlaceDadosReceptora camadaEnlaceDadosReceptora = new CamadaEnlaceDadosReceptora();
 
-    if (quantidadeDeBitsRecebidos >= 0) {
+    if (quantidadeDeBitsRecebidos >= 0 && tipoDeEnquadramento != 3) {
       int quantidadeDeBitsDeEnlace = tipoDeDecodificacao == 0 ? quantidadeDeBitsRecebidos : quantidadeDeBitsRecebidos / 2;
 
       camadaEnlaceDadosReceptora.definirQuantidadeDeBitsValidos(quantidadeDeBitsDeEnlace);
@@ -198,6 +211,91 @@ public class CamadaFisicaReceptora {
 
     quadro[indiceDoInteiro] |= (bit & 1) << deslocamento;
   } // Fim do metodo inserirBitNoQuadro
+
+  /*********************************************************************
+  * Metodo: verificarParidadeViolacaoCamadaFisica
+  * Funcao: verificar a paridade de cada quadro fisico delimitado por 11,
+  *         retirando o bit de paridade antes do desenquadramento.
+  * Parametros: fluxo = fluxo fisico compactado.
+  * Retorno: fluxo ainda enquadrado, sem os bits de paridade.
+  *********************************************************************/
+  private int[] verificarParidadeViolacaoCamadaFisica(int[] fluxo) {
+    int total = quantidadeDeBitsRecebidos;
+    int tipo = ControllerInicial.getTipoDeControleDeErro();
+    int[] semParidade = new int[fluxo.length];
+    int origem = 0;
+    int destino = 0;
+    quantidadeDeBitsSemViolacao = 0;
+
+    if (total <= 0) {
+      erroDetectado = true;
+      return null;
+    }
+
+    while (origem < total) {
+      // Todo quadro deve comecar com o delimitador 11
+      if (origem + 2 > total || obterBitDoQuadro(fluxo, origem) != 1 ||
+          obterBitDoQuadro(fluxo, origem + 1) != 1) {
+        erroDetectado = true;
+        return null;
+      }
+
+      inserirBitNoQuadro(semParidade, destino++, 1);
+      inserirBitNoQuadro(semParidade, destino++, 1);
+      origem += 2;
+
+      int paridade = tipo == 1 ? 1 : 0;
+      int sinaisDeDados = 0;
+      boolean fechouQuadro = false;
+
+      while (origem + 2 <= total) {
+        int primeiro = obterBitDoQuadro(fluxo, origem);
+        int segundo = obterBitDoQuadro(fluxo, origem + 1);
+
+        if (primeiro == 1 && segundo == 1) {
+          // Fecha o quadro com 11 e le o bit de paridade em seguida
+          if (sinaisDeDados == 0 || origem + 2 >= total) {
+            erroDetectado = true;
+            return null;
+          }
+
+          inserirBitNoQuadro(semParidade, destino++, 1);
+          inserirBitNoQuadro(semParidade, destino++, 1);
+          origem += 2;
+
+          int paridadeRecebida = obterBitDoQuadro(fluxo, origem++);
+          if (paridade != paridadeRecebida) {
+            erroDetectado = true;
+            return null;
+          }
+
+          fechouQuadro = true;
+          break;
+        }
+
+        // Dados Manchester validos somente nas combinacoes 01 e 10
+        if (primeiro == segundo || sinaisDeDados >= 48) {
+          erroDetectado = true;
+          return null;
+        }
+
+        inserirBitNoQuadro(semParidade, destino++, primeiro);
+        inserirBitNoQuadro(semParidade, destino++, segundo);
+        paridade ^= primeiro ^ segundo;
+        sinaisDeDados += 2;
+        origem += 2;
+      }
+
+      if (!fechouQuadro) {
+        erroDetectado = true;
+        return null;
+      }
+
+      quantidadeDeBitsSemViolacao += sinaisDeDados;
+    }
+
+    return semParidade;
+  } // Fim do metodo verificarParidadeViolacaoCamadaFisica
 
   /*********************************************************************
   * Metodo: desenquadramentoViolacaoCamadaFisica
