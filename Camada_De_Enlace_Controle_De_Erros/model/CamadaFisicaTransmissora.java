@@ -2,12 +2,14 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 04/10/2026
+* Ultima alteracao.: 30/10/2026
 * Nome.............: CamadaFisicaTransmissora.java
 * Funcao...........: Simular a camada fisica transmissora.
 *********************************************************************/
 
 package model;
+
+import java.security.Policy;
 
 import controller.ControllerInicial;
 import controller.ControllerPrincipal;
@@ -289,8 +291,8 @@ public class CamadaFisicaTransmissora {
 
   /*********************************************************************
   * Metodo: enquadramentoViolacaoCamadaFisica
-  * Funcao: inserir os delimitadores fisicos 11 e, quando selecionada,
-  *         a paridade ao final de cada quadro fisico.
+  * Funcao: inserir os delimitadores 11 e o controle de erro escolhido
+  *         ao final de cada quadro fisico.
   * Parametros: fluxoBrutoDeBits = sinais ja codificados em Manchester.
   * Retorno: fluxo fisico enquadrado e protegido.
   *********************************************************************/
@@ -300,9 +302,12 @@ public class CamadaFisicaTransmissora {
     int quantidadeDeBits = quantidadeDeBitsAntesDaViolacao;
     int quantidadeDeQuadros = (quantidadeDeBits + 47) / BITS_FISICOS_POR_QUADRO;
     int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
-    boolean usarParidade = tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1;
 
-    int bitsAdicionaisPorQuadro = usarParidade ? 5 : 4;
+    boolean usarParidade = tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1;
+    boolean usarCRC = tipoDeControleDeErro == 2;
+
+    int bitsAdicionaisPorQuadro = usarCRC ? 36 : (usarParidade ? 5 : 4);
+
     quantidadeDeBitsAposAViolacao = quantidadeDeBits + quantidadeDeQuadros * bitsAdicionaisPorQuadro;
 
     int[] fluxoEnquadrado = new int[(quantidadeDeBitsAposAViolacao + 31) / 32];
@@ -310,6 +315,7 @@ public class CamadaFisicaTransmissora {
     int destino = 0;
 
     for (int numeroDoQuadro = 0; numeroDoQuadro < quantidadeDeQuadros; numeroDoQuadro++) {
+      int inicioDoQuadro = destino;
       int paridade = tipoDeControleDeErro == 1 ? 1 : 0;
 
       // Inicio do quadro: violacao 11
@@ -320,23 +326,68 @@ public class CamadaFisicaTransmissora {
 
       for (int i = 0; i < bitsNesteQuadro; i++) {
         int bit = obterBitDoQuadro(fluxoBrutoDeBits, origem++);
+
         inserirBitNoQuadro(fluxoEnquadrado, destino++, bit);
         paridade ^= bit;
       }
 
-      // Fim do quadro: violacao 11.
+      // Fim do quadro: violacao 11
       inserirBitNoQuadro(fluxoEnquadrado, destino++, 1);
       inserirBitNoQuadro(fluxoEnquadrado, destino++, 1);
 
-      // Os quatro bits dos delimitadores sao 1; seu XOR e zero.
-      // O bit de paridade protege o quadro fisico delimitado.
       if (usarParidade) {
         inserirBitNoQuadro(fluxoEnquadrado, destino++, paridade);
+      }
+      else if (usarCRC) {
+        int resto = calcularRestoCRC32Fisico(fluxoEnquadrado, inicioDoQuadro, destino);
+
+        for (int deslocamento = 31; deslocamento >= 0; deslocamento--) {
+          int bit = (resto >>> deslocamento) & 1;
+
+          inserirBitNoQuadro(fluxoEnquadrado, destino++, bit);
+        }
       }
     }
 
     return fluxoEnquadrado;
   } // Fim do metodo enquadramentoViolacaoCamadaFisica
+
+  /*********************************************************************
+  * Metodo: calcularRestoCRC32Fisico
+  * Funcao: calcular o CRC-32 IEEE 802 por divisao binaria modulo 2.
+  * Parametros: fluxo = bits fisicos; inicio = inicio do quadro;
+  * fim = primeira posicao apos o delimitador final.
+  * Retorno: resto CRC de 32 bits.
+  *********************************************************************/
+  private int calcularRestoCRC32Fisico(int[] fluxo, int inicio, int fim) {
+    final int POLINOMIO = 0x04C11DB7; // 100000100110000010001110110110111
+    int resto = 0;
+
+    // Processa os bits do quadro fisico delimitado
+    for (int i = inicio; i < fim; i++) {
+      int bit = obterBitDoQuadro(fluxo, i);
+      int maisSignificativo = (resto >>> 31) & 1;
+
+      resto = (resto << 1) | bit;
+
+      if (maisSignificativo == 1) {
+        resto ^= POLINOMIO;
+      }
+    }
+
+    // Acrescenta 32 zeros somente no calculo
+    for (int i = 0; i < 32; i++) {
+      int maisSignificativo = (resto >>> 31) & 1;
+
+      resto <<= 1;
+
+      if (maisSignificativo == 1) {
+        resto ^= POLINOMIO;
+      }
+    }
+
+    return resto;
+  } // Fim do metodo calcularRestoCRC32Fisico
 
   /*********************************************************************
   * Metodo: calcularQuantidadeDeBitsFisicosValidos
