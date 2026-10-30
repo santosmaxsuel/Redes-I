@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 29/10/2026
+* Ultima alteracao.: 30/10/2026
 * Nome.............: CamadaEnlaceDadosTransmissora.java
 * Funcao...........: Simular a camada de enlace de dados transmissora.
 *********************************************************************/
@@ -31,15 +31,16 @@ public class CamadaEnlaceDadosTransmissora {
     camadaEnlaceDadosTransmissoraControleDeErro(quadroEnquadrado);
 
     int tipo = ControllerInicial.getTipoDeControleDeErro();
-    boolean paridadeIntegrada = (tipo == 0 || tipo == 1) && ControllerInicial.getTipoDeEnquadramento() != 3;
+    
+    boolean controleDeErroIntegrado = (tipo == 0 || tipo == 1 || tipo == 2) && ControllerInicial.getTipoDeEnquadramento() != 3;
 
-    int[] quadroParaTransmissao = paridadeIntegrada ? quadroComControleDeErro : quadroEnquadrado;
+    int[] quadroParaTransmissao = controleDeErroIntegrado ? quadroComControleDeErro : quadroEnquadrado;
 
     camadaEnlaceDadosTransmissoraControleDeFluxo(quadroParaTransmissao);
 
     CamadaFisicaTransmissora camadaFisicaTransmissora = new CamadaFisicaTransmissora();
 
-    if (paridadeIntegrada) {
+    if (controleDeErroIntegrado) {
       camadaFisicaTransmissora.definirQuantidadeDeBitsValidos(quantidadeDeBitsComControleDeErro);
     }
 
@@ -351,7 +352,7 @@ public class CamadaEnlaceDadosTransmissora {
         break;
 
       case 2:
-        // CRC-32: proxima etapa.
+        camadaEnlaceDadosTransmissoraControleDeErroCRC(quadro);
         break;
 
       case 3:
