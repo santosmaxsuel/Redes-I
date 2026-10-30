@@ -89,7 +89,9 @@ public class MeioDeComunicacao {
           CamadaFisicaReceptora camadaFisicaReceptora = new CamadaFisicaReceptora();
           int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
 
-          if (tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1) {
+          boolean verificarNoReceptor = tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1 || (tipoDeControleDeErro == 2 && ControllerInicial.getTipoDeEnquadramento() != 3);
+
+          if (verificarNoReceptor) {
             camadaFisicaReceptora.definirQuantidadeDeBitsValidos(fluxoDeBits.length);
             camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB);
 
