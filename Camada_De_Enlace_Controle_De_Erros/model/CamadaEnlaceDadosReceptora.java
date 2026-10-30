@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 29/10/2026
+* Ultima alteracao.: 30/10/2026
 * Nome.............: CamadaEnlaceDadosReceptora.java
 * Funcao...........: Simular a camada de enlace de dados receptora.
 *********************************************************************/
@@ -305,7 +305,7 @@ public class CamadaEnlaceDadosReceptora {
         break;
 
       case 2:
-        // CRC-32: etapa posterior.
+        verificarQuadrosComCRC(quadro);
         break;
 
       case 3:
@@ -412,6 +412,62 @@ public class CamadaEnlaceDadosReceptora {
       quadroSemControleDeErro[i] = semParidade[i];
     }
   } // Fim do metodo verificarQuadrosComParidade
+
+  /*********************************************************************
+  * Metodo: verificarQuadrosComCRC
+  * Funcao: verificar os 32 bits de CRC de cada quadro e reconstruir
+  *         os dados enquadrados sem os bits de controle.
+  * Parametros: quadro = fluxo de bits recebido com CRC.
+  * Retorno: void.
+  *********************************************************************/
+  private void verificarQuadrosComCRC(int[] quadro) {
+    if (quadro == null || quantidadeDeBitsValidos <= 0 || quantidadeDeBitsValidos > quadro.length * 32) {
+      erroDetectado = true;
+      return;
+    }
+
+    int[] semCRC = new int[quadro.length];
+    int origem = 0;
+    int destino = 0;
+
+    while (origem < quantidadeDeBitsValidos) {
+      int fim = encontrarFimDoQuadro(quadro, origem);
+
+      // Cada quadro deve conter 32 bits adicionais de CRC
+      if (fim <= origem || fim + 32 > quantidadeDeBitsValidos) {
+        erroDetectado = true;
+        return;
+      }
+
+      inicioDoQuadroEmVerificacao = origem;
+      tamanhoDoQuadroEmVerificacao = fim - origem;
+
+      camadaEnlaceDadosReceptoraControleDeErroCRC(quadro);
+
+      if (erroDetectado) {
+        System.out.println("Quadro descartado por erro de CRC-32.");
+        return;
+      }
+
+      // Copia somente os bits enquadrados
+      for (int i = origem; i < fim; i++) {
+        inserirBitNoQuadro(semCRC, destino++, obterBitDoQuadro(quadro, i));
+      }
+
+      origem = fim + 32;
+    }
+
+    if (origem != quantidadeDeBitsValidos) {
+      erroDetectado = true;
+      return;
+    }
+
+    quadroSemControleDeErro = new int[(destino + 31) / 32];
+
+    for (int i = 0; i < quadroSemControleDeErro.length; i++) {
+      quadroSemControleDeErro[i] = semCRC[i];
+    }
+  } // Fim do metodo verificarQuadrosComCRC
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptoraControleDeErroCRC
