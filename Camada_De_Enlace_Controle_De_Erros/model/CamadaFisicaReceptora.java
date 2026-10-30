@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 28/10/2026
+* Ultima alteracao.: 30/10/2026
 * Nome.............: CamadaFisicaReceptora.java
 * Funcao...........: Simular a camada fisica receptora.
 *********************************************************************/
@@ -63,7 +63,16 @@ public class CamadaFisicaReceptora {
           return;
         }
 
-        // A decodificacao deve considerar somente os sinais sem os delimitadores.
+        // A decodificacao deve considerar somente os sinais sem os delimitadores
+        quantidadeDeBitsRecebidos = quantidadeDeBitsSemViolacao;
+      }
+      else if (tipoDeControleDeErro == 2) {
+        fluxoBrutoDeBits = violacaoCamadaFisicaReceptoraControleDeErroCRC(fluxoBrutoDeBits);
+
+        if (erroDetectado) {
+          return;
+        }
+
         quantidadeDeBitsRecebidos = quantidadeDeBitsSemViolacao;
       }
 
@@ -296,6 +305,110 @@ public class CamadaFisicaReceptora {
 
     return semParidade;
   } // Fim do metodo verificarParidadeViolacaoCamadaFisica
+
+  /*********************************************************************
+  * Metodo: violacaoCamadaFisicaReceptoraControleDeErroCRC
+  * Funcao: verificar o CRC-32 dos quadros fisicos e retirar os 32 bits
+  *         de controle, preservando os delimitadores para o metodo
+  *         original de desenquadramento.
+  * Parametros: fluxo = bits fisicos recebidos.
+  * Retorno: fluxo sem os bits de CRC, ou null quando houver erro.
+  *********************************************************************/
+  private int[] violacaoCamadaFisicaReceptoraControleDeErroCRC(int[] fluxo) {
+    final int POLINOMIO = 0x04C11DB7;
+    int total = quantidadeDeBitsRecebidos;
+
+    if (fluxo == null || total <= 0 || total > fluxo.length * 32) {
+      erroDetectado = true;
+      return null;
+    }
+
+    int[] semCRC = new int[fluxo.length];
+    int origem = 0;
+    int destino = 0;
+
+    quantidadeDeBitsSemViolacao = 0;
+
+    while (origem < total) {
+      int inicioDoQuadro = origem;
+
+      // Verifica o delimitador inicial 11
+      if (origem + 2 > total || obterBitDoQuadro(fluxo, origem) != 1 || obterBitDoQuadro(fluxo, origem + 1) != 1) {
+        erroDetectado = true;
+        return null;
+      }
+
+      inserirBitNoQuadro(semCRC, destino++, 1);
+      inserirBitNoQuadro(semCRC, destino++, 1);
+
+      origem += 2;
+
+      int sinaisDeDados = 0;
+      boolean encontrouFim = false;
+
+      while (origem + 2 <= total) {
+        int primeiro = obterBitDoQuadro(fluxo, origem);
+        int segundo = obterBitDoQuadro(fluxo, origem + 1);
+
+        if (primeiro == 1 && segundo == 1) {
+          // Confere o tamanho e a existencia dos 32 bits de CRC
+          if (sinaisDeDados == 0 || sinaisDeDados > 48 || sinaisDeDados % 16 != 0 || origem + 2 + 32 > total) {
+            erroDetectado = true;
+            return null;
+          }
+
+          inserirBitNoQuadro(semCRC, destino++, 1);
+          inserirBitNoQuadro(semCRC, destino++, 1);
+
+          origem += 2;
+
+          // Divide o quadro completo, incluindo os 32 bits de CRC
+          int resto = 0;
+
+          for (int i = inicioDoQuadro; i < origem + 32; i++) {
+            int bit = obterBitDoQuadro(fluxo, i);
+            int maisSignificativo = (resto >>> 31) & 1;
+
+            resto = (resto << 1) | bit;
+
+            if (maisSignificativo == 1) {
+              resto ^= POLINOMIO;
+            }
+          }
+
+          if (resto != 0) {
+            erroDetectado = true;
+            return null;
+          }
+
+          origem += 32;
+
+          quantidadeDeBitsSemViolacao += sinaisDeDados;
+          encontrouFim = true;
+          break;
+        }
+
+        // Os dados Manchester devem conter apenas pares 01 ou 10
+        if (primeiro == segundo || sinaisDeDados >= 48) {
+          erroDetectado = true;
+          return null;
+        }
+
+        inserirBitNoQuadro(semCRC, destino++, primeiro);
+        inserirBitNoQuadro(semCRC, destino++, segundo);
+
+        origem += 2;
+        sinaisDeDados += 2;
+      }
+
+      if (!encontrouFim) {
+        erroDetectado = true;
+        return null;
+      }
+    }
+
+    return semCRC;
+  } // Fim do metodo violacaoCamadaFisicaReceptoraControleDeErroCRC
 
   /*********************************************************************
   * Metodo: desenquadramentoViolacaoCamadaFisica

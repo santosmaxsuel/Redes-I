@@ -27,7 +27,7 @@ public class MeioDeComunicacao {
   *********************************************************************/
   public void definirQuantidadeDeBitsValidos(int quantidadeDeBits) {
     quantidadeDeBitsValidos = quantidadeDeBits;
-  } // Fim do metodo definirQuantidadeDeBitsValidos
+  } // Fim do metodo definirQuantidadeDeBitsValido
 
   /*********************************************************************
   * Metodo: meioDeComunicacao
@@ -60,7 +60,7 @@ public class MeioDeComunicacao {
         int deslocamento = 31 - (i % 32);
         int bit = fluxoDeBits[i];
 
-        // O sorteio e feito para cada bit, e nao para cada quadro.
+        // O sorteio e feito para cada bit, e nao para cada quadro
         if (sorteador.nextInt(100) < porcentagemDeErros) {
           bit = bit == 0 ? 1 : 0;
         }
@@ -89,8 +89,8 @@ public class MeioDeComunicacao {
           CamadaFisicaReceptora camadaFisicaReceptora = new CamadaFisicaReceptora();
           int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
 
-          boolean verificarNoReceptor = tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1 || (tipoDeControleDeErro == 2 && ControllerInicial.getTipoDeEnquadramento() != 3);
-
+          boolean verificarNoReceptor = tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1 || tipoDeControleDeErro == 2;
+          
           if (verificarNoReceptor) {
             camadaFisicaReceptora.definirQuantidadeDeBitsValidos(fluxoDeBits.length);
             camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB);
