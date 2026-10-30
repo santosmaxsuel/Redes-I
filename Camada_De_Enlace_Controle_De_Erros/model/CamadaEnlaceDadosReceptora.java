@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 28/10/2026
+* Ultima alteracao.: 29/10/2026
 * Nome.............: CamadaEnlaceDadosReceptora.java
 * Funcao...........: Simular a camada de enlace de dados receptora.
 *********************************************************************/
@@ -412,6 +412,40 @@ public class CamadaEnlaceDadosReceptora {
       quadroSemControleDeErro[i] = semParidade[i];
     }
   } // Fim do metodo verificarQuadrosComParidade
+
+  /*********************************************************************
+  * Metodo: camadaEnlaceDadosReceptoraControleDeErroCRC
+  * Funcao: verificar o resto CRC-32 dos dados e dos 32 bits recebidos.
+  * Parametros: quadro = fluxo recebido com o CRC de cada quadro.
+  * Retorno: void.
+  *********************************************************************/
+  public void camadaEnlaceDadosReceptoraControleDeErroCRC(int[] quadro) {
+    erroDetectado = true; // Suponhamos, inicialmente, o pior caso: o erro
+
+    int inicio = inicioDoQuadroEmVerificacao;
+    int fim = inicio + tamanhoDoQuadroEmVerificacao + 32;
+
+    if (quadro == null || inicio < 0 || tamanhoDoQuadroEmVerificacao <= 0 || fim > quadro.length * 32) {
+      return;
+    }
+
+    int polinomio = 0x04C11DB7; // 100000100110000010001110110110111
+    int resto = 0;
+
+    // Processa os bits do quadro, incluindo os 32 bits de CRC
+    for (int i = inicio; i < fim; i++) {
+      int bit = obterBitDoQuadro(quadro, i);
+      int bitMaisSignificativo = (resto >>> 31) & 1;
+
+      resto = (resto << 1) | bit;
+
+      if (bitMaisSignificativo == 1) {
+        resto ^= polinomio;
+      }
+    }
+
+    erroDetectado = resto != 0;
+  } // Fim do metodo camadaEnlaceDadosReceptoraControleDeErroCRC
 
   /*********************************************************************
   * Metodo: encontrarFimDoQuadro
