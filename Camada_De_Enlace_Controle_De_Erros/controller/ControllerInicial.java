@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 04/10/2026
+* Ultima alteracao.: 27/10/2026
 * Nome.............: ControllerInicial.java
 * Funcao...........: Controlar a tela de escolha da codificacao,
 *                    enquadramento e porcentagem de erro.
