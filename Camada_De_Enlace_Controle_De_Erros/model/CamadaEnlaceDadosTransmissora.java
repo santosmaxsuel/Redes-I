@@ -491,6 +491,71 @@ public class CamadaEnlaceDadosTransmissora {
   } // Fim do metodo calcularRestoCRC32
 
   /*********************************************************************
+  * Metodo: camadaEnlaceDadosTransmissoraControleDeErroCodigoDeHamming
+  * Funcao: acrescentar bits de paridade de Hamming a cada quadro.
+  * Parametros: quadro = quadros ja enquadrados.
+  * Retorno: void.
+  *********************************************************************/
+  public void camadaEnlaceDadosTransmissoraControleDeErroCodigoDeHamming(int[] quadro) {
+    List<int[]> limites = localizarQuadros(quadro);
+    int quantidadeDeBits = 0;
+
+    // Calcula quantos bits serao necessarios para todos os quadros
+    for (int[] limite : limites) {
+      int dados = limite[1] - limite[0];
+      int paridades = 0;
+
+      while ((1L << paridades) < dados + paridades + 1) {
+        paridades++;
+      }
+
+      quantidadeDeBits += dados + paridades;
+    }
+
+    quantidadeDeBitsComControleDeErro = quantidadeDeBits;
+    quadroComControleDeErro = new int[(quantidadeDeBits + 31) / 32];
+
+    int destino = 0;
+
+    // Monta um codigo de Hamming independente para cada quadro
+    for (int[] limite : limites) {
+      int dados = limite[1] - limite[0];
+      int paridades = 0;
+
+      while ((1L << paridades) < dados + paridades + 1) {
+        paridades++;
+      }
+
+      int tamanho = dados + paridades;
+      int inicioDestino = destino;
+      int origem = limite[0];
+
+      // Reserva as posicoes 1, 2, 4, 8, ... para os bits de paridade
+      for (int posicao = 1; posicao <= tamanho; posicao++) {
+        if ((posicao & (posicao - 1)) != 0) {
+          int bit = obterBitDoQuadro(quadro, origem++);
+          inserirBitNoQuadro(quadroComControleDeErro, destino, bit);
+        }
+
+        destino++;
+      }
+
+      // Preenche as posicoes reservadas com paridade par (XOR)
+      for (int posicaoParidade = 1; posicaoParidade <= tamanho; posicaoParidade *= 2) {
+        int paridade = 0;
+
+        for (int posicao = 1; posicao <= tamanho; posicao++) {
+          if ((posicao & posicaoParidade) != 0) {
+            paridade ^= obterBitDoQuadro(quadroComControleDeErro, inicioDestino + posicao - 1);
+          }
+        }
+
+        inserirBitNoQuadro(quadroComControleDeErro, inicioDestino + posicaoParidade - 1, paridade);
+      }
+    }
+  } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeErroCodigoDeHamming
+
+  /*********************************************************************
   * Metodo: localizarQuadros
   * Funcao: identificar os limites dos quadros ja enquadrados, sem
   *         considerar os zeros de preenchimento do int[].
