@@ -504,6 +504,74 @@ public class CamadaEnlaceDadosReceptora {
   } // Fim do metodo camadaEnlaceDadosReceptoraControleDeErroCRC
 
   /*********************************************************************
+  * Metodo: camadaEnlaceDadosReceptoraControleDeErroCodigoDeHamming
+  * Funcao: verificar e corrigir um bit de um quadro protegido por
+  *         Hamming e retirar os bits de paridade.
+  * Parametros: quadro = fluxo recebido com bits de Hamming.
+  * Retorno: void.
+  *********************************************************************/
+  public void camadaEnlaceDadosReceptoraControleDeErroCodigoDeHamming(int[] quadro) {
+    erroDetectado = true;
+    quadroSemControleDeErro = null;
+
+    int dados = tamanhoDoQuadroEmVerificacao;
+    int inicio = inicioDoQuadroEmVerificacao;
+    int paridades = 0;
+
+    // 2^r >= m + r + 1
+    while ((1L << paridades) < dados + paridades + 1) {
+      paridades++;
+    }
+
+    int  tamanho = dados + paridades;
+    int total = quantidadeDeBitsValidos >= 0 ? quantidadeDeBitsValidos : (quadro == null ? 0 : quadro.length * 32);
+
+    if (quadro == null || inicio < 0 || dados <= 0 || total > quadro.length * 32 || (long) inicio + tamanho > total) {
+      return;
+    }
+
+    // Cada paridade que falha contribui com sua posicao na sindrome
+    int sindrome = 0;
+
+    for (int posicaoParidade = 1; posicaoParidade <= tamanho; posicaoParidade *= 2) {
+      int paridade = 0;
+
+      for (int posicao = 1; posicao <= tamanho; posicao++) {
+        if ((posicao & posicaoParidade) != 0) {
+          paridade ^= obterBitDoQuadro(quadro, inicio + posicao - 1);
+        }
+      }
+
+      if (paridade != 0) {
+        sindrome |= posicaoParidade;
+      }
+    }
+
+    // Uma sindrome alem do quadro nao identifica um bit corrigivel
+    if (sindrome > tamanho) {
+      return;
+    }
+
+    quadroSemControleDeErro = new int[(dados + 31) / 32];
+    int destino = 0;
+
+     // Remove as posicoes 1, 2, 4, 8... e corrige o bit indicado
+     for (int posicao = 1; posicao <= tamanho; posicao++) {
+      if ((posicao & (posicao - 1)) != 0) {
+        int bit = obterBitDoQuadro(quadro, inicio + posicao - 1);
+
+        if (posicao == sindrome) {
+          bit ^= 1;
+        }
+
+        inserirBitNoQuadro(quadroSemControleDeErro, destino++, bit);
+      }
+     }
+
+     erroDetectado = false;
+  } // Fim do metodo camadaEnlaceDadosReceptoraControleDeErroCodigoDeHamming
+
+  /*********************************************************************
   * Metodo: encontrarFimDoQuadro
   * Funcao: encontrar o fim de um quadro dentro do fluxo protegido.
   * Parametros: quadro = fluxo protegido; inicio = primeiro bit.
