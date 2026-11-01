@@ -14,6 +14,7 @@ import controller.ControllerInicial;
 public class CamadaEnlaceDadosReceptora {
 
   private boolean erroDetectado;
+  private boolean sinalFisicoInvalido;
   private int quantidadeDeBitsValidos = -1;
   private int[] quadroSemControleDeErro;
   private int[] quadroDesenquadrado;
@@ -34,7 +35,10 @@ public class CamadaEnlaceDadosReceptora {
     if (quantidadeDeBitsValidos >= 0) {
       camadaEnlaceDadosReceptoraControleDeErro(quadro);
 
-      if (erroDetectado) {
+      // Nao entrega a mensagem se o algoritmo ou a codificacao fisica
+      // identificar uma inconsistencia no quadro recebido.
+      if (erroDetectado || sinalFisicoInvalido) {
+        erroDetectado = true;
         return;
       }
 
@@ -57,6 +61,17 @@ public class CamadaEnlaceDadosReceptora {
   public void definirQuantidadeDeBitsValidos(int quantidadeDeBits) {
     quantidadeDeBitsValidos = quantidadeDeBits;
   } // Fim do metodo definirQuantidadeDeBitsValidos
+
+  /*********************************************************************
+  * Metodo: definirSinalFisicoInvalido
+  * Funcao: impedir entrega de quadros com sinais Manchester invalidos,
+  *         apos a verificacao do controle de erro do enlace.
+  * Parametros: invalido = true quando foi encontrado sinal invalido.
+  * Retorno: void.
+  *********************************************************************/
+  public void definirSinalFisicoInvalido(boolean invalido) {
+    sinalFisicoInvalido = invalido;
+  } // Fim do metodo definirSinalFisicoInvalido
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptoraEnquadramento
@@ -471,7 +486,7 @@ public class CamadaEnlaceDadosReceptora {
 
   /*********************************************************************
   * Metodo: verificarQuadrosComHamming
-  * Funcao: corrigir os quadros Hamming da Contagem de Caracteres
+  * Funcao: verificar os quadros Hamming de 38 bits
   *         e reunir os dados enquadrados em um unico vetor.
   * Parametros: quadro = bits protegidos recebidos.
   * Retorno: void.
@@ -541,8 +556,8 @@ public class CamadaEnlaceDadosReceptora {
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptoraControleDeErroCodigoDeHamming
-  * Funcao: verificar e corrigir um bit de um quadro protegido por
-  *         Hamming e retirar os bits de paridade.
+  * Funcao: detectar erros pelo codigo de Hamming e descartar quadros
+  *         com sindrome diferente de zero; retirar as paridades.
   * Parametros: quadro = fluxo recebido com bits de Hamming.
   * Retorno: void.
   *********************************************************************/

@@ -18,6 +18,7 @@ import java.util.Random;
 public class MeioDeComunicacao {
 
   private int quantidadeDeBitsValidos = -1;
+  private int[] tamanhosDosQuadros;
 
   /*********************************************************************
   * Metodo: definirQuantidadeDeBitsValidos
@@ -30,9 +31,55 @@ public class MeioDeComunicacao {
   } // Fim do metodo definirQuantidadeDeBitsValido
 
   /*********************************************************************
+  * Metodo: definirTamanhosDosQuadros
+  * Funcao: receber os limites usados no sorteio por quadro.
+  * Parametros: tamanhos = quantidades de sinais de cada quadro.
+  * Retorno: void.
+  *********************************************************************/
+  public void definirTamanhosDosQuadros(int[] tamanhos) {
+    tamanhosDosQuadros = tamanhos;
+  } // Fim do metodo definirTamanhosDosQuadros
+
+  /*********************************************************************
+  * Metodo: escolherSinaisComProblema
+  * Funcao: sortear por quadro e marcar no maximo um sinal de cada.
+  * Parametros: quantidadeDeBits = quantidade de sinais fisicos validos;
+  * porcentagemDeErros = probabilidade de problema por quadro.
+  * Retorno: vetor de posicoes a serem invertidas.
+  *********************************************************************/
+  private boolean[] escolherSinaisComProblema(int quantidadeDeBits, int porcentagemDeErros) {
+    boolean[] sinaisComProblema = new boolean[quantidadeDeBits];
+
+    Random sorteador = new Random();
+    
+    int[] tamanhos = tamanhosDosQuadros != null ? tamanhosDosQuadros : new int[] { quantidadeDeBits };
+    int inicio = 0;
+
+    for (int tamanho : tamanhos) {
+      if (tamanho <= 0 || inicio + tamanho > quantidadeDeBits) {
+        throw new IllegalArgumentException("Tamanho de quadro invalido");
+      }
+
+      if (sorteador.nextInt(100) < porcentagemDeErros) {
+        int posicao = inicio + sorteador.nextInt(tamanho);
+      
+        sinaisComProblema[posicao] = true;
+      }
+
+      inicio += tamanho;
+    }
+
+    if (inicio != quantidadeDeBits) {
+      throw new IllegalArgumentException("Os limites dos quadros nao correspondem ao fluxo");
+    }
+
+    return sinaisComProblema;
+  } // Fim do metodo escolherSinaisComProblema
+
+  /*********************************************************************
   * Metodo: meioDeComunicacao
   * Funcao: transmitir os bits do ponto A para o ponto B,
-  *         podendo inverter cada bit conforme a porcentagem de erros.
+  *         sorteando no maximo uma inversao por quadro.
   * Parametros: fluxoBrutoDeBits = fluxo fisico compactado.
   * Retorno: void.
   *********************************************************************/
@@ -47,7 +94,7 @@ public class MeioDeComunicacao {
 
     int[] fluxoBrutoDeBitsPontoB = new int[fluxoBrutoDeBits.length];
     int porcentagemDeErros = ControllerInicial.getPorcentagemDeErro();
-    Random sorteador = new Random();
+    boolean[] sinaisComProblema = escolherSinaisComProblema(quantidadeDeBits, porcentagemDeErros);
 
     ControllerPrincipal.bloquearControlesDuranteTransmissao();
 
@@ -60,8 +107,7 @@ public class MeioDeComunicacao {
         int deslocamento = 31 - (i % 32);
         int bit = fluxoDeBits[i];
 
-        // O sorteio e feito para cada bit, e nao para cada quadro
-        if (sorteador.nextInt(100) < porcentagemDeErros) {
+        if (sinaisComProblema[i]) {
           bit = bit == 0 ? 1 : 0;
         }
 
@@ -106,6 +152,10 @@ public class MeioDeComunicacao {
           else {
             camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB);
           }
+        }
+        catch (RuntimeException excecao) {
+          System.err.println("Falha na recepcao: " + excecao.getMessage());
+          ControllerPrincipal.mostrarStatusProblema();
         }
         finally {
           ControllerPrincipal.liberarControlesDepoisDaTransmissao();

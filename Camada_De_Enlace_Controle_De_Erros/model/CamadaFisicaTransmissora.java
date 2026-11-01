@@ -17,6 +17,7 @@ public class CamadaFisicaTransmissora {
   private int quantidadeDeBitsInformada = -1;
   private int quantidadeDeBitsAntesDaViolacao;
   private int quantidadeDeBitsAposAViolacao;
+  private int[] tamanhosDosQuadros;
 
   /*********************************************************************
   * Metodo: camadaFisicaTransmissora
@@ -61,6 +62,21 @@ public class CamadaFisicaTransmissora {
 
     MeioDeComunicacao meioDeComunicacao = new MeioDeComunicacao();
     meioDeComunicacao.definirQuantidadeDeBitsValidos(quantidadeDeBitsCodificados);
+
+    if (ControllerInicial.getTipoDeEnquadramento() == 3) {
+      meioDeComunicacao.definirTamanhosDosQuadros(calcularTamanhosDaViolacao());
+    }
+    else if (tamanhosDosQuadros != null) {
+      int multiplicador = tipoDeCodificacao == 0 ? 1 : 2;
+      int[] tamanhosFisicos = new int[tamanhosDosQuadros.length];
+
+      for (int i = 0; i < tamanhosFisicos.length; i++) {
+        tamanhosFisicos[i] = tamanhosDosQuadros[i] * multiplicador;
+      }
+      
+      meioDeComunicacao.definirTamanhosDosQuadros(tamanhosFisicos);
+    }
+    
     meioDeComunicacao.meioDeComunicacao(fluxoBrutoDeBits);
   } // Fim do metodo camadaFisicaTransmissora
 
@@ -73,6 +89,50 @@ public class CamadaFisicaTransmissora {
   public void definirQuantidadeDeBitsValidos(int quantidadeDeBits) {
     quantidadeDeBitsInformada = quantidadeDeBits;
   } // Fim do metodo definirQuantidadeDeBitsValidos
+
+  /*********************************************************************
+  * Metodo: definirTamanhosDosQuadros
+  * Funcao: receber os limites dos quadros da camada de enlace.
+  * Parametros: tamanhos = quantidade de bits validos de cada quadro.
+  * Retorno: void.
+  *********************************************************************/
+  public void definirTamanhosDosQuadros(int[] tamanhos) {
+    tamanhosDosQuadros = tamanhos;
+  } // Fim do metodo definirTamanhosDosQuadros
+
+  /*********************************************************************
+  * Metodo: calcularTamanhosDaViolacao
+  * Funcao: calcular os tamanhos dos quadros fisicos ja protegidos.
+  * Parametros: nenhum.
+  * Retorno: tamanhos dos quadros em bits.
+  *********************************************************************/
+  private int[] calcularTamanhosDaViolacao() {
+    int quadros = (quantidadeDeBitsAntesDaViolacao + 47) / 48;
+    int[] tamanhos = new int[quadros];
+    int tipo = ControllerInicial.getTipoDeControleDeErro();
+
+    for (int i = 0; i < quadros; i++) {
+      int dados = Math.min(48, quantidadeDeBitsAntesDaViolacao - i * 48) + 4;
+
+      if (tipo == 0 || tipo == 1) {
+        tamanhos[i] = dados + 1;
+      }
+      else if (tipo == 2) {
+        tamanhos[i] = dados + 32;
+      }
+      else {
+        int paridades = 0;
+      
+        while ((1L << paridades) < dados + paridades + 1) {
+          paridades++;
+        }
+      
+        tamanhos[i] = dados + paridades;
+      }
+    }
+
+    return tamanhos;
+  } // Fim do metodo calcularTamanhosDaViolacao
 
   /*********************************************************************
   * Metodo: camadaFisicaTransmissoraCodificacaoBinaria

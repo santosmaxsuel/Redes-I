@@ -42,10 +42,67 @@ public class CamadaEnlaceDadosTransmissora {
 
     if (controleDeErroIntegrado) {
       camadaFisicaTransmissora.definirQuantidadeDeBitsValidos(quantidadeDeBitsComControleDeErro);
+      camadaFisicaTransmissora.definirTamanhosDosQuadros(calcularTamanhosDosQuadros());
     }
 
     camadaFisicaTransmissora.camadaFisicaTransmissora(quadroParaTransmissao);
   } // Fim do metodo camadaEnlaceDadosTransmissora
+
+  /*********************************************************************
+  * Metodo: calcularTamanhosDosQuadros
+  * Funcao: informar ao meio os limites dos quadros protegidos.
+  *         O Hamming atual protege blocos de 32 bits com 6 paridades.
+  * Parametros: nenhum.
+  * Retorno: tamanhos dos quadros protegidos em bits.
+  *********************************************************************/
+  private int[] calcularTamanhosDosQuadros() {
+    int tipo = ControllerInicial.getTipoDeControleDeErro();
+    List<int[]> limites = localizarQuadros(quadroEnquadrado);
+    int[] tamanhos = new int[limites.size()];
+
+    if (tipo == 3) {
+      int inicioProtegido = 0;
+      for (int i = 0; i < limites.size(); i++) {
+        int fimProtegido;
+        if (i == limites.size() - 1) {
+          fimProtegido = quantidadeDeBitsComControleDeErro;
+        }
+        else {
+          int ultimoDado = limites.get(i)[1] - 1;
+          int bloco = ultimoDado / 32;
+          int indiceDado = ultimoDado % 32;
+          int dadosEncontrados = 0;
+          int posicaoProtegida = 0;
+
+          for (int posicao = 1; posicao <= 38; posicao++) {
+            if ((posicao & (posicao - 1)) != 0) {
+              if (dadosEncontrados == indiceDado) {
+                posicaoProtegida = posicao;
+                break;
+              }
+
+              dadosEncontrados++;
+            }
+          }
+
+          fimProtegido = bloco * 38 + posicaoProtegida;
+        }
+
+        tamanhos[i] = fimProtegido - inicioProtegido;
+        inicioProtegido = fimProtegido;
+      }
+      return tamanhos;
+    }
+
+    int redundancia = tipo == 2 ? 32 : 1;
+
+    for (int i = 0; i < limites.size(); i++) {
+      int[] limite = limites.get(i);
+      tamanhos[i] = limite[1] - limite[0] + redundancia;
+    }
+
+    return tamanhos;
+  } // Fim do metodo calcularTamanhosDosQuadros
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraEnquadramento

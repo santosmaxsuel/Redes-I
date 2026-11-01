@@ -28,6 +28,7 @@ public class CamadaFisicaReceptora {
     int tipoDeEnquadramento = ControllerInicial.getTipoDeEnquadramento();
     int tipoDeDecodificacao = ControllerInicial.getTipoDeCodificacao();
     int[] quadro = null;
+    boolean sinalFisicoInvalido = false;
 
     // Verifica os sinais recebidos antes de decodificar
     if (quantidadeDeBitsRecebidos >= 0) {
@@ -47,8 +48,7 @@ public class CamadaFisicaReceptora {
           int segundo = obterBitDoQuadro(fluxoBrutoDeBits, i + 1);
 
           if (primeiro == segundo) {
-            erroDetectado = true;
-            return;
+            sinalFisicoInvalido = true;
           }
         }
       }
@@ -108,9 +108,10 @@ public class CamadaFisicaReceptora {
       camadaEnlaceDadosReceptora.definirQuantidadeDeBitsValidos(quantidadeDeBitsDeEnlace);
     }
 
+    camadaEnlaceDadosReceptora.definirSinalFisicoInvalido(sinalFisicoInvalido);
     camadaEnlaceDadosReceptora.camadaEnlaceDadosReceptora(quadro);
 
-    erroDetectado = camadaEnlaceDadosReceptora.isErroDetectado();
+    erroDetectado = camadaEnlaceDadosReceptora.isErroDetectado() || sinalFisicoInvalido;
   } // Fim do metodo camadaFisicaReceptora
 
   /*********************************************************************
