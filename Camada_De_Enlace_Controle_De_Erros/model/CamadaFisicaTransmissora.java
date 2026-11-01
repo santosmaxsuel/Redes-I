@@ -2,14 +2,12 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 30/10/2026
+* Ultima alteracao.: 01/11/2026
 * Nome.............: CamadaFisicaTransmissora.java
 * Funcao...........: Simular a camada fisica transmissora.
 *********************************************************************/
 
 package model;
-
-import java.security.Policy;
 
 import controller.ControllerInicial;
 import controller.ControllerPrincipal;
@@ -305,6 +303,7 @@ public class CamadaFisicaTransmissora {
 
     boolean usarParidade = tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1;
     boolean usarCRC = tipoDeControleDeErro == 2;
+    boolean usarHamming = tipoDeControleDeErro == 3;
 
     int bitsAdicionaisPorQuadro = usarCRC ? 36 : (usarParidade ? 5 : 4);
 
@@ -349,8 +348,83 @@ public class CamadaFisicaTransmissora {
       }
     }
 
+    if (usarHamming) {
+      return adicionarHammingAosQuadrosFisicos(fluxoEnquadrado, quantidadeDeBits);
+    }
+
     return fluxoEnquadrado;
   } // Fim do metodo enquadramentoViolacaoCamadaFisica
+
+  /*********************************************************************
+  * Metodo: adicionarHammingAosQuadrosFisicos
+  * Funcao: inserir paridades de Hamming em cada quadro fisico com 11.
+  * Parametros: fluxo = quadros fisicos com delimitadores;
+  * quantidadeDeSinais = total de bits Manchester sem delimitadores.
+  * Retorno: fluxo fisico com os bits de Hamming intercalados.
+  *********************************************************************/
+  private int[] adicionarHammingAosQuadrosFisicos(int[] fluxo, int quantidadeDeSinais) {
+    final int SINAIS_POR_QUADRO = 48;
+
+    int quantidadeDeQuadros = (quantidadeDeSinais + 47) / SINAIS_POR_QUADRO;
+    int totalDeBits = quantidadeDeBitsAposAViolacao;
+
+    // Calcula o espaco adicional para os bits de paridade
+    for (int i = 0; i < quantidadeDeQuadros; i++) {
+      int dados = Math.min(SINAIS_POR_QUADRO, quantidadeDeSinais - i * 48) + 4;
+      int paridades = 0;
+
+      while ((1L << paridades) < dados + paridades + 1) {
+        paridades++;
+      }
+
+      totalDeBits += paridades;
+    }
+
+    int[] protegido = new int[(totalDeBits + 31) / 32];
+
+    int origem = 0;
+    int destino = 0;
+
+    for (int i = 0; i < quantidadeDeQuadros; i++) {
+      int dados = Math.min(SINAIS_POR_QUADRO, quantidadeDeSinais - i * 48) + 4;
+      int paridades = 0;
+
+      while ((1L << paridades) < dados + paridades + 1) {
+        paridades++;
+      }
+
+      int tamanho = dados + paridades;
+      int inicio = destino;
+
+      // Reserva as potencias de 2 para as paridades
+      for (int posicao = 1; posicao <= tamanho; posicao++) {
+        if ((posicao & (posicao - 1)) != 0) {
+          int bit = obterBitDoQuadro(fluxo, origem++);
+          inserirBitNoQuadro(protegido, destino, bit);
+        }
+
+        destino++;
+      }
+
+      // Calcula as paridades por XOR
+      for (int posicaoParidade = 1; posicaoParidade <= tamanho; posicaoParidade *= 2) {
+        int paridade = 0;
+
+        for (int posicao = 1; posicao <= tamanho; posicao++) {
+          if ((posicao & posicaoParidade) != 0) {
+            paridade ^= obterBitDoQuadro(protegido, inicio + posicao - 1);
+          }
+        }
+
+        inserirBitNoQuadro(
+            protegido, inicio + posicaoParidade - 1, paridade);
+      }
+    }
+
+    quantidadeDeBitsAposAViolacao = totalDeBits;
+
+    return protegido;
+  } // Fim do metodo adicionarHammingAosQuadrosFisicos
 
   /*********************************************************************
   * Metodo: calcularRestoCRC32Fisico

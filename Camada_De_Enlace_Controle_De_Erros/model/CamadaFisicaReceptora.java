@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 30/10/2026
+* Ultima alteracao.: 01/11/2026
 * Nome.............: CamadaFisicaReceptora.java
 * Funcao...........: Simular a camada fisica receptora.
 *********************************************************************/
@@ -29,7 +29,7 @@ public class CamadaFisicaReceptora {
     int tipoDeDecodificacao = ControllerInicial.getTipoDeCodificacao();
     int[] quadro = null;
 
-    // Verifica os sinais recebidos antes de decodificar.
+    // Verifica os sinais recebidos antes de decodificar
     if (quantidadeDeBitsRecebidos >= 0) {
       if (quantidadeDeBitsRecebidos == 0 || quantidadeDeBitsRecebidos > fluxoBrutoDeBits.length * 32) {
         erroDetectado = true;
@@ -68,6 +68,15 @@ public class CamadaFisicaReceptora {
       }
       else if (tipoDeControleDeErro == 2) {
         fluxoBrutoDeBits = violacaoCamadaFisicaReceptoraControleDeErroCRC(fluxoBrutoDeBits);
+
+        if (erroDetectado) {
+          return;
+        }
+
+        quantidadeDeBitsRecebidos = quantidadeDeBitsSemViolacao;
+      }
+      else if (tipoDeControleDeErro == 3) {
+        fluxoBrutoDeBits = verificarHammingViolacaoCamadaFisica(fluxoBrutoDeBits);
 
         if (erroDetectado) {
           return;
@@ -409,6 +418,97 @@ public class CamadaFisicaReceptora {
 
     return semCRC;
   } // Fim do metodo violacaoCamadaFisicaReceptoraControleDeErroCRC
+
+  /*********************************************************************
+  * Metodo: verificarHammingViolacaoCamadaFisica
+  * Funcao: verificar Hamming em cada quadro fisico e retirar os bits
+  *         de paridade antes de remover os delimitadores 11.
+  * Parametros: fluxo = sinais fisicos recebidos com Hamming.
+  * Retorno: fluxo fisico sem Hamming, ou null se houver erro.
+  *********************************************************************/
+  private int[] verificarHammingViolacaoCamadaFisica(int[] fluxo) {
+    int total = quantidadeDeBitsRecebidos;
+
+    if (fluxo == null || total <= 0 || total > fluxo.length * 32) {
+      erroDetectado = true;
+      return null;
+    }
+
+    int[] semHamming = new int[fluxo.length];
+    int origem = 0;
+    int destino = 0;
+
+    quantidadeDeBitsSemViolacao = 0;
+
+    while (origem < total) {
+      int restantes = total - origem;
+      int tamanho = Math.min(58, restantes);
+
+      if (tamanho != 25 && tamanho != 42 && tamanho != 58) {
+        erroDetectado = true;
+        return null;
+      }
+
+      int paridades = tamanho == 25 ? 5 : 6;
+      int dados = tamanho - paridades;
+      int sindrome = 0;
+
+      for (int posicaoParidade = 1;
+          posicaoParidade <= tamanho;
+          posicaoParidade *= 2) {
+
+        int paridade = 0;
+
+        for (int posicao = 1; posicao <= tamanho; posicao++) {
+          if ((posicao & posicaoParidade) != 0) {
+            paridade ^= obterBitDoQuadro(fluxo, origem + posicao - 1);
+          }
+        }
+
+        if (paridade != 0) {
+          sindrome |= posicaoParidade;
+        }
+      }
+
+      if (sindrome != 0) {
+        erroDetectado = true;
+        return null;
+      }
+
+      int inicioDoQuadro = destino;
+
+      for (int posicao = 1; posicao <= tamanho; posicao++) {
+        if ((posicao & (posicao - 1)) != 0) {
+          int bit = obterBitDoQuadro(fluxo, origem + posicao - 1);
+
+          inserirBitNoQuadro(semHamming, destino++, bit);
+        }
+      }
+
+      if (obterBitDoQuadro(semHamming, inicioDoQuadro) != 1 || obterBitDoQuadro(semHamming, inicioDoQuadro + 1) != 1 || obterBitDoQuadro(semHamming, destino - 2) != 1 || obterBitDoQuadro(semHamming, destino - 1) != 1) {
+        erroDetectado = true;
+        return null;
+      }
+
+      for (int i = inicioDoQuadro + 2; i < destino - 2; i += 2) {
+        if (obterBitDoQuadro(semHamming, i) == obterBitDoQuadro(semHamming, i + 1)) {
+          erroDetectado = true;
+          return null;
+        }
+      }
+
+      quantidadeDeBitsSemViolacao += dados - 4;
+      origem += tamanho;
+    }
+
+    int[] resultado = new int[(destino + 31) / 32];
+
+    for (int i = 0; i < resultado.length; i++) {
+      resultado[i] = semHamming[i];
+    }
+
+    return resultado;
+  } // Fim do metodo verificarHammingViolacaoCamadaFisica
 
   /*********************************************************************
   * Metodo: desenquadramentoViolacaoCamadaFisica
