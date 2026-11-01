@@ -12,12 +12,27 @@ package model;
 import controller.ControllerInicial;
 import java.util.ArrayList;
 import java.util.List;
+import javafx.application.Platform;
+import controller.ControllerPrincipal;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 public class CamadaEnlaceDadosTransmissora {
 
   private int[] quadroEnquadrado;
   private int[] quadroComControleDeErro;
   private int quantidadeDeBitsComControleDeErro;
+
+  private static final int CARACTERES_POR_QUADRO = 3;
+  private static final int MAXIMO_DE_TENTATIVAS = 4;
+  private static boolean transmissaoAtiva;
+  private static int proximoIdentificador;
+  private static int identificadorAtual = -1;
+  private static CountDownLatch confirmacaoAtual;
+  private static boolean ackRecebido;
+  private static long tempoLimiteAtual;
+  private static String parteRecebida;
+  private static final StringBuilder mensagemRecebida = new StringBuilder();
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissora
@@ -62,8 +77,10 @@ public class CamadaEnlaceDadosTransmissora {
 
     if (tipo == 3) {
       int inicioProtegido = 0;
+
       for (int i = 0; i < limites.size(); i++) {
         int fimProtegido;
+
         if (i == limites.size() - 1) {
           fimProtegido = quantidadeDeBitsComControleDeErro;
         }
@@ -91,6 +108,7 @@ public class CamadaEnlaceDadosTransmissora {
         tamanhos[i] = fimProtegido - inicioProtegido;
         inicioProtegido = fimProtegido;
       }
+
       return tamanhos;
     }
 
@@ -98,6 +116,7 @@ public class CamadaEnlaceDadosTransmissora {
 
     for (int i = 0; i < limites.size(); i++) {
       int[] limite = limites.get(i);
+
       tamanhos[i] = limite[1] - limite[0] + redundancia;
     }
 
@@ -796,5 +815,245 @@ public class CamadaEnlaceDadosTransmissora {
   public int getQuantidadeDeBitsComControleDeErro() {
     return quantidadeDeBitsComControleDeErro;
   } // Fim do metodo getQuantidadeDeBitsComControleDeErro
+
+  /*********************************************************************
+  * Metodo: iniciarTransmissao
+  * Funcao: iniciar o envio quadro a quadro sem bloquear a GUI.
+  * Parametros: mensagem = texto enviado pelo usuario.
+  * Retorno: void.
+  *********************************************************************/
+  public static synchronized void iniciarTransmissao(String mensagem) {
+    if (transmissaoAtiva) {
+      return;
+    }
+
+    transmissaoAtiva = true;
+    mensagemRecebida.setLength(0);
+    parteRecebida = null;
+    ControllerPrincipal.bloquearControlesDuranteTransmissao();
+
+    Thread transmissor = new Thread(() -> enviarQuadros(mensagem), "Transmissor-StopAndWait");
+    transmissor.setDaemon(true);
+    transmissor.start();
+  } // Fim do metodo iniciarTransmissao
+
+  /*********************************************************************
+  * Metodo: enviarQuadros
+  * Funcao: aguardar o ACK e retransmitir o mesmo quadro no timeout.
+  * Parametros: mensagem = texto completo.
+  * Retorno: void.
+  *********************************************************************/
+  private static void enviarQuadros(String mensagem) {
+    boolean sucesso = true;
+
+    try {
+      int numeroDoQuadro = 0;
+
+      for (int inicio = 0; inicio < mensagem.length(); inicio += CARACTERES_POR_QUADRO) {
+        String parte = mensagem.substring(inicio, Math.min(inicio + CARACTERES_POR_QUADRO, mensagem.length()));
+        boolean confirmado = false;
+
+        for (int tentativa = 1; tentativa <= MAXIMO_DE_TENTATIVAS; tentativa++) {
+          int identificador;
+          CountDownLatch confirmacao;
+
+          synchronized (CamadaEnlaceDadosTransmissora.class) {
+            identificadorAtual = ++proximoIdentificador;
+            identificador = identificadorAtual;
+            confirmacaoAtual = new CountDownLatch(1);
+            confirmacao = confirmacaoAtual;
+            ackRecebido = false;
+            tempoLimiteAtual = 3000L;
+            parteRecebida = null;
+          }
+
+          if (tentativa == 1) {
+            ControllerPrincipal.mostrarStatusEtapa("ENVIANDO Q" + numeroDoQuadro, "status-transmitindo");
+          }
+          else {
+            ControllerPrincipal.mostrarStatusEtapa("RETRANSMITINDO Q" + numeroDoQuadro, "status-transmitindo");
+          }
+
+          ControllerPrincipal.limparSinal();
+          System.out.println("Enviando quadro " + numeroDoQuadro + " (tentativa " + tentativa + ")");
+
+          new CamadaAplicacaoTransmissora().camadaAplicacaoTransmissora(parte);
+
+          long prazo;
+          synchronized (CamadaEnlaceDadosTransmissora.class) {
+            prazo = tempoLimiteAtual;
+          }
+
+          long fimDoPrazo = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(prazo);
+
+          while (true) {
+            long restante = TimeUnit.NANOSECONDS.toMillis(fimDoPrazo - System.nanoTime());
+            ControllerPrincipal.mostrarTemporizadorHostA(Math.max(0, restante));
+
+            if (restante <= 0) {
+              break;
+            }
+
+            if (confirmacao.await(Math.min(100L, restante), TimeUnit.MILLISECONDS) && ackDaTentativa(identificador)) {
+              confirmado = true;
+              break;
+            }
+          }
+
+          ControllerPrincipal.ocultarTemporizadorHostA();
+
+          if (confirmado) {
+            System.out.println("ACK recebido: quadro " + numeroDoQuadro);
+
+            if (ControllerPrincipal.getTempoEntreBits() > 0) {
+              Thread.sleep(400);
+            }
+
+            break;
+          }
+
+          System.out.println("Temporizador expirou: quadro " + numeroDoQuadro);
+
+          ControllerPrincipal.mostrarStatusEtapa("TIMEOUT Q" + numeroDoQuadro, "status-problema");
+
+          // Permite visualizar o timeout antes do reenvio
+          if (ControllerPrincipal.getTempoEntreBits() > 0) {
+            Thread.sleep(450);
+          }
+        }
+
+        if (!confirmado) {
+          sucesso = false;
+          break;
+        }
+
+        numeroDoQuadro++;
+      }
+    }
+    catch (InterruptedException excecao) {
+      Thread.currentThread().interrupt();
+      sucesso = false;
+    }
+    catch (RuntimeException excecao) {
+      System.err.println("Falha na transmissao: " + excecao.getMessage());
+      sucesso = false;
+    }
+    finally {
+      final boolean entregue = sucesso;
+      final String recebida;
+
+      synchronized (CamadaEnlaceDadosTransmissora.class) {
+        recebida = mensagemRecebida.toString();
+        transmissaoAtiva = false;
+        identificadorAtual = -1;
+        confirmacaoAtual = null;
+        parteRecebida = null;
+      }
+
+      ControllerPrincipal.ocultarTemporizadorHostA();
+      Platform.runLater(() -> {
+        try {
+          if (entregue) {
+            ControllerPrincipal.aplicacaoReceptora.aplicacaoReceptora(recebida);
+            ControllerPrincipal.mostrarStatusOk();
+          }
+          else {
+            ControllerPrincipal.mostrarStatusProblema();
+          }
+        }
+        finally {
+          ControllerPrincipal.liberarControlesDepoisDaTransmissao();
+        }
+      });
+    }
+  } // Fim do metodo enviarQuadros
+
+  /*********************************************************************
+  * Metodo: identificadorDaTentativa
+  * Funcao: relacionar o quadro enviado ao ACK recebido.
+  * Parametros: nenhum.
+  * Retorno: identificador atual ou -1.
+  *********************************************************************/
+  public static synchronized int identificadorDaTentativa() {
+    return transmissaoAtiva ? identificadorAtual : -1;
+  } // Fim do metodo identificadorDaTentativa
+
+  /*********************************************************************
+  * Metodo: definirTempoLimite
+  * Funcao: ajustar o temporizador ao tempo da animacao do quadro.
+  * Parametros: identificador = tentativa; quantidadeDeBits = sinais.
+  * Retorno: void.
+  *********************************************************************/
+  public static synchronized void definirTempoLimite(int identificador, int quantidadeDeBits) {
+    if (transmissaoAtiva && identificador == identificadorAtual) {
+      long tempoPorBit = Math.max(0L, ControllerPrincipal.getTempoEntreBits());
+
+      // Ida + esvaziamento dos 8 sinais + ACK na volta + esvaziamento
+      int sinaisACK = ControllerInicial.getTipoDeCodificacao() == 0 ? 16 : 32;
+
+      tempoLimiteAtual = Math.max(3000L, (quantidadeDeBits + 8L + sinaisACK + 8L) * tempoPorBit + 3500L);
+    }
+  } // Fim do metodo definirTempoLimite
+
+  /*********************************************************************
+  * Metodo: tentativaValida
+  * Funcao: impedir que sinais ou ACK antigos interfiram no novo envio.
+  * Parametros: identificador = tentativa que originou o sinal.
+  * Retorno: true se ela ainda estiver aguardando resposta.
+  *********************************************************************/
+  public static synchronized boolean tentativaValida(int identificador) {
+    return transmissaoAtiva && identificador == identificadorAtual && !ackRecebido;
+  } // Fim do metodo tentativaValida
+
+  /*********************************************************************
+  * Metodo: prepararRecepcao
+  * Funcao: limpar o trecho temporario antes de receber um quadro.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  public static synchronized void prepararRecepcao() {
+    parteRecebida = null;
+  } // Fim do metodo prepararRecepcao
+
+  /*********************************************************************
+  * Metodo: guardarParteRecebida
+  * Funcao: guardar o texto reconstruido ate a confirmacao.
+  * Parametros: parte = trecho recebido.
+  * Retorno: void.
+  *********************************************************************/
+  public static synchronized void guardarParteRecebida(String parte) {
+    parteRecebida = parte;
+  } // Fim do metodo guardarParteRecebida
+
+  /*********************************************************************
+  * Metodo: confirmarRecepcao
+  * Funcao: confirmar o quadro apenas quando o receptor aprovar.
+  * Parametros: identificador = tentativa que recebeu ACK.
+  * Retorno: void.
+  *********************************************************************/
+  public static synchronized void confirmarRecepcao(int identificador) {
+    if (!transmissaoAtiva || identificador != identificadorAtual || ackRecebido || parteRecebida == null || confirmacaoAtual == null) {
+      return;
+    }
+
+    mensagemRecebida.append(parteRecebida);
+    parteRecebida = null;
+    ackRecebido = true;
+    confirmacaoAtual.countDown();
+  } // Fim do metodo confirmarRecepcao
+
+  /*********************************************************************
+  * Metodo: ackDaTentativa
+  * Funcao: conferir se o ACK pertence a tentativa enviada.
+  * Parametros: identificador = tentativa esperada.
+  * Retorno: true quando confirmada.
+  *********************************************************************/
+  private static synchronized boolean ackDaTentativa(int identificador) {
+    return identificador == identificadorAtual && ackRecebido;
+  } // Fim do metodo ackDaTentativa
+
+  public static synchronized boolean estaTransmissaoAtiva() {
+    return transmissaoAtiva;
+  } // Fim do metodo estaTransmissaoAtiva
 
 } // Fim da classe CamadaEnlaceDadosTransmissora

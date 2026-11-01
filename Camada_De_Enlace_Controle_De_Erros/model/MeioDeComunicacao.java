@@ -51,7 +51,7 @@ public class MeioDeComunicacao {
     boolean[] sinaisComProblema = new boolean[quantidadeDeBits];
 
     Random sorteador = new Random();
-    
+
     int[] tamanhos = tamanhosDosQuadros != null ? tamanhosDosQuadros : new int[] { quantidadeDeBits };
     int inicio = 0;
 
@@ -62,7 +62,7 @@ public class MeioDeComunicacao {
 
       if (sorteador.nextInt(100) < porcentagemDeErros) {
         int posicao = inicio + sorteador.nextInt(tamanho);
-      
+
         sinaisComProblema[posicao] = true;
       }
 
@@ -96,6 +96,13 @@ public class MeioDeComunicacao {
     int porcentagemDeErros = ControllerInicial.getPorcentagemDeErro();
     boolean[] sinaisComProblema = escolherSinaisComProblema(quantidadeDeBits, porcentagemDeErros);
 
+    // O identificador associa o ACK ao envio correspondente
+    int identificador = CamadaEnlaceDadosTransmissora.identificadorDaTentativa();
+
+    if (identificador >= 0) {
+      CamadaEnlaceDadosTransmissora.definirTempoLimite(identificador, quantidadeDeBits);
+    }
+
     ControllerPrincipal.bloquearControlesDuranteTransmissao();
 
     Thread transmissao = new Thread(() -> {
@@ -103,10 +110,15 @@ public class MeioDeComunicacao {
       StringBuilder bitsRecebidos = new StringBuilder();
 
       for (int i = 0; i < fluxoDeBits.length; i++) {
+        if (identificador >= 0 && !CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
+          return;
+        }
+
         int indiceDoFluxo = i / 32;
         int deslocamento = 31 - (i % 32);
         int bit = fluxoDeBits[i];
 
+        // Somente o sinal sorteado para este quadro eh invertido
         if (sinaisComProblema[i]) {
           bit = bit == 0 ? 1 : 0;
         }
@@ -132,7 +144,13 @@ public class MeioDeComunicacao {
 
       Platform.runLater(() -> {
         try {
+          if (identificador >= 0 && !CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
+            return;
+          }
+
+          CamadaEnlaceDadosTransmissora.prepararRecepcao();
           CamadaFisicaReceptora camadaFisicaReceptora = new CamadaFisicaReceptora();
+
           int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
 
           boolean verificarNoReceptor = tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1 || tipoDeControleDeErro == 2 || tipoDeControleDeErro == 3;
@@ -142,7 +160,17 @@ public class MeioDeComunicacao {
             camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB);
 
             // O resultado vem dos algoritmos de verificacao do receptor
-            if (camadaFisicaReceptora.isErroDetectado()) {
+            if (identificador >= 0) {
+              if (!camadaFisicaReceptora.isErroDetectado()) {
+                // Host B envia o ACK pelo meio; so confirma ao chegar ao Host A
+                enviarAck(identificador);
+              }
+              else {
+                ControllerPrincipal.mostrarStatusEtapa("ERRO NO QUADRO", "status-problema");
+                System.out.println("Quadro defeituoso: ACK nao enviado");
+              }
+            }
+            else if (camadaFisicaReceptora.isErroDetectado()) {
               ControllerPrincipal.mostrarStatusProblema();
             }
             else {
@@ -154,11 +182,20 @@ public class MeioDeComunicacao {
           }
         }
         catch (RuntimeException excecao) {
+          // Uma falha de decodificacao tambem encerra a transmissao
           System.err.println("Falha na recepcao: " + excecao.getMessage());
-          ControllerPrincipal.mostrarStatusProblema();
+          
+          if (identificador < 0) {
+            ControllerPrincipal.mostrarStatusProblema();
+          }
+          else {
+            ControllerPrincipal.mostrarStatusEtapa("ERRO NO QUADRO", "status-problema");
+          }
         }
         finally {
-          ControllerPrincipal.liberarControlesDepoisDaTransmissao();
+          if (identificador < 0) {
+            ControllerPrincipal.liberarControlesDepoisDaTransmissao();
+          }
         }
       });
     });
@@ -166,6 +203,139 @@ public class MeioDeComunicacao {
     transmissao.setDaemon(true);
     transmissao.start();
   } // Fim do metodo meioDeComunicacao
+
+  /*********************************************************************
+  * Metodo: enviarAck
+  * Funcao: enviar o ACK codificado pelo meio do Host B para o Host A.
+  *         O ACK possui 16 bits: 00000110 + identificador (8 bits).
+  * Parametros: identificador = tentativa do quadro confirmado.
+  * Retorno: void.
+  *********************************************************************/
+  private void enviarAck(int identificador) {
+    if (!CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
+      return;
+    }
+
+    final int codigoAck = (0x06 << 8) | (identificador & 0xFF);
+    final int[] ack = { codigoAck << 16 };
+    final int codificacao = ControllerInicial.getTipoDeCodificacao();
+
+    CamadaFisicaTransmissora camadaFisica = new CamadaFisicaTransmissora();
+    camadaFisica.definirQuantidadeDeBitsValidos(16);
+
+    int[] fluxoAck;
+    int quantidadeDeSinais;
+
+    if (codificacao == 0) {
+      fluxoAck = camadaFisica.camadaFisicaTransmissoraCodificacaoBinaria(ack);
+      quantidadeDeSinais = 16;
+    }
+    else if (codificacao == 1) {
+      fluxoAck = camadaFisica.camadaFisicaTransmissoraCodificacaoManchester(ack);
+      quantidadeDeSinais = 32;
+    }
+    else {
+      fluxoAck = camadaFisica.camadaFisicaTransmissoraCodificacaoManchesterDiferencial(ack);
+      quantidadeDeSinais = 32;
+    }
+
+    ControllerPrincipal.mostrarStatusEtapa("ACK B -> A", "status-transmitindo");
+    ControllerPrincipal.limparSinal();
+    System.out.println("Host B enviando ACK para o Host A: " + identificador);
+
+    final int quantidade = quantidadeDeSinais;
+    final int[] sinais = fluxoAck;
+    final int[] sinaisRecebidos = new int[(quantidade + 31) / 32];
+
+    Random sorteadorAck = new Random();
+
+    // Um ACK tambem e um quadro de controle: no maximo um sinal com erro
+    final int sinalComErro = sorteadorAck.nextInt(100) < ControllerInicial.getPorcentagemDeErro() ? sorteadorAck.nextInt(quantidade) : -1;
+
+    Thread retorno = new Thread(() -> {
+      char anterior = ' ';
+
+      for (int i = 0; i < quantidade; i++) {
+        if (!CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
+          return;
+        }
+
+        int bit = (sinais[i / 32] >>> (31 - i % 32)) & 1;
+
+        if (i == sinalComErro) {
+          bit ^= 1;
+        }
+
+        sinaisRecebidos[i / 32] |= bit << (31 - i % 32);
+
+        char atual = bit == 1 ? 'A' : 'B';
+
+        ControllerPrincipal.deslocarSinalReverso();
+        ControllerPrincipal.atualizarSinalReverso(atual, anterior);
+
+        anterior = atual;
+        pausarTransmissao();
+      }
+
+      for (int i = 0; i < 8; i++) {
+        if (!CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
+          return;
+        }
+        
+        ControllerPrincipal.deslocarSinalReverso();
+        pausarTransmissao();
+      }
+
+      // Verifica sinais e decodifica no Host A o ACK realmente recebido
+      boolean sinalInvalido = false;
+
+      if (codificacao != 0) {
+        for (int i = 0; i < quantidade; i += 2) {
+          int primeiro = (sinaisRecebidos[i / 32] >>> (31 - i % 32)) & 1;
+          int proximo = i + 1;
+          int segundo = (sinaisRecebidos[proximo / 32] >>> (31 - proximo % 32)) & 1;
+
+          if (primeiro == segundo) {
+            sinalInvalido = true;
+            break;
+          }
+        }
+      }
+
+      CamadaFisicaReceptora receptorAck = new CamadaFisicaReceptora();
+
+      receptorAck.definirQuantidadeDeBitsValidos(quantidade);
+
+      int[] decodificado;
+
+      if (codificacao == 0) {
+        decodificado = receptorAck.camadaFisicaReceptoraDecodificacaoBinaria(sinaisRecebidos);
+      }
+      else if (codificacao == 1) {
+        decodificado = receptorAck.camadaFisicaReceptoraDecodificacaoManchester(sinaisRecebidos);
+      }
+      else {
+        decodificado = receptorAck.camadaFisicaReceptoraDecodificacaoManchesterDiferencial(sinaisRecebidos);
+      }
+
+      int ackRecebido = (decodificado[0] >>> 16) & 0xFFFF;
+      if (!sinalInvalido && ackRecebido == codigoAck && CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
+        ControllerPrincipal.mostrarStatusEtapa("ACK RECEBIDO", "status-ok");
+
+        System.out.println("ACK chegou ao Host A: " + identificador);
+
+        CamadaEnlaceDadosTransmissora.confirmarRecepcao(identificador);
+      }
+      else if (CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
+        ControllerPrincipal.mostrarStatusEtapa("ACK COM ERRO", "status-problema");
+        
+        System.out.println("ACK corrompido: aguardando timeout para retransmitir");
+      }
+    }, "ACK-HostB-HostA");
+
+    retorno.setDaemon(true);
+    retorno.start();
+  } // Fim do metodo enviarAck
 
   /*********************************************************************
   * Metodo: pausarTransmissao

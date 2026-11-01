@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 27/10/2026
+* Ultima alteracao.: 01/11/26
 * Nome.............: ControllerPrincipal.java
 * Funcao...........: Controlar a tela principal da simulacao.
 *********************************************************************/
@@ -40,6 +40,7 @@ public class ControllerPrincipal implements Initializable {
   @FXML private Label enquadramentoSelecionado;
   @FXML private Label porcentagemErroSelecionada;
   @FXML private Label statusTransmissao;
+  @FXML private Label temporizadorHostA;
   @FXML private Label textoMensagemTransmissor;
   @FXML private Label textoMensagemReceptor;
 
@@ -115,7 +116,7 @@ public class ControllerPrincipal implements Initializable {
       textoMensagemReceptor.setVisible(false);
 
       limparSinal();
-
+      ocultarTemporizadorHostA();
       mostrarStatusTransmitindo();
 
       AplicacaoTransmissora aplicacaoTransmissora = new AplicacaoTransmissora();
@@ -223,6 +224,7 @@ public class ControllerPrincipal implements Initializable {
     );
 
     limparSinal();
+    temporizadorHostA.setVisible(false);
   } // Fim do metodo initialize
 
   /*********************************************************************
@@ -350,6 +352,46 @@ public class ControllerPrincipal implements Initializable {
   } // Fim do metodo atualizarSinal
 
   /*********************************************************************
+  * Metodo: deslocarSinalReverso
+  * Funcao: deslocar a onda do Host B para o Host A (ACK).
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  public static void deslocarSinalReverso() {
+    if (instancia != null) {
+      Platform.runLater(() -> {
+        for (int i = 0; i < 7; i++) {
+          instancia.sinaisAlto[i].setVisible(instancia.sinaisAlto[i + 1].isVisible());
+          instancia.sinaisBaixo[i].setVisible(instancia.sinaisBaixo[i + 1].isVisible());
+        }
+        for (int i = 0; i < 6; i++) {
+          instancia.sinaisTransicao[i].setVisible(instancia.sinaisTransicao[i + 1].isVisible());
+        }
+
+        instancia.sinaisAlto[7].setVisible(false);
+        instancia.sinaisBaixo[7].setVisible(false);
+        instancia.sinaisTransicao[6].setVisible(false);
+      });
+    }
+  } // Fim do metodo deslocarSinalReverso
+
+  /*********************************************************************
+  * Metodo: atualizarSinalReverso
+  * Funcao: inserir o nivel A/B na extremidade do Host B.
+  * Parametros: sinalAtual e sinalAnterior = niveis fisicos do ACK.
+  * Retorno: void.
+  *********************************************************************/
+  public static void atualizarSinalReverso(char sinalAtual, char sinalAnterior) {
+    if (instancia != null) {
+      Platform.runLater(() -> {
+        instancia.sinaisAlto[7].setVisible(sinalAtual == 'A');
+        instancia.sinaisBaixo[7].setVisible(sinalAtual == 'B');
+        instancia.sinaisTransicao[6].setVisible(sinalAnterior != ' ' && sinalAtual != sinalAnterior);
+      });
+    }
+  } // Fim do metodo atualizarSinalReverso
+
+  /*********************************************************************
   * Metodo: limparSinal
   * Funcao: esconder todos os sinais existentes no meio de comunicacao.
   * Parametros: nenhum.
@@ -453,6 +495,45 @@ public class ControllerPrincipal implements Initializable {
     statusTransmissao.getStyleClass().add(classeCss);
   } // Fim do metodo atualizarStatus
 
+
+  /*********************************************************************
+  * Metodo: mostrarStatusEtapa
+  * Funcao: exibir cada fase do Stop-and-Wait na GUI existente.
+  * Parametros: texto = fase; classeCss = estilo do status.
+  * Retorno: void.
+  *********************************************************************/
+  public static void mostrarStatusEtapa(String texto, String classeCss) {
+    if (instancia != null) {
+      Platform.runLater(() -> instancia.atualizarStatus(texto, classeCss));
+    }
+  } // Fim do metodo mostrarStatusEtapa
+
+  /*********************************************************************
+  * Metodo: mostrarTemporizadorHostA
+  * Funcao: atualizar a contagem regressiva do Host A.
+  * Parametros: restante = milissegundos ate o timeout.
+  * Retorno: void.
+  *********************************************************************/
+  public static void mostrarTemporizadorHostA(long restante) {
+    if (instancia != null) {
+      Platform.runLater(() -> {
+        instancia.temporizadorHostA.setVisible(true);
+        instancia.temporizadorHostA.setText(String.format(java.util.Locale.US, "TIMER A: %.1f s", restante / 1000.0));
+      });
+    }
+  } // Fim do metodo mostrarTemporizadorHostA
+
+  /*********************************************************************
+  * Metodo: ocultarTemporizadorHostA
+  * Funcao: esconder a contagem quando chegar o ACK ou terminar o envio.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  public static void ocultarTemporizadorHostA() {
+    if (instancia != null) {
+      Platform.runLater(() -> instancia.temporizadorHostA.setVisible(false));
+    }
+  } // Fim do metodo ocultarTemporizadorHostA
 
   /*********************************************************************
   * Metodo: mostrarStatusTransmitindo
