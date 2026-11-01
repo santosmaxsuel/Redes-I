@@ -276,3 +276,14 @@
   -fx-font-weight: bold;
   -fx-text-fill: #ff6675;
 }
+
+.temporizador-ack {
+  -fx-background-color: rgba(255, 193, 7, 0.12);
+  -fx-background-radius: 8;
+  -fx-border-color: #ffc107;
+  -fx-border-radius: 8;
+  -fx-border-width: 1.2px;
+  -fx-text-fill: #ffc107;
+  -fx-font-size: 12px;
+  -fx-font-weight: bold;
+}
