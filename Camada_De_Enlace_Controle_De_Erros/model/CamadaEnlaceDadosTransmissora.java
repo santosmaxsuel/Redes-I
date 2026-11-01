@@ -497,7 +497,12 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosTransmissoraControleDeErroCodigoDeHamming(int[] quadro) {
-    List<int[]> limites = localizarQuadros(quadro);
+    List<int[]> limites = new ArrayList<int[]>();
+
+    for (int inicio = 0; inicio < quadro.length * 32; inicio += 32) {
+      limites.add(new int[] { inicio, inicio + 32 });
+    }
+    
     int quantidadeDeBits = 0;
 
     // Calcula quantos bits serao necessarios para todos os quadros
