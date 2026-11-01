@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 30/10/2026
+* Ultima alteracao.: 01/11/2026
 * Nome.............: MeioDeComunicacao.java
 * Funcao...........: Simular o meio de comunicacao entre transmissor e receptor.
 *********************************************************************/
@@ -89,13 +89,13 @@ public class MeioDeComunicacao {
           CamadaFisicaReceptora camadaFisicaReceptora = new CamadaFisicaReceptora();
           int tipoDeControleDeErro = ControllerInicial.getTipoDeControleDeErro();
 
-          boolean verificarNoReceptor = tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1 || tipoDeControleDeErro == 2;
+          boolean verificarNoReceptor = tipoDeControleDeErro == 0 || tipoDeControleDeErro == 1 || tipoDeControleDeErro == 2 || (tipoDeControleDeErro == 3 && ControllerInicial.getTipoDeEnquadramento() == 0);
           
           if (verificarNoReceptor) {
             camadaFisicaReceptora.definirQuantidadeDeBitsValidos(fluxoDeBits.length);
             camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB);
 
-            // O resultado vem dos algoritmos de verificacao do receptor.
+            // O resultado vem dos algoritmos de verificacao do receptor
             if (camadaFisicaReceptora.isErroDetectado()) {
               ControllerPrincipal.mostrarStatusProblema();
             }
@@ -104,8 +104,6 @@ public class MeioDeComunicacao {
             }
           }
           else {
-            // CRC e Hamming ainda nao foram implementados.
-            // Nao usar o sorteio do meio para afirmar que um erro foi detectado.
             camadaFisicaReceptora.camadaFisicaReceptora(fluxoBrutoDeBitsPontoB);
           }
         }

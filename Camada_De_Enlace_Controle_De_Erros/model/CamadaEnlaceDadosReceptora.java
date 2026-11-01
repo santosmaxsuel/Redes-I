@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 30/10/2026
+* Ultima alteracao.: 01/11/2026
 * Nome.............: CamadaEnlaceDadosReceptora.java
 * Funcao...........: Simular a camada de enlace de dados receptora.
 *********************************************************************/
@@ -309,7 +309,7 @@ public class CamadaEnlaceDadosReceptora {
         break;
 
       case 3:
-        // Codigo de Hamming: etapa posterior.
+        verificarQuadrosComHamming(quadro);
         break;
     }
   } // Fim do metodo camadaEnlaceDadosReceptoraControleDeErro
@@ -470,6 +470,42 @@ public class CamadaEnlaceDadosReceptora {
   } // Fim do metodo verificarQuadrosComCRC
 
   /*********************************************************************
+  * Metodo: verificarQuadrosComHamming
+  * Funcao: corrigir os quadros Hamming da Contagem de Caracteres
+  *         e reunir os dados enquadrados em um unico vetor.
+  * Parametros: quadro = bits protegidos recebidos.
+  * Retorno: void.
+  *********************************************************************/
+  private void verificarQuadrosComHamming(int[] quadro) {
+    // Cada quadro de Contagem tem 32 bits de dados e 6 de paridade
+    final int BITS_POR_QUADRO = 38;
+
+    if (quadro == null || quantidadeDeBitsValidos <= 0 || quantidadeDeBitsValidos > quadro.length * 32 || quantidadeDeBitsValidos % BITS_POR_QUADRO != 0) {
+      erroDetectado = true;
+      return;
+    }
+
+    int quantidadeDeQuadros = quantidadeDeBitsValidos / BITS_POR_QUADRO;
+    int[] dadosRecuperados = new int[quantidadeDeQuadros];
+
+    for (int i = 0; i < quantidadeDeQuadros; i++) {
+      inicioDoQuadroEmVerificacao = i * BITS_POR_QUADRO;
+      tamanhoDoQuadroEmVerificacao = 32;
+
+      camadaEnlaceDadosReceptoraControleDeErroCodigoDeHamming(quadro);
+
+      if (erroDetectado) {
+        return;
+      }
+
+      dadosRecuperados[i] = quadroSemControleDeErro[0];
+    }
+
+    quadroSemControleDeErro = dadosRecuperados;
+    erroDetectado = false;
+  } // Fim do metodo verificarQuadrosComHamming
+
+  /*********************************************************************
   * Metodo: camadaEnlaceDadosReceptoraControleDeErroCRC
   * Funcao: verificar o resto CRC-32 dos dados e dos 32 bits recebidos.
   * Parametros: quadro = fluxo recebido com o CRC de cada quadro.
@@ -548,7 +584,7 @@ public class CamadaEnlaceDadosReceptora {
     }
 
     // Uma sindrome alem do quadro nao identifica um bit corrigivel
-    if (sindrome > tamanho) {
+    if (sindrome != 0) {
       return;
     }
 
@@ -559,10 +595,6 @@ public class CamadaEnlaceDadosReceptora {
      for (int posicao = 1; posicao <= tamanho; posicao++) {
       if ((posicao & (posicao - 1)) != 0) {
         int bit = obterBitDoQuadro(quadro, inicio + posicao - 1);
-
-        if (posicao == sindrome) {
-          bit ^= 1;
-        }
 
         inserirBitNoQuadro(quadroSemControleDeErro, destino++, bit);
       }
