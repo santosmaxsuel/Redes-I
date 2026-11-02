@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 29/08/2026
+* Ultima alteracao.: 01/11/2026
 * Nome.............: AplicacaoTransmissora.java
 * Funcao...........: Simular o funcionamento da aplicacao transmissora.
 *********************************************************************/
@@ -18,9 +18,8 @@ public class AplicacaoTransmissora {
   * Retorno: void.
   *********************************************************************/
   public void aplicacaoTransmissora(String mensagem) {
-    CamadaAplicacaoTransmissora camadaAplicacaoTransmissora = new CamadaAplicacaoTransmissora();
-
-    camadaAplicacaoTransmissora.camadaAplicacaoTransmissora(mensagem);
+    // Envia um quadro por vez, aguardando ACK e temporizador
+    CamadaEnlaceDadosTransmissora.iniciarTransmissao(mensagem);
   } // Fim do metodo aplicacaoTransmissora
 
 } // Fim da classe AplicacaoTransmissora

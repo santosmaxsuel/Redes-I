@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 30/08/2026
+* Ultima alteracao.: 01/11/2026
 * Nome.............: CamadaAplicacaoReceptora.java
 * Funcao...........: Simular a camada de aplicacao receptora.
 *********************************************************************/
@@ -50,7 +50,13 @@ public class CamadaAplicacaoReceptora {
       }
     }
 
-    ControllerPrincipal.aplicacaoReceptora.aplicacaoReceptora(mensagem.toString());
+    if (CamadaEnlaceDadosTransmissora.estaTransmissaoAtiva()) {
+      // Guarda o trecho ate que os ACKs confirmem a mensagem completa
+      CamadaEnlaceDadosTransmissora.guardarParteRecebida(mensagem.toString());
+    }
+    else {
+      ControllerPrincipal.aplicacaoReceptora.aplicacaoReceptora(mensagem.toString());
+    }
   } // Fim do metodo camadaAplicacaoReceptora
 
 } // Fim da classe CamadaAplicacaoReceptora

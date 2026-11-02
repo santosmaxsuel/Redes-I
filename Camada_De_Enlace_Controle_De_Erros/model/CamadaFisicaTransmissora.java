@@ -58,7 +58,9 @@ public class CamadaFisicaTransmissora {
     // Array com um bit em cada posicao: 0 ou 1.
     int[] fluxoDeBits = converterFluxoBrutoParaArrayDeBits(fluxoBrutoDeBits, quantidadeDeBitsCodificados);
 
-    ControllerPrincipal.atualizarFluxoDeBits(converterFluxoDeBitsParaTexto(fluxoDeBits));
+    // A transmissao Stop-and-Wait ocorre em uma thread separada
+    String textoDoFluxo = converterFluxoDeBitsParaTexto(fluxoDeBits);
+    javafx.application.Platform.runLater(() ->  ControllerPrincipal.atualizarFluxoDeBits(textoDoFluxo));
 
     MeioDeComunicacao meioDeComunicacao = new MeioDeComunicacao();
     meioDeComunicacao.definirQuantidadeDeBitsValidos(quantidadeDeBitsCodificados);
