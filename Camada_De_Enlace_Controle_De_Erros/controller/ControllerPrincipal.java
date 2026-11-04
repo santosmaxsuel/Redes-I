@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 01/11/26
+* Ultima alteracao.: 04/11/26
 * Nome.............: ControllerPrincipal.java
 * Funcao...........: Controlar a tela principal da simulacao.
 *********************************************************************/
@@ -39,6 +39,7 @@ public class ControllerPrincipal implements Initializable {
   @FXML private Label codificacaoSelecionada;
   @FXML private Label enquadramentoSelecionado;
   @FXML private Label porcentagemErroSelecionada;
+  @FXML private Label controleDeErroSelecionado;
   @FXML private Label statusTransmissao;
   @FXML private Label temporizadorHostA;
   @FXML private Label textoMensagemTransmissor;
@@ -211,6 +212,7 @@ public class ControllerPrincipal implements Initializable {
 
     atualizarTextoCodificacao();
     atualizarTextoEnquadramento();
+    atualizarTextoControleDeErro();
     atualizarTextoPorcentagemErro();
     atualizarStatus("AGUARDANDO","status-aguardando");
 
@@ -464,6 +466,36 @@ public class ControllerPrincipal implements Initializable {
         break;
     }
   } // Fim do metodo atualizarTextoEnquadramento
+
+  /*********************************************************************
+  * Metodo: atualizarTextoControleDeErro
+  * Funcao: mostrar na tela o controle de erro escolhido na tela inicial.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  private void atualizarTextoControleDeErro() {
+    switch (ControllerInicial.getTipoDeControleDeErro()) {
+      case 0:
+        controleDeErroSelecionado.setText("BIT PARIDADE PAR");
+        break;
+        
+      case 1:
+        controleDeErroSelecionado.setText("BIT PARIDADE IMPAR");
+        break;
+        
+      case 2:
+        controleDeErroSelecionado.setText("CRC-32");
+        break;
+          
+      case 3:
+        controleDeErroSelecionado.setText("HAMMING");
+        break;
+        
+      default:
+        controleDeErroSelecionado.setText("NAO SELECIONADO");
+        break;
+    }
+  } // Fim do metodo atualizarTextoControleDeErro
 
   /*********************************************************************
   * Metodo: atualizarTextoPorcentagemErro

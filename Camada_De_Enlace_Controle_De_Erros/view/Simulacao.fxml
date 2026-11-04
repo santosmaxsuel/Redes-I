@@ -29,31 +29,34 @@
 
     <Label fx:id="textoMensagemTransmissor" layoutX="110.0" layoutY="435.0" prefHeight="22.0" prefWidth="145.0" styleClass="mensagem-chat" visible="false" wrapText="true" />
 
-    <ImageView fx:id="fundoMensagemReceptor" fitHeight="35.0" fitWidth="155.0" layoutX="985.0" layoutY="425.0" preserveRatio="false" visible="false">
+    <ImageView fx:id="fundoMensagemReceptor" fitHeight="35.0" fitWidth="155.0" layoutX="985.0" layoutY="415.0" preserveRatio="false" visible="false">
       <image>
         <Image url="@../img/mensagem_receptor.png" />
       </image>
     </ImageView>
 
-    <Label fx:id="textoMensagemReceptor" layoutX="990.0" layoutY="436.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" wrapText="true" />
+    <Label fx:id="textoMensagemReceptor" layoutX="990.0" layoutY="426.0" prefHeight="22.0" prefWidth="139.0" styleClass="mensagem-chat" visible="false" wrapText="true" />
 
     <TextArea fx:id="textoFluxoBits" editable="false" focusTraversable="false" layoutX="326.0" layoutY="220.0" prefHeight="84.0" prefWidth="280.0" styleClass="fluxo-bits" wrapText="true" />
 
     <TextArea fx:id="textoQuadroRecebido" editable="false" focusTraversable="false" layoutX="640.0" layoutY="220.0" prefHeight="84.0" prefWidth="280.0" styleClass="fluxo-bits" wrapText="true" />
 
-    <Label alignment="CENTER" layoutX="404.0" layoutY="327.0" prefWidth="125.0" styleClass="rotulo-pequeno" text="CODIFICACAO" />
-    <Label fx:id="codificacaoSelecionada" alignment="CENTER" layoutX="387.0" layoutY="350.0" prefHeight="30.0" prefWidth="160.0" styleClass="informacao-simulacao" />
+    <Label alignment="CENTER" layoutX="354.0" layoutY="327.0" prefWidth="125.0" styleClass="rotulo-pequeno" text="CODIFICACAO" />
+    <Label fx:id="codificacaoSelecionada" alignment="CENTER" layoutX="326.0" layoutY="350.0" prefHeight="30.0" prefWidth="180.0" styleClass="informacao-simulacao" />
 
-    <Label alignment="CENTER" layoutX="708.0" layoutY="327.0" prefWidth="145.0" styleClass="rotulo-pequeno" text="ENQUADRAMENTO" />
-    <Label fx:id="enquadramentoSelecionado" alignment="CENTER" layoutX="691.0" layoutY="350.0" prefHeight="30.0" prefWidth="180.0" styleClass="informacao-simulacao" />
+    <Label alignment="CENTER" layoutX="555.0" layoutY="327.0" prefWidth="145.0" styleClass="rotulo-pequeno" text="ENQUADRAMENTO" />
+    <Label fx:id="enquadramentoSelecionado" alignment="CENTER" layoutX="538.0" layoutY="350.0" prefHeight="30.0" prefWidth="180.0" styleClass="informacao-simulacao" />
 
-    <Label alignment="CENTER" layoutX="405.0" layoutY="395.0" prefWidth="125.0" styleClass="rotulo-pequeno" text="PROB. DE ERRO" />
-    <Label fx:id="porcentagemErroSelecionada" alignment="CENTER" layoutX="387.0" layoutY="415.0" prefHeight="30.0" prefWidth="160.0" styleClass="informacao-simulacao" />
+    <Label alignment="CENTER" layoutX="757.0" layoutY="327.0" prefWidth="145.0" styleClass="rotulo-pequeno" text="CONTROLE DE ERRO" />
+    <Label fx:id="controleDeErroSelecionado" alignment="CENTER" layoutX="740.0" layoutY="350.0" prefHeight="30.0" prefWidth="180.0" styleClass="informacao-simulacao" />
 
-    <Label alignment="CENTER" layoutX="708.0" layoutY="395.0" prefWidth="145.0" styleClass="rotulo-pequeno" text="TRANSMISSAO" />
-    <Label fx:id="statusTransmissao" alignment="CENTER" layoutX="691.0" layoutY="415.0" prefHeight="30.0" prefWidth="180.0" styleClass="status-aguardando" text="AGUARDANDO" />
+    <Label alignment="CENTER" layoutX="453.0" layoutY="400.0" prefWidth="125.0" styleClass="rotulo-pequeno" text="PROB. DE ERRO" />
+    <Label fx:id="porcentagemErroSelecionada" alignment="CENTER" layoutX="435.0" layoutY="420.0" prefHeight="30.0" prefWidth="160.0" styleClass="informacao-simulacao" />
 
-    <Label fx:id="temporizadorHostA" alignment="CENTER" layoutX="325.0" layoutY="479.0" prefHeight="26.0" prefWidth="190.0" styleClass="temporizador-ack" text="TIMER A: --" visible="false" />
+    <Label alignment="CENTER" layoutX="667.0" layoutY="400.0" prefWidth="145.0" styleClass="rotulo-pequeno" text="TRANSMISSAO" />
+    <Label fx:id="statusTransmissao" alignment="CENTER" layoutX="650.0" layoutY="419.0" prefHeight="30.0" prefWidth="180.0" styleClass="status-aguardando" text="AGUARDANDO" />
+
+    <Label fx:id="temporizadorHostA" alignment="CENTER" layoutX="325.0" layoutY="485.0" prefHeight="26.0" prefWidth="190.0" styleClass="temporizador-ack" text="TIMER A: --" visible="false" />
 
     <Label alignment="CENTER" layoutX="572.0" layoutY="469.0" prefWidth="112.0" styleClass="rotulo-pequeno" text="VELOCIDADE" />
     <Slider fx:id="controleVelocidade" blockIncrement="1.0" layoutX="543.0" layoutY="489.0" max="10.0" min="1.0" prefWidth="170.0" styleClass="slider-velocidade" value="5.0" />
