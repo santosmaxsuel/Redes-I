@@ -167,7 +167,7 @@ public class ControllerInicial implements Initializable {
     }
     else if (botaoSelecionado == botaoGoBackN) {
       tipoDeControleDeFluxo = 4;
-      mensagemSelecao.setText("Go-Back-N selecionado (etapa 2)");
+      mensagemSelecao.setText("Go-Back-N selecionado (janela 4, 3 bits)");
     }
     else if (botaoSelecionado == botaoRetransmissaoSeletiva) {
       tipoDeControleDeFluxo = 5;
@@ -239,8 +239,8 @@ public class ControllerInicial implements Initializable {
       mensagemSelecao.setText("Selecione um protocolo de controle de fluxo");
       return;
     }
-    if (tipoDeControleDeFluxo != 3) {
-      mensagemSelecao.setText("Este protocolo sera implementado na proxima etapa");
+    if (tipoDeControleDeFluxo != 3 && tipoDeControleDeFluxo != 4) {
+      mensagemSelecao.setText("Retransmissao seletiva sera implementada na etapa 3");
       return;
     }
     if (tipoDeEnquadramento == 3 && tipoDeCodificacao == 0) {

@@ -17,6 +17,8 @@ public class CamadaEnlaceDadosReceptora {
   private boolean quadroDuplicado;
   private static volatile int sequenciaEsperada = 0;
   private static volatile int ultimaSequenciaRecebida = -1;
+  private static int gbnSequenciaEsperada = 0;
+  private static int gbnUltimoAck = -1;
   private boolean sinalFisicoInvalido;
   private int quantidadeDeBitsValidos = -1;
   private int[] quadroSemControleDeErro;
@@ -753,12 +755,64 @@ public class CamadaEnlaceDadosReceptora {
     quadroDesenquadrado = dados;
   } // Fim do metodo camadaEnlaceDadosReceptoraJanelaDeslizanteUmBit
 
+  /*********************************************************************
+  * Metodo: camadaEnlaceDadosReceptoraJanelaDeslizanteGoBackN
+  * Funcao: aceitar apenas o quadro esperado. Fora de ordem eh descartado
+  *         e o ACK cumulativo do ultimo quadro valido eh repetido.
+  * Parametros: quadro = quadro desenquadrado e verificado.
+  * Retorno: void.
+  *********************************************************************/
   public void camadaEnlaceDadosReceptoraJanelaDeslizanteGoBackN(int[] quadro) {
-    // Etapa 2.
+    if (quadro == null || quadro.length == 0) {
+      erroDetectado = true;
+      return;
+    }
+
+    int marcador = (quadro[0] >>> 24) & 0xFF;
+
+    if (marcador < 1 || marcador > 8) {
+      erroDetectado = true;
+      return;
+    }
+
+    int sequencia = marcador - 1;
+
+    synchronized (CamadaEnlaceDadosReceptora.class) {
+      if (sequencia != gbnSequenciaEsperada) {
+        quadroDuplicado = true;
+
+        System.out.println("Go-Back-N receptor: descartando seq = " + sequencia + " (esperada " + gbnSequenciaEsperada + ")");
+        return;
+      }
+
+      gbnUltimoAck = sequencia;
+      gbnSequenciaEsperada = (gbnSequenciaEsperada + 1) % 8;
+    }
+
+    // O cabecalho com a sequencia eh interno ao enlace.
+    int[] dados = new int[quadro.length];
+
+    for (int i = 0; i < quadro.length; i++) {
+      int atual = quadro[i] << 8;
+      int proximo = i + 1 < quadro.length ? (quadro[i + 1] >>> 24) & 0xFF : 0;
+
+      dados[i] = atual | proximo;
+    }
+    
+    quadroDesenquadrado = dados;
   }
 
   public void camadaEnlaceDadosReceptoraJanelaDeslizanteComRetransmissaoSeletiva(int[] quadro) {
     // Etapa 3.
+  }
+
+  public static synchronized void reiniciarJanelaGoBackN() {
+    gbnSequenciaEsperada = 0;
+    gbnUltimoAck = -1;
+  }
+
+  public static synchronized int getUltimoAckGoBackN() {
+    return gbnUltimoAck;
   }
 
   public static void reiniciarJanelaUmBit() {
