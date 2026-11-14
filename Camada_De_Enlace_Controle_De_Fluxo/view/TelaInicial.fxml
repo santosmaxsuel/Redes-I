@@ -6,9 +6,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 
-<AnchorPane prefHeight="684.0" prefWidth="1227.0" styleClass="tela-inicial" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="controller.ControllerInicial">
+<AnchorPane prefHeight="684.0" prefWidth="1227.0" styleClass="tela-inicial" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControllerInicial">
 
   <children>
 
@@ -70,19 +68,25 @@
 
   </HBox>
 
+    <Label alignment="CENTER" layoutY="475.0" prefWidth="1227.0" styleClass="titulo-secao" text="CONTROLE DE FLUXO" />
 
-    <Label alignment="CENTER" layoutY="473.0" prefWidth="1227.0" styleClass="titulo-secao" text="PROBABILIDADE DE ERRO" />
+    <HBox alignment="CENTER" layoutX="119.0" layoutY="510.0" prefWidth="989.0" spacing="15.0">
+      <children>
+        <Button fx:id="botaoJanelaUmBit" onAction="#selecionarControleDeFluxo" prefHeight="52.0" prefWidth="250.0" styleClass="botao-opcao" text="JANELA DE 1 BIT" />
+        <Button fx:id="botaoGoBackN" onAction="#selecionarControleDeFluxo" prefHeight="52.0" prefWidth="250.0" styleClass="botao-opcao" text="GO-BACK-N" />
+        <Button fx:id="botaoRetransmissaoSeletiva" onAction="#selecionarControleDeFluxo" prefHeight="52.0" prefWidth="310.0" styleClass="botao-opcao" text="RETRANSMISSAO SELETIVA" />
+      </children>
+    </HBox>
 
-    <ComboBox fx:id="caixaPorcentagemErro" layoutX="523.0" layoutY="508.0" prefHeight="42.0" prefWidth="181.0" styleClass="combo-erro" />
+    <Label alignment="CENTER" layoutX="-165.0" layoutY="587.0" prefWidth="1227.0" styleClass="titulo-secao" text="PROBABILIDADE DE ERRO" />
 
-    <Label alignment="CENTER" layoutY="554.0" prefWidth="1227.0" styleClass="texto-auxiliar" />
+    <ComboBox fx:id="caixaPorcentagemErro" layoutX="358.0" layoutY="620.0" prefHeight="42.0" prefWidth="181.0" styleClass="combo-erro" />
 
+    <Label alignment="CENTER" layoutY="668.0" prefWidth="1227.0" styleClass="texto-auxiliar" />
 
-    <Label fx:id="mensagemSelecao" alignment="CENTER" layoutY="565.0" prefHeight="24.0" prefWidth="1227.0" styleClass="mensagem-selecao" />
+    <Label fx:id="mensagemSelecao" alignment="CENTER" layoutY="680.0" prefHeight="24.0" prefWidth="1227.0" styleClass="mensagem-selecao" />
 
-
-    <Button fx:id="botaoIniciar" layoutX="523.0" layoutY="604.0" onAction="#iniciar" prefHeight="50.0" prefWidth="181.0" styleClass="botao-iniciar" text="INICIAR" />
-
+    <Button fx:id="botaoIniciar" layoutX="628.0" layoutY="616.0" onAction="#iniciar" prefHeight="50.0" prefWidth="181.0" styleClass="botao-iniciar" text="INICIAR" />
 
     <Button fx:id="botaoSair" layoutX="1165.0" layoutY="18.0" onAction="#fechar" prefHeight="40.0" prefWidth="40.0" styleClass="botao-fechar" text="X" />
 

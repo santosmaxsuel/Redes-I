@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 01/11/2026
+* Ultima alteracao.: 14/11/2026
 * Nome.............: CamadaEnlaceDadosTransmissora.java
 * Funcao...........: Simular a camada de enlace de dados transmissora.
 *********************************************************************/
@@ -23,13 +23,14 @@ public class CamadaEnlaceDadosTransmissora {
   private int[] quadroComControleDeErro;
   private int quantidadeDeBitsComControleDeErro;
 
-  private static final int CARACTERES_POR_QUADRO = 3;
+  private static final int CARACTERES_POR_QUADRO = 2; // 2 bytes de dados + 1 byte do cabecalho de sequencia
   private static final int MAXIMO_DE_TENTATIVAS = 4;
   private static boolean transmissaoAtiva;
   private static int proximoIdentificador;
   private static int identificadorAtual = -1;
   private static CountDownLatch confirmacaoAtual;
   private static boolean ackRecebido;
+  private static volatile int numeroDeSequenciaAtual = 0;
   private static long tempoLimiteAtual;
   private static String parteRecebida;
   private static final StringBuilder mensagemRecebida = new StringBuilder();
@@ -42,7 +43,11 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosTransmissora(int[] quadro) {
-    camadaEnlaceDadosTransmissoraEnquadramento(quadro);
+    // Numero de sequencia integra o quadro ANTES do controle de erros
+    // Usa-se um byte de cabecalho cujo unico bit de sequencia eh 0 ou 1
+    int[] quadroComSequencia = adicionarNumeroDeSequencia(quadro);
+
+    camadaEnlaceDadosTransmissoraEnquadramento(quadroComSequencia);
     camadaEnlaceDadosTransmissoraControleDeErro(quadroEnquadrado);
 
     int tipo = ControllerInicial.getTipoDeControleDeErro();
@@ -62,6 +67,31 @@ public class CamadaEnlaceDadosTransmissora {
 
     camadaFisicaTransmissora.camadaFisicaTransmissora(quadroParaTransmissao);
   } // Fim do metodo camadaEnlaceDadosTransmissora
+
+  /*********************************************************************
+  * Metodo: adicionarNumeroDeSequencia
+  * Funcao: colocar no enlace o bit alternado de sequencia (0 ou 1).
+  *         O marcador 1 ou 2 evita confundir o cabecalho com padding zero.
+  * Parametros: quadro = dados recebidos da camada de aplicacao.
+  * Retorno: dados com cabecalho de controle de fluxo.
+  *********************************************************************/
+  private int[] adicionarNumeroDeSequencia(int[] quadro) {
+    int quantidade = contarCaracteres(quadro);
+    int[] resultado = new int[(quantidade + 1 + 3) / 4];
+    int marcador = numeroDeSequenciaAtual + 1;
+
+    resultado[0] = marcador << 24;
+
+    for (int i = 0; i < quantidade; i++) {
+      int caractere = obterCaractere(quadro, i);
+      int indice = (i + 1) / 4;
+      int deslocamento = 24 - (((i + 1) % 4) * 8);
+
+      resultado[indice] |= caractere << deslocamento;
+    }
+
+    return resultado;
+  } // Fim do metodo adicionarNumeroDeSequencia
 
   /*********************************************************************
   * Metodo: calcularTamanhosDosQuadros
@@ -748,8 +778,39 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosTransmissoraControleDeFluxo(int[] quadro) {
-    // TO_DO
+    int tipoDeControleDeFluxo = ControllerInicial.getTipoDeControleDeFluxo();
+
+    switch (tipoDeControleDeFluxo) {
+      case 3:
+        camadaEnlaceDadosTransmissoraJanelaDeslizanteUmBit(quadro);
+        break;
+      case 4:
+        camadaEnlaceDadosTransmissoraJanelaDeslizanteGoBackN(quadro);
+        break;
+      case 5:
+        camadaEnlaceDadosTransmissoraJanelaDeslizanteComRetransmissaoSeletiva(quadro);
+        break;
+    }
   } // Fim do metodo camadaEnlaceDadosTransmissoraControleDeFluxo
+
+  /*********************************************************************
+  * Metodo: camadaEnlaceDadosTransmissoraJanelaDeslizanteUmBit
+  * Funcao: encaminhar um quadro com bit de sequencia 0/1.
+  *         A janela de tamanho 1 e temporizada em enviarQuadros().
+  * Parametros: quadro = quadro com codigo de verificacao de erro.
+  * Retorno: void.
+  *********************************************************************/
+  public void camadaEnlaceDadosTransmissoraJanelaDeslizanteUmBit(int[] quadro) {
+    System.out.println("Janela 1 bit: quadro " + numeroDeSequenciaAtual + " pronto para a camada fisica");
+  } // Fim do metodo camadaEnlaceDadosTransmissoraJanelaDeslizanteUmBit
+
+  public void camadaEnlaceDadosTransmissoraJanelaDeslizanteGoBackN(int[] quadro) {
+    // Etapa 2.
+  }
+
+  public void camadaEnlaceDadosTransmissoraJanelaDeslizanteComRetransmissaoSeletiva(int[] quadro) {
+    // Etapa 3.
+  }
 
   /*********************************************************************
   * Metodo: inserirFlag
@@ -828,8 +889,13 @@ public class CamadaEnlaceDadosTransmissora {
     }
 
     transmissaoAtiva = true;
+    numeroDeSequenciaAtual = 0;
+
+    CamadaEnlaceDadosReceptora.reiniciarJanelaUmBit();
+    
     mensagemRecebida.setLength(0);
     parteRecebida = null;
+    
     ControllerPrincipal.bloquearControlesDuranteTransmissao();
 
     Thread transmissor = new Thread(() -> enviarQuadros(mensagem), "Transmissor-StopAndWait");
@@ -864,7 +930,11 @@ public class CamadaEnlaceDadosTransmissora {
             confirmacao = confirmacaoAtual;
             ackRecebido = false;
             tempoLimiteAtual = 3000L;
-            parteRecebida = null;
+            // Se o ACK foi perdido, o receptor ja recebeu os dados
+            // Preserva-se a parte aceita para confirmar apos o reenvio
+            if (tentativa == 1) {
+              parteRecebida = null;
+            }
           }
 
           if (tentativa == 1) {
@@ -903,6 +973,9 @@ public class CamadaEnlaceDadosTransmissora {
           ControllerPrincipal.ocultarTemporizadorHostA();
 
           if (confirmado) {
+            synchronized (CamadaEnlaceDadosTransmissora.class) {
+              numeroDeSequenciaAtual ^= 1;
+            }
             System.out.println("ACK recebido: quadro " + numeroDoQuadro);
 
             if (ControllerPrincipal.getTempoEntreBits() > 0) {
@@ -1012,8 +1085,13 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: void.
   *********************************************************************/
   public static synchronized void prepararRecepcao() {
-    parteRecebida = null;
+    // O fragmento aceito deve sobreviver a perda do ACK.
+    // A limpeza ocorre somente ao iniciar um NOVO quadro.
   } // Fim do metodo prepararRecepcao
+
+  public static synchronized int getNumeroDeSequenciaAtual() {
+    return numeroDeSequenciaAtual;
+  }
 
   /*********************************************************************
   * Metodo: guardarParteRecebida

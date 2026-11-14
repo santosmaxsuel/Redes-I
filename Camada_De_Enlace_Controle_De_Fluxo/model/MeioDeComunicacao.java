@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 01/11/2026
+* Ultima alteracao.: 14/11/2026
 * Nome.............: MeioDeComunicacao.java
 * Funcao...........: Simular o meio de comunicacao entre transmissor e receptor.
 *********************************************************************/
@@ -216,7 +216,13 @@ public class MeioDeComunicacao {
       return;
     }
 
-    final int codigoAck = (0x06 << 8) | (identificador & 0xFF);
+    int sequenciaDoQuadro = CamadaEnlaceDadosReceptora.getUltimaSequenciaRecebida();
+
+    if (sequenciaDoQuadro < 0) {
+      return;
+    }
+    
+    final int codigoAck = ((0x06 | (sequenciaDoQuadro << 7)) << 8) | (identificador & 0xFF);
     final int[] ack = { codigoAck << 16 };
     final int codificacao = ControllerInicial.getTipoDeCodificacao();
 
@@ -319,7 +325,9 @@ public class MeioDeComunicacao {
       }
 
       int ackRecebido = (decodificado[0] >>> 16) & 0xFFFF;
-      if (!sinalInvalido && ackRecebido == codigoAck && CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
+      boolean sequenciaConfere = ((ackRecebido >>> 15) & 1) == CamadaEnlaceDadosTransmissora.getNumeroDeSequenciaAtual();
+      if (!sinalInvalido && ackRecebido == codigoAck && sequenciaConfere
+          && CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
         ControllerPrincipal.mostrarStatusEtapa("ACK RECEBIDO", "status-ok");
 
         System.out.println("ACK chegou ao Host A: " + identificador);

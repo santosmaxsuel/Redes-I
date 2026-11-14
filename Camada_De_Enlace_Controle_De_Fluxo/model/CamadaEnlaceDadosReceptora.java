@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 01/11/2026
+* Ultima alteracao.: 14/11/2026
 * Nome.............: CamadaEnlaceDadosReceptora.java
 * Funcao...........: Simular a camada de enlace de dados receptora.
 *********************************************************************/
@@ -14,6 +14,9 @@ import controller.ControllerInicial;
 public class CamadaEnlaceDadosReceptora {
 
   private boolean erroDetectado;
+  private boolean quadroDuplicado;
+  private static volatile int sequenciaEsperada = 0;
+  private static volatile int ultimaSequenciaRecebida = -1;
   private boolean sinalFisicoInvalido;
   private int quantidadeDeBitsValidos = -1;
   private int[] quadroSemControleDeErro;
@@ -30,6 +33,8 @@ public class CamadaEnlaceDadosReceptora {
   *********************************************************************/
   public void camadaEnlaceDadosReceptora(int[] quadro) {
     erroDetectado = false;
+    quadroDuplicado = false;
+
     int[] quadroRecebido = quadro;
 
     if (quantidadeDeBitsValidos >= 0) {
@@ -47,6 +52,11 @@ public class CamadaEnlaceDadosReceptora {
 
     camadaEnlaceDadosReceptoraEnquadramento(quadroRecebido);
     camadaEnlaceDadosReceptoraControleDeFluxo(quadroDesenquadrado);
+
+    // Quadro duplicado e confirmado novamente, mas nao entregue duas vezes
+    if (erroDetectado || quadroDuplicado) {
+      return;
+    }
 
     CamadaAplicacaoReceptora camadaAplicacaoReceptora = new CamadaAplicacaoReceptora();
     camadaAplicacaoReceptora.camadaAplicacaoReceptora(quadroDesenquadrado);
@@ -687,8 +697,78 @@ public class CamadaEnlaceDadosReceptora {
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosReceptoraControleDeFluxo(int[] quadro) {
+    int tipoDeControleDeFluxo = ControllerInicial.getTipoDeControleDeFluxo();
 
+    switch (tipoDeControleDeFluxo) {
+      case 3:
+        camadaEnlaceDadosReceptoraJanelaDeslizanteUmBit(quadro);
+        break;
+      case 4:
+        camadaEnlaceDadosReceptoraJanelaDeslizanteGoBackN(quadro);
+        break;
+      case 5:
+        camadaEnlaceDadosReceptoraJanelaDeslizanteComRetransmissaoSeletiva(quadro);
+        break;
+    }
   } // Fim do metodo camadaEnlaceDadosReceptoraControleDeFluxo
+
+  /*********************************************************************
+  * Metodo: camadaEnlaceDadosReceptoraJanelaDeslizanteUmBit
+  * Funcao: aceitar apenas o numero de sequencia esperado (0/1).
+  *         Reenvios por ACK perdido sao confirmados sem duplicar dados.
+  * Parametros: quadro = quadro desenquadrado e validado.
+  * Retorno: void.
+  *********************************************************************/
+  public void camadaEnlaceDadosReceptoraJanelaDeslizanteUmBit(int[] quadro) {
+    if (quadro.length == 0) {
+      erroDetectado = true;
+      return;
+    }
+
+    int marcador = (quadro[0] >>> 24) & 0xFF;
+
+    if (marcador != 1 && marcador != 2) {
+      erroDetectado = true;
+      return;
+    }
+
+    int numeroDeSequencia = marcador - 1;
+    ultimaSequenciaRecebida = numeroDeSequencia;
+
+    if (numeroDeSequencia != sequenciaEsperada) {
+      quadroDuplicado = true;
+      System.out.println("Quadro duplicado " + numeroDeSequencia + ": ACK sera reenviado");
+      return;
+    }
+
+    sequenciaEsperada ^= 1;
+
+    // Retira o byte do cabecalho de enlace antes da aplicacao
+    int[] dados = new int[quadro.length];
+    for (int i = 0; i < quadro.length; i++) {
+      int atual = quadro[i] << 8;
+      int proximo = i + 1 < quadro.length ? (quadro[i + 1] >>> 24) & 0xFF : 0;
+      dados[i] = atual | proximo;
+    }
+    quadroDesenquadrado = dados;
+  } // Fim do metodo camadaEnlaceDadosReceptoraJanelaDeslizanteUmBit
+
+  public void camadaEnlaceDadosReceptoraJanelaDeslizanteGoBackN(int[] quadro) {
+    // Etapa 2.
+  }
+
+  public void camadaEnlaceDadosReceptoraJanelaDeslizanteComRetransmissaoSeletiva(int[] quadro) {
+    // Etapa 3.
+  }
+
+  public static void reiniciarJanelaUmBit() {
+    sequenciaEsperada = 0;
+    ultimaSequenciaRecebida = -1;
+  }
+
+  public static int getUltimaSequenciaRecebida() {
+    return ultimaSequenciaRecebida;
+  }
 
   /*********************************************************************
   * Metodo: obterByteDoQuadro

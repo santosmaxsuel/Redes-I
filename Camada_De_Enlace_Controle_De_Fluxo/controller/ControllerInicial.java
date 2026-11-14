@@ -1,8 +1,9 @@
+
 /*********************************************************************
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 27/10/2026
+* Ultima alteracao.: 14/11/2026
 * Nome.............: ControllerInicial.java
 * Funcao...........: Controlar a tela de escolha da codificacao,
 *                    enquadramento e porcentagem de erro.
@@ -40,6 +41,9 @@ public class ControllerInicial implements Initializable {
   @FXML private Button botaoParidadeImpar;
   @FXML private Button botaoCRC;
   @FXML private Button botaoHamming;
+  @FXML private Button botaoJanelaUmBit;
+  @FXML private Button botaoGoBackN;
+  @FXML private Button botaoRetransmissaoSeletiva;
   @FXML private ComboBox<String> caixaPorcentagemErro;
   @FXML private Label mensagemSelecao;
   @FXML private Button botaoIniciar;
@@ -49,6 +53,7 @@ public class ControllerInicial implements Initializable {
   private static int tipoDeEnquadramento = -1;
   private static int porcentagemDeErro = 0;
   private static int tipoDeControleDeErro = -1;
+  private static int tipoDeControleDeFluxo = -1;
 
   /*********************************************************************
   * Metodo: selecionarCodificacao
@@ -143,6 +148,35 @@ public class ControllerInicial implements Initializable {
   } // Fim do metodo selecionarControleDeErro
 
   /*********************************************************************
+  * Metodo: selecionarControleDeFluxo
+  * Funcao: selecionar um dos tres protocolos de janela deslizante.
+  * Parametros: evento = botao da tela inicial.
+  * Retorno: void.
+  *********************************************************************/
+  @FXML
+  public void selecionarControleDeFluxo(ActionEvent evento) {
+    Button botaoSelecionado = (Button) evento.getSource();
+
+    botaoJanelaUmBit.getStyleClass().remove("botao-opcao-selecionado");
+    botaoGoBackN.getStyleClass().remove("botao-opcao-selecionado");
+    botaoRetransmissaoSeletiva.getStyleClass().remove("botao-opcao-selecionado");
+
+    if (botaoSelecionado == botaoJanelaUmBit) {
+      tipoDeControleDeFluxo = 3;
+      mensagemSelecao.setText("Janela deslizante de 1 bit selecionada");
+    }
+    else if (botaoSelecionado == botaoGoBackN) {
+      tipoDeControleDeFluxo = 4;
+      mensagemSelecao.setText("Go-Back-N selecionado (etapa 2)");
+    }
+    else if (botaoSelecionado == botaoRetransmissaoSeletiva) {
+      tipoDeControleDeFluxo = 5;
+      mensagemSelecao.setText("Retransmissao seletiva selecionada (etapa 3)");
+    }
+    botaoSelecionado.getStyleClass().add("botao-opcao-selecionado");
+  } // Fim do metodo selecionarControleDeFluxo
+
+  /*********************************************************************
   * Metodo: removerSelecaoCodificacao
   * Funcao: retirar o estilo de selecionado dos botoes de codificacao.
   * Parametros: nenhum.
@@ -199,6 +233,14 @@ public class ControllerInicial implements Initializable {
     }
     if (tipoDeControleDeErro == -1) {
       mensagemSelecao.setText("Selecione um controle de erro antes de iniciar");
+      return;
+    }
+    if (tipoDeControleDeFluxo == -1) {
+      mensagemSelecao.setText("Selecione um protocolo de controle de fluxo");
+      return;
+    }
+    if (tipoDeControleDeFluxo != 3) {
+      mensagemSelecao.setText("Este protocolo sera implementado na proxima etapa");
       return;
     }
     if (tipoDeEnquadramento == 3 && tipoDeCodificacao == 0) {
@@ -268,6 +310,16 @@ public class ControllerInicial implements Initializable {
   public static int getTipoDeControleDeErro() {
     return tipoDeControleDeErro;
   } // Fim do metodo getTipoDeControleDeErro
+
+  /*********************************************************************
+  * Metodo: getTipoDeControleDeFluxo
+  * Funcao: informar a selecao de controle de fluxo (3, 4 ou 5).
+  * Parametros: nenhum.
+  * Retorno: identificador do protocolo.
+  *********************************************************************/
+  public static int getTipoDeControleDeFluxo() {
+    return tipoDeControleDeFluxo;
+  } // Fim do metodo getTipoDeControleDeFluxo
 
   /*********************************************************************
   * Metodo: initialize
