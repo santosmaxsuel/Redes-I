@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 04/11/26
+* Ultima alteracao.: 17/11/26
 * Nome.............: ControllerPrincipal.java
 * Funcao...........: Controlar a tela principal da simulacao.
 *********************************************************************/
@@ -554,6 +554,22 @@ public class ControllerPrincipal implements Initializable {
       });
     }
   } // Fim do metodo mostrarTemporizadorHostA
+
+  /*********************************************************************
+  * Metodo: mostrarTemporizadorHostAExpirado
+  * Funcao: indicar que o prazo do Go-Back-N expirou e que a janela
+  *         esta aguardando o processamento da retransmissao.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  public static void mostrarTemporizadorHostAExpirado() {
+    if (instancia != null) {
+      Platform.runLater(() -> {
+        instancia.temporizadorHostA.setVisible(true);
+        instancia.temporizadorHostA.setText("TIMER A: EXPIRADO");
+      });
+    }
+  } // Fim do metodo mostrarTemporizadorHostAExpirado
 
   /*********************************************************************
   * Metodo: ocultarTemporizadorHostA

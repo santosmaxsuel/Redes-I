@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 14/11/2026
+* Ultima alteracao.: 17/11/2026
 * Nome.............: CamadaEnlaceDadosTransmissora.java
 * Funcao...........: Simular a camada de enlace de dados transmissora.
 *********************************************************************/
@@ -37,14 +37,15 @@ public class CamadaEnlaceDadosTransmissora {
   private static String parteRecebida;
   private static final StringBuilder mensagemRecebida = new StringBuilder();
 
-  // Go-Back-N: quatro quadros pendentes, numeros de sequencia 0..7
+  // Go-Back-N: quatro quadros pendentes, numeros de sequencia 0..7.
   private static final JanelaDeslizante janelaGoBackN = new JanelaDeslizante();
   private static final Map<Integer, Integer> tentativasGoBackN = new HashMap<>();
   private static CountDownLatch quadroFisicoGoBackN;
   private static long inicioTemporizadorGoBackN;
   private static int timeoutsGoBackN;
   private static final int MAXIMO_TIMEOUTS_GBN = MAXIMO_DE_TENTATIVAS;
-  // A mesma mensagem pode ter muitos quadros, mas a numeracao transmitida eh modulo 8
+  private static long geracaoTemporizadorGoBackN;
+  // A mesma mensagem pode ter muitos quadros, mas a numeracao transmitida e modulo 8.
 
 
   /*********************************************************************
@@ -911,11 +912,14 @@ public class CamadaEnlaceDadosTransmissora {
     numeroDeSequenciaAtual = 0;
 
     CamadaEnlaceDadosReceptora.reiniciarJanelaUmBit();
+
     janelaGoBackN.reiniciar();
     tentativasGoBackN.clear();
     quadroFisicoGoBackN = null;
     timeoutsGoBackN = 0;
     inicioTemporizadorGoBackN = 0L;
+    geracaoTemporizadorGoBackN++;
+
     CamadaEnlaceDadosReceptora.reiniciarJanelaGoBackN();
     
     mensagemRecebida.setLength(0);
@@ -925,9 +929,13 @@ public class CamadaEnlaceDadosTransmissora {
 
     int protocolo = ControllerInicial.getTipoDeControleDeFluxo();
     Thread transmissor = new Thread(
-        () -> { if (protocolo == 4) enviarQuadrosGoBackN(mensagem);
-                else enviarQuadros(mensagem); },
-    protocolo == 4 ? "Transmissor-GoBackN" : "Transmissor-JanelaUmBit");
+        () -> { 
+            if (protocolo == 4) enviarQuadrosGoBackN(mensagem);
+            else enviarQuadros(mensagem); 
+          },
+
+        protocolo == 4 ? "Transmissor-GoBackN" : "Transmissor-JanelaUmBit");
+        
     transmissor.setDaemon(true);
     transmissor.start();
   } // Fim do metodo iniciarTransmissao
@@ -1078,18 +1086,19 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: void.
   *********************************************************************/
   private static void enviarQuadrosGoBackN(String mensagem) {
+    iniciarAtualizadorTemporizadorGoBackN();
+
     boolean sucesso = true;
 
     int total = (mensagem.length() + CARACTERES_POR_QUADRO - 1) / CARACTERES_POR_QUADRO;
     int[] tentativasPorQuadro = new int[total];
-    
+
     try {
       while (janelaGoBackN.getBase() < total) {
         int indice = -1;
-    
+
         synchronized (CamadaEnlaceDadosTransmissora.class) {
           long agora = System.nanoTime();
-    
           if (janelaGoBackN.getPendentes() > 0 && agora - inicioTemporizadorGoBackN >= TimeUnit.MILLISECONDS.toNanos(tempoDoTimeoutGoBackN())) {
             timeoutsGoBackN++;
 
@@ -1097,20 +1106,20 @@ public class CamadaEnlaceDadosTransmissora {
               sucesso = false;
               break;
             }
-            
+
             int base = janelaGoBackN.getBase();
-            
+
             System.out.println("Go-Back-N TIMEOUT: voltando ao quadro " + base);
-            
+
             ControllerPrincipal.mostrarStatusEtapa("TIMEOUT GBN Q" + base, "status-problema");
-            
+
             janelaGoBackN.voltarAoPrimeiroNaoConfirmado();
             tentativasGoBackN.clear();
             inicioTemporizadorGoBackN = 0L;
           }
           if (janelaGoBackN.getProximo() < total && janelaGoBackN.podeEnviar()) {
             indice = janelaGoBackN.reservarQuadro();
-            
+
             if (janelaGoBackN.getPendentes() == 1) {
               inicioTemporizadorGoBackN = System.nanoTime();
             }
@@ -1119,21 +1128,15 @@ public class CamadaEnlaceDadosTransmissora {
 
         if (indice >= 0) {
           int inicio = indice * CARACTERES_POR_QUADRO;
-          
+
           String parte = mensagem.substring(inicio, Math.min(inicio + CARACTERES_POR_QUADRO, mensagem.length()));
-          
+
           boolean retransmissao = tentativasPorQuadro[indice]++ > 0;
-          
+
           enviarQuadroFisicoGoBackN(indice, parte, retransmissao);
         }
         else {
           synchronized (CamadaEnlaceDadosTransmissora.class) {
-            if (janelaGoBackN.getPendentes() > 0) {
-              long restante = tempoDoTimeoutGoBackN() - TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - inicioTemporizadorGoBackN);
-              
-              ControllerPrincipal.mostrarTemporizadorHostA(Math.max(0, restante));
-            }
-
             CamadaEnlaceDadosTransmissora.class.wait(60L);
           }
         }
@@ -1141,17 +1144,87 @@ public class CamadaEnlaceDadosTransmissora {
     }
     catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      
+
       sucesso = false;
     }
     catch (RuntimeException e) {
       System.err.println("Falha no Go-Back-N: " + e.getMessage());
-      
+
       sucesso = false;
     }
     finally {
       finalizarTransmissaoGoBackN(sucesso && janelaGoBackN.getBase() == total);
     }
+  }
+
+  /*********************************************************************
+  * Metodo: iniciarAtualizadorTemporizadorGoBackN
+  * Funcao: atualizar o relogio da base durante todo o envio, inclusive
+  *         quando a thread transmissora aguarda o fim de um quadro fisico.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  private static void iniciarAtualizadorTemporizadorGoBackN() {
+    final long geracao;
+
+    synchronized (CamadaEnlaceDadosTransmissora.class) {
+      geracao = geracaoTemporizadorGoBackN;
+    }
+
+    Thread atualizador = new Thread(() -> {
+      boolean visivel = false;
+
+      try {
+        while (true) {
+          boolean ativo;
+          boolean existemPendentes;
+          long restante = 0L;
+
+          synchronized (CamadaEnlaceDadosTransmissora.class) {
+            ativo = transmissaoAtiva && geracao == geracaoTemporizadorGoBackN;
+            existemPendentes = ativo && janelaGoBackN.getPendentes() > 0 && inicioTemporizadorGoBackN > 0L;
+
+            if (existemPendentes) {
+              long decorrido = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - inicioTemporizadorGoBackN);
+              restante = tempoDoTimeoutGoBackN() - decorrido;
+            }
+          }
+
+          if (!ativo) {
+            break;
+          }
+
+          if (existemPendentes) {
+            if (restante > 0L) {
+              ControllerPrincipal.mostrarTemporizadorHostA(restante);
+            }
+            else {
+              ControllerPrincipal.mostrarTemporizadorHostAExpirado();
+            }
+            visivel = true;
+          }
+          else if (visivel) {
+            ControllerPrincipal.ocultarTemporizadorHostA();
+            visivel = false;
+          }
+
+          Thread.sleep(100L);
+        }
+      }
+      catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
+      finally {
+        synchronized (CamadaEnlaceDadosTransmissora.class) {
+          if (geracao == geracaoTemporizadorGoBackN) {
+            ControllerPrincipal.ocultarTemporizadorHostA();
+          }
+        }
+      }
+    }, "Atualizador-Timer-GoBackN");
+
+    atualizador.setDaemon(true);
+    atualizador.start();
   }
 
   /*********************************************************************
@@ -1162,7 +1235,7 @@ public class CamadaEnlaceDadosTransmissora {
   private static void enviarQuadroFisicoGoBackN(int indice, String parte, boolean retransmissao) throws InterruptedException {
     CountDownLatch fimFisico;
     int identificador;
-    
+
     synchronized (CamadaEnlaceDadosTransmissora.class) {
       identificadorAtual = ++proximoIdentificador;
       identificador = identificadorAtual;
@@ -1171,15 +1244,13 @@ public class CamadaEnlaceDadosTransmissora {
       quadroFisicoGoBackN = new CountDownLatch(1);
       fimFisico = quadroFisicoGoBackN;
     }
-    
+
     ControllerPrincipal.mostrarStatusEtapa((retransmissao ? "REENVIO GBN Q" : "ENVIANDO GBN Q") + indice,"status-transmitindo");
     ControllerPrincipal.limparSinal();
 
     System.out.println("Go-Back-N: transmitindo quadro absoluto " + indice + " (seq " + (indice % janelaGoBackN.getModulo()) + ")");
     new CamadaAplicacaoTransmissora().camadaAplicacaoTransmissora(parte);
 
-    // O quadro ja saiu fisicamente. So entao podemos iniciar o proximo
-    // sem sobrepor os bits de dois quadros na interface da simulacao.
     if (!fimFisico.await(180L, TimeUnit.SECONDS)) {
       throw new IllegalStateException("Tempo excedido na transmissao fisica Go-Back-N");
     }
@@ -1192,8 +1263,7 @@ public class CamadaEnlaceDadosTransmissora {
   private static long tempoDoTimeoutGoBackN() {
     long tempoPorSinal = Math.max(1L, ControllerPrincipal.getTempoEntreBits());
     int multiplicador = ControllerInicial.getTipoDeCodificacao() == 0 ? 1 : 2;
-    
-    // Maior caso por quadro para a aplicacao de 2 bytes (incluindo cabecalho, enquadramento e controle de erros). Margem para a fila de ACKs
+
     return Math.max(5500L, 4L * (110L * multiplicador + 48L) * tempoPorSinal + 3500L);
   }
 
@@ -1220,13 +1290,13 @@ public class CamadaEnlaceDadosTransmissora {
     }
 
     int base = janelaGoBackN.getBase();
-    
+
     tentativasGoBackN.entrySet().removeIf(e -> e.getValue() < base);
     timeoutsGoBackN = 0;
     inicioTemporizadorGoBackN = janelaGoBackN.getPendentes() > 0 ? System.nanoTime() : 0L;
-    
+
     System.out.println("ACK cumulativo seq = " + sequencia + " | nova base = " + base);
-    
+
     ControllerPrincipal.mostrarStatusEtapa("ACK GBN ATE Q" + (base - 1), "status-ok");
     CamadaEnlaceDadosTransmissora.class.notifyAll();
   }
@@ -1245,9 +1315,9 @@ public class CamadaEnlaceDadosTransmissora {
       tentativasGoBackN.clear();
       quadroFisicoGoBackN = null;
     }
-    
+
     ControllerPrincipal.ocultarTemporizadorHostA();
-    
+
     Platform.runLater(() -> {
       if (sucesso) {
         ControllerPrincipal.aplicacaoReceptora.aplicacaoReceptora(recebida);
@@ -1256,7 +1326,7 @@ public class CamadaEnlaceDadosTransmissora {
       else {
         ControllerPrincipal.mostrarStatusProblema();
       }
-    
+
       ControllerPrincipal.liberarControlesDepoisDaTransmissao();
     });
   }
@@ -1299,7 +1369,7 @@ public class CamadaEnlaceDadosTransmissora {
   public static synchronized boolean tentativaValida(int identificador) {
     if (ControllerInicial.getTipoDeControleDeFluxo() == 4) {
       Integer indice = tentativasGoBackN.get(identificador);
-    
+
       return transmissaoAtiva && indice != null && indice >= janelaGoBackN.getBase() && indice < janelaGoBackN.getProximo();
     }
 
