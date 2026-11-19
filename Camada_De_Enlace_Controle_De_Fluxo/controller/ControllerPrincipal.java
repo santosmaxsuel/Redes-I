@@ -40,6 +40,7 @@ public class ControllerPrincipal implements Initializable {
   @FXML private Label enquadramentoSelecionado;
   @FXML private Label porcentagemErroSelecionada;
   @FXML private Label controleDeErroSelecionado;
+  @FXML private Label controleDeFluxoSelecionado;
   @FXML private Label statusTransmissao;
   @FXML private Label temporizadorHostA;
   @FXML private Label textoMensagemTransmissor;
@@ -213,6 +214,7 @@ public class ControllerPrincipal implements Initializable {
     atualizarTextoCodificacao();
     atualizarTextoEnquadramento();
     atualizarTextoControleDeErro();
+    atualizarTextoControleDeFluxo();
     atualizarTextoPorcentagemErro();
     atualizarStatus("AGUARDANDO","status-aguardando");
 
@@ -496,6 +498,32 @@ public class ControllerPrincipal implements Initializable {
         break;
     }
   } // Fim do metodo atualizarTextoControleDeErro
+
+  /*********************************************************************
+  * Metodo: atualizarTextoControleDeFluxo
+  * Funcao: mostrar na tela o controle de fluxo escolhido na tela inicial.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  private void atualizarTextoControleDeFluxo() {
+    switch (ControllerInicial.getTipoDeControleDeFluxo()) {
+      case 3:
+        controleDeFluxoSelecionado.setText("JANELA DE 1 BIT");
+        break;
+        
+      case 4:
+        controleDeFluxoSelecionado.setText("GO-BACK-N");
+        break;
+        
+      case 5:
+        controleDeFluxoSelecionado.setText("RETRANSMISSAO SELETIVA");
+        break;
+        
+      default:
+        controleDeFluxoSelecionado.setText("NAO SELECIONADO");
+        break;
+    }
+  } // Fim do metodo atualizarTextoControleDeFluxo
 
   /*********************************************************************
   * Metodo: atualizarTextoPorcentagemErro
