@@ -3,7 +3,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 14/11/2026
+* Ultima alteracao.: 19/11/2026
 * Nome.............: ControllerInicial.java
 * Funcao...........: Controlar a tela de escolha da codificacao,
 *                    enquadramento e porcentagem de erro.
@@ -171,8 +171,9 @@ public class ControllerInicial implements Initializable {
     }
     else if (botaoSelecionado == botaoRetransmissaoSeletiva) {
       tipoDeControleDeFluxo = 5;
-      mensagemSelecao.setText("Retransmissao seletiva selecionada (etapa 3)");
+      mensagemSelecao.setText("Retransmissao seletiva selecionada (janela 4, 3 bits)");
     }
+    
     botaoSelecionado.getStyleClass().add("botao-opcao-selecionado");
   } // Fim do metodo selecionarControleDeFluxo
 
@@ -237,10 +238,6 @@ public class ControllerInicial implements Initializable {
     }
     if (tipoDeControleDeFluxo == -1) {
       mensagemSelecao.setText("Selecione um protocolo de controle de fluxo");
-      return;
-    }
-    if (tipoDeControleDeFluxo != 3 && tipoDeControleDeFluxo != 4) {
-      mensagemSelecao.setText("Retransmissao seletiva sera implementada na etapa 3");
       return;
     }
     if (tipoDeEnquadramento == 3 && tipoDeCodificacao == 0) {

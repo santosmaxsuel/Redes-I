@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 14/11/2026
+* Ultima alteracao.: 19/11/2026
 * Nome.............: MeioDeComunicacao.java
 * Funcao...........: Simular o meio de comunicacao entre transmissor e receptor.
 *********************************************************************/
@@ -110,14 +110,17 @@ public class MeioDeComunicacao {
 
     Thread transmissao = new Thread(() -> {
       boolean canalOcupado = false;
-
+      
       try {
         CANAL_VISUAL.acquire();
         canalOcupado = true;
       }
       catch (InterruptedException e) {
         Thread.currentThread().interrupt();
+        
         CamadaEnlaceDadosTransmissora.finalizarQuadroFisicoGoBackN(identificador);
+        CamadaEnlaceDadosTransmissora.finalizarQuadroFisicoSeletivo(identificador);
+        
         return;
       }
       try {
@@ -127,6 +130,8 @@ public class MeioDeComunicacao {
         for (int i = 0; i < fluxoDeBits.length; i++) {
           if (identificador >= 0 && !CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
             CamadaEnlaceDadosTransmissora.finalizarQuadroFisicoGoBackN(identificador);
+            CamadaEnlaceDadosTransmissora.finalizarQuadroFisicoSeletivo(identificador);
+        
             return;
           }
 
@@ -212,7 +217,9 @@ public class MeioDeComunicacao {
             if (identificador < 0) {
               ControllerPrincipal.liberarControlesDepoisDaTransmissao();
             }
+
             CamadaEnlaceDadosTransmissora.finalizarQuadroFisicoGoBackN(identificador);
+            CamadaEnlaceDadosTransmissora.finalizarQuadroFisicoSeletivo(identificador);
           }
         });
       }
@@ -238,18 +245,16 @@ public class MeioDeComunicacao {
     }
 
     boolean goBackN = ControllerInicial.getTipoDeControleDeFluxo() == 4;
-    int sequenciaDoQuadro = goBackN
-        ? CamadaEnlaceDadosReceptora.getUltimoAckGoBackN()
-        : CamadaEnlaceDadosReceptora.getUltimaSequenciaRecebida();
+    boolean seletiva = ControllerInicial.getTipoDeControleDeFluxo() == 5;
+    int sequenciaDoQuadro = goBackN ? CamadaEnlaceDadosReceptora.getUltimoAckGoBackN() : seletiva ? CamadaEnlaceDadosReceptora.getUltimoAckSeletivo() : CamadaEnlaceDadosReceptora.getUltimaSequenciaRecebida();
 
     if (sequenciaDoQuadro < 0) {
       return;
     }
     
-    // Na janela de 1 bit mantem-se o formato anterior.
-    // Em Go-Back-N os 3 bits baixos do primeiro byte identificam o ACK
-    // cumulativo; o segundo byte identifica a transmissao fisica.
-    final int codigoAck = goBackN ? ((0x30 | (sequenciaDoQuadro & 7)) << 8) | (identificador & 0xFF) : ((0x06 | (sequenciaDoQuadro << 7)) << 8) | (identificador & 0xFF);
+    // Um bit usa ACK 0x06/0x86; GBN usa 0x30..0x37 cumulativo; seletiva usa 0x40..0x47 (ACK individual, 3 bits de sequencia).
+    // O segundo byte associa o ACK a tentativa fisica.
+    final int codigoAck = goBackN ? ((0x30 | (sequenciaDoQuadro & 7)) << 8) | (identificador & 0xFF) : seletiva ? ((0x40 | (sequenciaDoQuadro & 7)) << 8) | (identificador & 0xFF) : ((0x06 | (sequenciaDoQuadro << 7)) << 8) | (identificador & 0xFF);
     final int[] ack = { codigoAck << 16 };
     final int codificacao = ControllerInicial.getTipoDeCodificacao();
 
@@ -274,6 +279,7 @@ public class MeioDeComunicacao {
 
     ControllerPrincipal.mostrarStatusEtapa("ACK B -> A", "status-transmitindo");
     ControllerPrincipal.limparSinal();
+
     System.out.println("Host B enviando ACK para o Host A: " + identificador);
 
     final int quantidade = quantidadeDeSinais;
@@ -360,13 +366,16 @@ public class MeioDeComunicacao {
         }
 
         int ackRecebido = (decodificado[0] >>> 16) & 0xFFFF;
-        boolean sequenciaConfere = goBackN || ((ackRecebido >>> 15) & 1) == CamadaEnlaceDadosTransmissora.getNumeroDeSequenciaAtual();
+        boolean sequenciaConfere = goBackN || seletiva || ((ackRecebido >>> 15) & 1) == CamadaEnlaceDadosTransmissora.getNumeroDeSequenciaAtual();
         
         if (!sinalInvalido && ackRecebido == codigoAck && sequenciaConfere && CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
           System.out.println("ACK chegou ao Host A: " + identificador);
-          
+
           if (goBackN) {
             CamadaEnlaceDadosTransmissora.confirmarAckGoBackN((ackRecebido >>> 8) & 7);
+          }
+          else if (seletiva) {
+            CamadaEnlaceDadosTransmissora.confirmarAckSeletivo(identificador, (ackRecebido >>> 8) & 7);
           }
           else {
             ControllerPrincipal.mostrarStatusEtapa("ACK RECEBIDO", "status-ok");
@@ -375,7 +384,6 @@ public class MeioDeComunicacao {
         }
         else if (CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
           ControllerPrincipal.mostrarStatusEtapa("ACK COM ERRO", "status-problema");
-        
           System.out.println("ACK corrompido: aguardando timeout para retransmitir");
         }
       }

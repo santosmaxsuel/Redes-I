@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 14/11/2026
+* Ultima alteracao.: 19/11/2026
 * Nome.............: CamadaEnlaceDadosReceptora.java
 * Funcao...........: Simular a camada de enlace de dados receptora.
 *********************************************************************/
@@ -10,16 +10,24 @@
 package model;
 
 import controller.ControllerInicial;
+import java.util.HashMap;
+import java.util.Map;
 
 public class CamadaEnlaceDadosReceptora {
 
   private boolean erroDetectado;
   private boolean quadroDuplicado;
+
   private static volatile int sequenciaEsperada = 0;
   private static volatile int ultimaSequenciaRecebida = -1;
   private static int gbnSequenciaEsperada = 0;
   private static int gbnUltimoAck = -1;
+  private static int srBaseRecepcao = 0; // A janela seletiva mantem ate quatro quadros fora de ordem.
+  private static int srUltimoAck = -1;
+  private static final Map<Integer, int[]> bufferSeletivo = new HashMap<>();
+
   private boolean sinalFisicoInvalido;
+  
   private int quantidadeDeBitsValidos = -1;
   private int[] quadroSemControleDeErro;
   private int[] quadroDesenquadrado;
@@ -42,8 +50,7 @@ public class CamadaEnlaceDadosReceptora {
     if (quantidadeDeBitsValidos >= 0) {
       camadaEnlaceDadosReceptoraControleDeErro(quadro);
 
-      // Nao entrega a mensagem se o algoritmo ou a codificacao fisica
-      // identificar uma inconsistencia no quadro recebido.
+      // Nao entrega a mensagem se o algoritmo ou a codificacao fisica identificar uma inconsistencia no quadro recebido.
       if (erroDetectado || sinalFisicoInvalido) {
         erroDetectado = true;
         return;
@@ -774,14 +781,14 @@ public class CamadaEnlaceDadosReceptora {
       erroDetectado = true;
       return;
     }
-
+    
     int sequencia = marcador - 1;
-
+    
     synchronized (CamadaEnlaceDadosReceptora.class) {
       if (sequencia != gbnSequenciaEsperada) {
         quadroDuplicado = true;
-
         System.out.println("Go-Back-N receptor: descartando seq = " + sequencia + " (esperada " + gbnSequenciaEsperada + ")");
+        
         return;
       }
 
@@ -791,19 +798,86 @@ public class CamadaEnlaceDadosReceptora {
 
     // O cabecalho com a sequencia eh interno ao enlace.
     int[] dados = new int[quadro.length];
-
+    
     for (int i = 0; i < quadro.length; i++) {
       int atual = quadro[i] << 8;
       int proximo = i + 1 < quadro.length ? (quadro[i + 1] >>> 24) & 0xFF : 0;
-
+    
       dados[i] = atual | proximo;
     }
     
     quadroDesenquadrado = dados;
   }
 
+  /*********************************************************************
+  * Metodo: camadaEnlaceDadosReceptoraJanelaDeslizanteComRetransmissaoSeletiva
+  * Funcao: armazenar quadros validos fora de ordem, enviar ACK individual
+  *         e liberar somente sequencias contiguas para a aplicacao.
+  * Parametros: quadro = dados ja desenquadrados e validados.
+  * Retorno: void.
+  *********************************************************************/
   public void camadaEnlaceDadosReceptoraJanelaDeslizanteComRetransmissaoSeletiva(int[] quadro) {
-    // Etapa 3.
+    if (quadro == null || quadro.length == 0) {
+      erroDetectado = true;
+      return;
+    }
+    
+    int marcador = (quadro[0] >>> 24) & 0xFF;
+    
+    if (marcador < 1 || marcador > 8) {
+      erroDetectado = true;
+      return;
+    }
+    
+    int sequencia = marcador - 1;
+    int[] dados = new int[quadro.length];
+    
+    for (int i = 0; i < quadro.length; i++) {
+      int proximo = i + 1 < quadro.length ? (quadro[i + 1] >>> 24) & 0xFF : 0;
+      dados[i] = (quadro[i] << 8) | proximo;
+    }
+
+    synchronized (CamadaEnlaceDadosReceptora.class) {
+      int baseModulo = srBaseRecepcao % 8;
+      int distancia = (sequencia - baseModulo + 8) % 8;
+
+      srUltimoAck = sequencia; // ACK individual inclusive para duplicatas antigas
+
+      if (distancia < 4) {
+        int indiceAbsoluto = srBaseRecepcao + distancia;
+
+        if (!bufferSeletivo.containsKey(indiceAbsoluto)) {
+          bufferSeletivo.put(indiceAbsoluto, dados);
+          System.out.println("SR receptor: guardou Q" + indiceAbsoluto + " (seq " + sequencia + ")");
+        }
+
+        // Nenhum quadro pode subir fora de ordem para a aplicacao
+        while (bufferSeletivo.containsKey(srBaseRecepcao)) {
+          int[] liberado = bufferSeletivo.remove(srBaseRecepcao);
+          new CamadaAplicacaoReceptora().camadaAplicacaoReceptora(liberado);
+
+          System.out.println("SR receptor: entregou Q" + srBaseRecepcao);
+          
+          srBaseRecepcao++;
+        }
+      }
+      else {
+        // Com tamanho de janela 4 e modulo 8, a outra metade do espaco representa confirmacoes perdidas de quadros ja entregues.
+        System.out.println("SR receptor: quadro duplicado seq = " + sequencia);
+      }
+    }
+    // A entrega foi feita somente quando possivel; evita entrega dupla no fluxo padrao da camadaEnlaceDadosReceptora().
+    quadroDuplicado = true;
+  }
+
+  public static synchronized void reiniciarJanelaSeletiva() {
+    srBaseRecepcao = 0;
+    srUltimoAck = -1;
+    bufferSeletivo.clear();
+  }
+
+  public static synchronized int getUltimoAckSeletivo() {
+    return srUltimoAck;
   }
 
   public static synchronized void reiniciarJanelaGoBackN() {

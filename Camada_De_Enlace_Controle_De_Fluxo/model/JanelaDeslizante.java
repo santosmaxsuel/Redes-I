@@ -76,4 +76,4 @@ public class JanelaDeslizante {
     return MODULO; 
   }
   
-}
+} // Fim da classe JanelaDeslizante
