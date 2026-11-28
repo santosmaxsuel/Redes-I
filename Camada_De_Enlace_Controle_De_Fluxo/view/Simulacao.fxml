@@ -21,7 +21,7 @@
     </ImageView>
 
     <!-- Entrada de mensagem - Host A -->
-    <TextField fx:id="campoMensagem" layoutX="100.0" layoutY="476.0" prefHeight="23.0" prefWidth="105.0" promptText="Mensagem" styleClass="campo-mensagem" />
+    <TextField fx:id="campoMensagem" layoutX="100.0" layoutY="476.0" prefHeight="23.0" prefWidth="85.0" promptText="Mensagem" styleClass="campo-mensagem" />
     <Button fx:id="botaoEnviar" layoutX="230.0" layoutY="471.0" onMouseClicked="#enviar" onMouseEntered="#aumentarBotao" onMouseExited="#restaurarBotao" prefHeight="37.0" prefWidth="34.0" styleClass="botao-transparente" />
 
     <!-- Mensagens exibidas nos celulares -->
