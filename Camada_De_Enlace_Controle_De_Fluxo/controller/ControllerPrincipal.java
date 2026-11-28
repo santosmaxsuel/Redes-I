@@ -264,7 +264,7 @@ public class ControllerPrincipal implements Initializable {
   * Retorno: void.
   *********************************************************************/
   private void atualizarTempoEntreBits(double velocidade) {
-    tempoEntreBits = (long) ((11.0 - velocidade) * 50.0);
+    tempoEntreBits = (long) ((11.0 - velocidade) * 10.0);
   } // Fim do metodo atualizarTempoEntreBits
 
   /*********************************************************************
