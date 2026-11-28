@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 19/11/2026
+* Ultima alteracao.: 27/11/2026
 * Nome.............: MeioDeComunicacao.java
 * Funcao...........: Simular o meio de comunicacao entre transmissor e receptor.
 *********************************************************************/
@@ -163,7 +163,7 @@ public class MeioDeComunicacao {
 
         ControllerPrincipal.atualizarQuadroRecebido(bitsRecebidos.toString());
 
-        Platform.runLater(() -> {
+        Runnable recepcao = () -> {
           try {
             if (identificador >= 0 && !CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
               return;
@@ -220,6 +220,17 @@ public class MeioDeComunicacao {
 
             CamadaEnlaceDadosTransmissora.finalizarQuadroFisicoGoBackN(identificador);
             CamadaEnlaceDadosTransmissora.finalizarQuadroFisicoSeletivo(identificador);
+          }
+        };
+
+        Platform.runLater(() -> {
+          if (identificador >= 0 && ControllerInicial.getTipoDeControleDeFluxo() == 3) {
+            synchronized (CamadaEnlaceDadosTransmissora.class) {
+              recepcao.run();
+            }
+          }
+          else {
+            recepcao.run();
           }
         });
       }
@@ -378,7 +389,6 @@ public class MeioDeComunicacao {
             CamadaEnlaceDadosTransmissora.confirmarAckSeletivo(identificador, (ackRecebido >>> 8) & 7);
           }
           else {
-            ControllerPrincipal.mostrarStatusEtapa("ACK RECEBIDO", "status-ok");
             CamadaEnlaceDadosTransmissora.confirmarRecepcao(identificador);
           }
         }

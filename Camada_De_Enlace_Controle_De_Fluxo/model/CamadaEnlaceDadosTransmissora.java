@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 19/11/2026
+* Ultima alteracao.: 27/11/2026
 * Nome.............: CamadaEnlaceDadosTransmissora.java
 * Funcao...........: Simular a camada de enlace de dados transmissora.
 *********************************************************************/
@@ -36,10 +36,14 @@ public class CamadaEnlaceDadosTransmissora {
   private static boolean ackRecebido;
   private static volatile int numeroDeSequenciaAtual = 0;
   private static long tempoLimiteAtual;
+
+  // Contexto do fragmento escolhido pela unica thread transmissora.
+  private static int indiceQuadroProgramado;
+  private static boolean retransmissaoProgramada;
   private static String parteRecebida;
   private static final StringBuilder mensagemRecebida = new StringBuilder();
 
-  // Go-Back-N: quatro quadros pendentes, numeros de sequencia 0..7.
+  // Go-Back-N: quatro quadros pendentes, numeros de sequencia 0..7
   private static final JanelaDeslizante janelaGoBackN = new JanelaDeslizante();
   private static final Map<Integer, Integer> tentativasGoBackN = new HashMap<>();
   private static CountDownLatch quadroFisicoGoBackN;
@@ -72,22 +76,30 @@ public class CamadaEnlaceDadosTransmissora {
     camadaEnlaceDadosTransmissoraControleDeErro(quadroEnquadrado);
 
     int tipo = ControllerInicial.getTipoDeControleDeErro();
-    
-    boolean controleDeErroIntegrado = (tipo == 0 || tipo == 1 || tipo == 2 || tipo == 3) && ControllerInicial.getTipoDeEnquadramento() != 3;
-
+    boolean controleDeErroIntegrado = tipo >= 0 && tipo <= 3 && ControllerInicial.getTipoDeEnquadramento() != 3;
     int[] quadroParaTransmissao = controleDeErroIntegrado ? quadroComControleDeErro : quadroEnquadrado;
 
+    // O protocolo decide quando chamar a camada fisica e se deve reenviar.
     camadaEnlaceDadosTransmissoraControleDeFluxo(quadroParaTransmissao);
+  } // Fim do metodo camadaEnlaceDadosTransmissora
 
+  /*********************************************************************
+  * Metodo: transmitirQuadroProtegido
+  * Funcao: enviar o quadro ja preparado, preservando os limites de bits.
+  * Parametros: quadro = quadro preparado pelo enlace.
+  * Retorno: void.
+  *********************************************************************/
+  private void transmitirQuadroProtegido(int[] quadro) {
     CamadaFisicaTransmissora camadaFisicaTransmissora = new CamadaFisicaTransmissora();
+    int tipo = ControllerInicial.getTipoDeControleDeErro();
 
-    if (controleDeErroIntegrado) {
+    if (tipo >= 0 && tipo <= 3 && ControllerInicial.getTipoDeEnquadramento() != 3) {
       camadaFisicaTransmissora.definirQuantidadeDeBitsValidos(quantidadeDeBitsComControleDeErro);
       camadaFisicaTransmissora.definirTamanhosDosQuadros(calcularTamanhosDosQuadros());
     }
 
-    camadaFisicaTransmissora.camadaFisicaTransmissora(quadroParaTransmissao);
-  } // Fim do metodo camadaEnlaceDadosTransmissora
+    camadaFisicaTransmissora.camadaFisicaTransmissora(quadro);
+  } // Fim do metodo transmitirQuadroProtegido
 
   /*********************************************************************
   * Metodo: adicionarNumeroDeSequencia
@@ -795,7 +807,7 @@ public class CamadaEnlaceDadosTransmissora {
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraControleDeFluxo
-  * Funcao: representar a etapa de controle de fluxo da camada de enlace.
+  * Funcao: selecionar o protocolo que controla o envio do quadro.
   * Parametros: quadro = quadro atual.
   * Retorno: void.
   *********************************************************************/
@@ -817,36 +829,195 @@ public class CamadaEnlaceDadosTransmissora {
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraJanelaDeslizanteUmBit
-  * Funcao: encaminhar um quadro com bit de sequencia 0/1.
-  *         A janela de tamanho 1 e temporizada em enviarQuadros().
+  * Funcao: enviar um quadro, aguardar ACK e retransmitir no timeout.
+  *         Alternar a sequencia apenas quando o ACK for confirmado.
   * Parametros: quadro = quadro com codigo de verificacao de erro.
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosTransmissoraJanelaDeslizanteUmBit(int[] quadro) {
-    System.out.println("Janela 1 bit: quadro " + numeroDeSequenciaAtual + " pronto para a camada fisica");
+    int numeroDoQuadro = indiceQuadroProgramado;
+
+    synchronized (CamadaEnlaceDadosTransmissora.class) {
+      parteRecebida = null;
+    }
+
+    try {
+      for (int tentativa = 1; tentativa <= MAXIMO_DE_TENTATIVAS; tentativa++) {
+        int identificador;
+        CountDownLatch confirmacao;
+
+        synchronized (CamadaEnlaceDadosTransmissora.class) {
+          identificadorAtual = ++proximoIdentificador;
+          identificador = identificadorAtual;
+          confirmacaoAtual = new CountDownLatch(1);
+          confirmacao = confirmacaoAtual;
+          ackRecebido = false;
+          tempoLimiteAtual = 3000L;
+        }
+
+        ControllerPrincipal.mostrarStatusEtapa((tentativa == 1 ? "ENVIANDO Q" : "RETRANSMITINDO Q") + numeroDoQuadro,"status-transmitindo");
+        ControllerPrincipal.limparSinal();
+
+        System.out.println("Enviando quadro " + numeroDoQuadro + " (tentativa " + tentativa + ")");
+
+        // O mesmo quadro protegido (incluindo a sequencia) e reutilizado
+        transmitirQuadroProtegido(quadro);
+
+        long prazo;
+        synchronized (CamadaEnlaceDadosTransmissora.class) {
+          prazo = tempoLimiteAtual;
+        }
+
+        long fimDoPrazo = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(prazo);
+
+        while (true) {
+          long restante = fimDoPrazo - System.nanoTime();
+   
+          if (restante <= 0L) {
+            break;
+          }
+
+          ControllerPrincipal.mostrarTemporizadorHostA(TimeUnit.NANOSECONDS.toMillis(restante));
+
+          if (confirmacao.await(Math.min(TimeUnit.MILLISECONDS.toNanos(100L), restante), TimeUnit.NANOSECONDS)) {
+            break;
+          }
+        }
+
+        boolean confirmado;
+        synchronized (CamadaEnlaceDadosTransmissora.class) {
+          confirmado = identificadorAtual == identificador && ackRecebido;
+          identificadorAtual = -1;
+          confirmacaoAtual = null;
+
+          if (confirmado) {
+            numeroDeSequenciaAtual ^= 1;
+          }
+        }
+
+        if (confirmado) {
+          ControllerPrincipal.ocultarTemporizadorHostA();
+          System.out.println("ACK recebido: quadro " + numeroDoQuadro);
+
+          if (ControllerPrincipal.getTempoEntreBits() > 0) {
+            Thread.sleep(400L);
+          }
+          return;
+        }
+
+        ControllerPrincipal.mostrarTemporizadorHostAExpirado();
+        ControllerPrincipal.mostrarStatusEtapa("TIMEOUT Q" + numeroDoQuadro, "status-problema");
+
+        System.out.println("Temporizador expirou: quadro " + numeroDoQuadro);
+
+        if (ControllerPrincipal.getTempoEntreBits() > 0) {
+          Thread.sleep(450L);
+        }
+      }
+
+      throw new IllegalStateException("Limite de tentativas da janela de 1 bit: Q" + numeroDoQuadro);
+    }
+    catch (InterruptedException excecao) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("Transmissao de 1 bit interrompida", excecao);
+    }
+    finally {
+      ControllerPrincipal.ocultarTemporizadorHostA();
+    }
   } // Fim do metodo camadaEnlaceDadosTransmissoraJanelaDeslizanteUmBit
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraJanelaDeslizanteGoBackN
-  * Funcao: identificar o quadro protegido para envio dentro da janela
-  *         de tamanho 4. A movimentacao da janela e feita pelos ACKs.
-  * Parametros: quadro = dados do quadro protegido.
+  * Funcao: registrar e transmitir o quadro reservado na janela GBN.
+  *         Aguardar somente a recepcao fisica, nao o ACK individual.
+  * Parametros: quadro = quadro protegido pelo controle de erros.
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosTransmissoraJanelaDeslizanteGoBackN(int[] quadro) {
-    System.out.println("Go-Back-N: seq = " + numeroDeSequenciaAtual + " | base = " + janelaGoBackN.getBase() + " | proximo = " + janelaGoBackN.getProximo());
-  }
+    int indice = indiceQuadroProgramado;
+    CountDownLatch fimFisico;
+
+    synchronized (CamadaEnlaceDadosTransmissora.class) {
+      if (indice < janelaGoBackN.getBase() || indice >= janelaGoBackN.getProximo()) {
+        return;
+      }
+
+      identificadorAtual = ++proximoIdentificador;
+      tentativasGoBackN.put(identificadorAtual, indice);
+      quadroFisicoGoBackN = new CountDownLatch(1);
+      fimFisico = quadroFisicoGoBackN;
+
+      if (inicioTemporizadorGoBackN == 0L) {
+        inicioTemporizadorGoBackN = System.nanoTime();
+      }
+    }
+
+    ControllerPrincipal.mostrarStatusEtapa((retransmissaoProgramada ? "REENVIO GBN Q" : "ENVIANDO GBN Q") + indice,"status-transmitindo");
+    ControllerPrincipal.limparSinal();
+
+    System.out.println("Go-Back-N: transmitindo quadro absoluto " + indice + " (seq " + numeroDeSequenciaAtual + ")");
+
+    transmitirQuadroProtegido(quadro);
+    aguardarFimFisico(fimFisico);
+  } // Fim do metodo camadaEnlaceDadosTransmissoraJanelaDeslizanteGoBackN
 
   /*********************************************************************
   * Metodo: camadaEnlaceDadosTransmissoraJanelaDeslizanteComRetransmissaoSeletiva
-  * Funcao: identificar o quadro protegido pertencente a janela seletiva.
-  *         ACKs e temporizadores individuais sao geridos pela janela.
+  * Funcao: enviar somente o quadro selecionado, mantendo o seu proprio
+  *         prazo e numero de tentativas, sem bloquear por ACK individual.
   * Parametros: quadro = quadro protegido pelo controle de erros.
   * Retorno: void.
   *********************************************************************/
   public void camadaEnlaceDadosTransmissoraJanelaDeslizanteComRetransmissaoSeletiva(int[] quadro) {
-    System.out.println("Retransmissao seletiva: seq = " + numeroDeSequenciaAtual + " | base = " + janelaSeletiva.getBase() + " | proximo = " + janelaSeletiva.getProximo());
-  }
+    int indice = indiceQuadroProgramado;
+    CountDownLatch fimFisico;
+
+    synchronized (CamadaEnlaceDadosTransmissora.class) {
+      // Um ACK pode ter chegado enquanto o quadro era preparado
+      if (!janelaSeletiva.estaPendente(indice)) {
+        return;
+      }
+
+      int realizadas = quantidadeTentativasSeletivas.getOrDefault(indice, 0);
+      if (realizadas >= MAXIMO_DE_TENTATIVAS) {
+        throw new IllegalStateException("Limite de tentativas da seletiva: Q" + indice);
+      }
+
+      quantidadeTentativasSeletivas.put(indice, realizadas + 1);
+      prazosSeletivos.put(indice, System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(tempoDoTimeoutSeletivo()));
+      identificadorAtual = ++proximoIdentificador;
+      tentativasSeletivas.put(identificadorAtual, indice);
+      quadroFisicoSeletivo = new CountDownLatch(1);
+      fimFisico = quadroFisicoSeletivo;
+    }
+
+    ControllerPrincipal.mostrarStatusEtapa((retransmissaoProgramada ? "REENVIO SR Q" : "ENVIANDO SR Q") + indice,"status-transmitindo");
+    ControllerPrincipal.limparSinal();
+
+    System.out.println("Seletiva " + (retransmissaoProgramada ? "RETRANSMITE" : "ENVIA") + " quadro = " + indice + " seq = " + numeroDeSequenciaAtual);
+
+    transmitirQuadroProtegido(quadro);
+    aguardarFimFisico(fimFisico);
+  } // Fim do metodo camadaEnlaceDadosTransmissoraJanelaDeslizanteComRetransmissaoSeletiva
+
+  /*********************************************************************
+  * Metodo: aguardarFimFisico
+  * Funcao: aguardar a recepcao do quadro para liberar a animacao do proximo.
+  *         O ACK continua independente nos protocolos de janela maior.
+  * Parametros: fimFisico = sinal de termino da recepcao fisica.
+  * Retorno: void.
+  *********************************************************************/
+  private void aguardarFimFisico(CountDownLatch fimFisico) {
+    try {
+      if (!fimFisico.await(180L, TimeUnit.SECONDS)) {
+        throw new IllegalStateException("Tempo excedido na transmissao fisica");
+      }
+    }
+    catch (InterruptedException excecao) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("Transmissao fisica interrompida", excecao);
+    }
+  } // Fim do metodo aguardarFimFisico
 
   /*********************************************************************
   * Metodo: inserirFlag
@@ -926,6 +1097,9 @@ public class CamadaEnlaceDadosTransmissora {
 
     transmissaoAtiva = true;
     numeroDeSequenciaAtual = 0;
+    identificadorAtual = -1;
+    confirmacaoAtual = null;
+    ackRecebido = false;
 
     CamadaEnlaceDadosReceptora.reiniciarJanelaUmBit();
 
@@ -976,7 +1150,7 @@ public class CamadaEnlaceDadosTransmissora {
 
   /*********************************************************************
   * Metodo: enviarQuadros
-  * Funcao: aguardar o ACK e retransmitir o mesmo quadro no timeout.
+  * Funcao: fragmentar a mensagem e encaminhar cada fragmento ao protocolo de 1 bit.
   * Parametros: mensagem = texto completo.
   * Retorno: void.
   *********************************************************************/
@@ -988,96 +1162,9 @@ public class CamadaEnlaceDadosTransmissora {
 
       for (int inicio = 0; inicio < mensagem.length(); inicio += CARACTERES_POR_QUADRO) {
         String parte = mensagem.substring(inicio, Math.min(inicio + CARACTERES_POR_QUADRO, mensagem.length()));
-        boolean confirmado = false;
-
-        for (int tentativa = 1; tentativa <= MAXIMO_DE_TENTATIVAS; tentativa++) {
-          int identificador;
-          CountDownLatch confirmacao;
-
-          synchronized (CamadaEnlaceDadosTransmissora.class) {
-            identificadorAtual = ++proximoIdentificador;
-            identificador = identificadorAtual;
-            confirmacaoAtual = new CountDownLatch(1);
-            confirmacao = confirmacaoAtual;
-            ackRecebido = false;
-            tempoLimiteAtual = 3000L;
-            // Se o ACK foi perdido, o receptor ja recebeu os dados
-            // Preserva-se a parte aceita para confirmar apos o reenvio
-            if (tentativa == 1) {
-              parteRecebida = null;
-            }
-          }
-
-          if (tentativa == 1) {
-            ControllerPrincipal.mostrarStatusEtapa("ENVIANDO Q" + numeroDoQuadro, "status-transmitindo");
-          }
-          else {
-            ControllerPrincipal.mostrarStatusEtapa("RETRANSMITINDO Q" + numeroDoQuadro, "status-transmitindo");
-          }
-
-          ControllerPrincipal.limparSinal();
-          System.out.println("Enviando quadro " + numeroDoQuadro + " (tentativa " + tentativa + ")");
-
-          new CamadaAplicacaoTransmissora().camadaAplicacaoTransmissora(parte);
-
-          long prazo;
-
-          synchronized (CamadaEnlaceDadosTransmissora.class) {
-            prazo = tempoLimiteAtual;
-          }
-
-          long fimDoPrazo = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(prazo);
-
-          while (true) {
-            long restante = TimeUnit.NANOSECONDS.toMillis(fimDoPrazo - System.nanoTime());
-            ControllerPrincipal.mostrarTemporizadorHostA(Math.max(0, restante));
-
-            if (restante <= 0) {
-              break;
-            }
-
-            if (confirmacao.await(Math.min(100L, restante), TimeUnit.MILLISECONDS) && ackDaTentativa(identificador)) {
-              confirmado = true;
-              break;
-            }
-          }
-
-          ControllerPrincipal.ocultarTemporizadorHostA();
-
-          if (confirmado) {
-            synchronized (CamadaEnlaceDadosTransmissora.class) {
-              numeroDeSequenciaAtual ^= 1;
-            }
-            System.out.println("ACK recebido: quadro " + numeroDoQuadro);
-
-            if (ControllerPrincipal.getTempoEntreBits() > 0) {
-              Thread.sleep(400);
-            }
-
-            break;
-          }
-
-          System.out.println("Temporizador expirou: quadro " + numeroDoQuadro);
-
-          ControllerPrincipal.mostrarStatusEtapa("TIMEOUT Q" + numeroDoQuadro, "status-problema");
-
-          // Permite visualizar o timeout antes do reenvio
-          if (ControllerPrincipal.getTempoEntreBits() > 0) {
-            Thread.sleep(450);
-          }
-        }
-
-        if (!confirmado) {
-          sucesso = false;
-          break;
-        }
-
-        numeroDoQuadro++;
+        indiceQuadroProgramado = numeroDoQuadro++;
+        new CamadaAplicacaoTransmissora().camadaAplicacaoTransmissora(parte);
       }
-    }
-    catch (InterruptedException excecao) {
-      Thread.currentThread().interrupt();
-      sucesso = false;
     }
     catch (RuntimeException excecao) {
       System.err.println("Falha na transmissao: " + excecao.getMessage());
@@ -1155,10 +1242,6 @@ public class CamadaEnlaceDadosTransmissora {
           }
           if (janelaGoBackN.getProximo() < total && janelaGoBackN.podeEnviar()) {
             indice = janelaGoBackN.reservarQuadro();
-            
-            if (janelaGoBackN.getPendentes() == 1) {
-              inicioTemporizadorGoBackN = System.nanoTime();
-            }
           }
         }
 
@@ -1167,7 +1250,7 @@ public class CamadaEnlaceDadosTransmissora {
           String parte = mensagem.substring(inicio, Math.min(inicio + CARACTERES_POR_QUADRO, mensagem.length()));
           boolean retransmissao = tentativasPorQuadro[indice]++ > 0;
           
-          enviarQuadroFisicoGoBackN(indice, parte, retransmissao);
+          encaminharFragmento(indice, parte, retransmissao);
         }
         else {
           synchronized (CamadaEnlaceDadosTransmissora.class) {
@@ -1207,6 +1290,7 @@ public class CamadaEnlaceDadosTransmissora {
 
     Thread atualizador = new Thread(() -> {
       boolean visivel = false;
+
       try {
         while (true) {
           boolean ativo;
@@ -1262,33 +1346,23 @@ public class CamadaEnlaceDadosTransmissora {
   }
 
   /*********************************************************************
-  * Metodo: enviarQuadroFisicoGoBackN
-  * Funcao: encaminhar um quadro a todas as camadas, mantendo o meio
-  *         fisico sequencial. Nao aguarda o ACK para abrir a janela.
+  * Metodo: encaminharFragmento
+  * Funcao: informar o contexto do quadro selecionado pelo escalonador
+  *         e iniciar sua preparacao nas camadas de aplicacao e enlace.
+  * Parametros: indice = quadro absoluto; parte = dados do fragmento;
+  *             retransmissao = indica se o quadro ja foi enviado.
+  * Retorno: void.
   *********************************************************************/
-  private static void enviarQuadroFisicoGoBackN(int indice, String parte, boolean retransmissao) throws InterruptedException {
-    CountDownLatch fimFisico;
-    int identificador;
+  private static void encaminharFragmento(int indice, String parte, boolean retransmissao) {
+    indiceQuadroProgramado = indice;
+    retransmissaoProgramada = retransmissao;
 
-    synchronized (CamadaEnlaceDadosTransmissora.class) {
-      identificadorAtual = ++proximoIdentificador;
-      identificador = identificadorAtual;
-      tentativasGoBackN.put(identificador, indice);
-      numeroDeSequenciaAtual = indice % janelaGoBackN.getModulo();
-      quadroFisicoGoBackN = new CountDownLatch(1);
-      fimFisico = quadroFisicoGoBackN;
-    }
+    int modulo = ControllerInicial.getTipoDeControleDeFluxo() == 4 ? janelaGoBackN.getModulo() : janelaSeletiva.getModulo();
     
-    ControllerPrincipal.mostrarStatusEtapa((retransmissao ? "REENVIO GBN Q" : "ENVIANDO GBN Q") + indice, "status-transmitindo");
-    ControllerPrincipal.limparSinal();
+    numeroDeSequenciaAtual = indice % modulo;
 
-    System.out.println("Go-Back-N: transmitindo quadro absoluto " + indice + " (seq " + (indice % janelaGoBackN.getModulo()) + ")");
     new CamadaAplicacaoTransmissora().camadaAplicacaoTransmissora(parte);
-
-    if (!fimFisico.await(180L, TimeUnit.SECONDS)) {
-      throw new IllegalStateException("Tempo excedido na transmissao fisica Go-Back-N");
-    }
-  }
+  } // Fim do metodo encaminharFragmento
 
   /*********************************************************************
   * Metodo: tempoDoTimeoutGoBackN
@@ -1402,18 +1476,6 @@ public class CamadaEnlaceDadosTransmissora {
               }
             }
           }
-          if (indice >= 0) {
-            int realizadas = quantidadeTentativasSeletivas.getOrDefault(indice, 0);
-    
-            if (realizadas >= MAXIMO_DE_TENTATIVAS) {
-              sucesso = false;
-              break;
-            }
-    
-            quantidadeTentativasSeletivas.put(indice, realizadas + 1);
-            // Reinicia unicamente o temporizador do quadro selecionado
-            prazosSeletivos.put(indice, System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(tempoDoTimeoutSeletivo()));
-          }
         }
 
         if (indice >= 0) {
@@ -1424,7 +1486,7 @@ public class CamadaEnlaceDadosTransmissora {
           int inicio = indice * CARACTERES_POR_QUADRO;
           String parte = mensagem.substring(inicio, Math.min(inicio + CARACTERES_POR_QUADRO, mensagem.length()));
           
-          enviarQuadroFisicoSeletivo(indice, parte, retransmissao);
+          encaminharFragmento(indice, parte, retransmissao);
         }
         else {
           synchronized (CamadaEnlaceDadosTransmissora.class) {
@@ -1443,33 +1505,6 @@ public class CamadaEnlaceDadosTransmissora {
     }
     finally {
       finalizarTransmissaoSeletiva(sucesso && janelaSeletiva.getBase() == total);
-    }
-  }
-
-  /*********************************************************************
-  * Metodo: enviarQuadroFisicoSeletivo
-  * Funcao: usar o mesmo meio animado, sem esperar ACK para enviar
-  *         o proximo quadro enquanto houver espaco na janela.
-  *********************************************************************/
-  private static void enviarQuadroFisicoSeletivo(int indice, String parte, boolean retransmissao) throws InterruptedException {
-    CountDownLatch fimFisico;
-
-    synchronized (CamadaEnlaceDadosTransmissora.class) {
-      identificadorAtual = ++proximoIdentificador;
-      tentativasSeletivas.put(identificadorAtual, indice);
-      numeroDeSequenciaAtual = indice % janelaSeletiva.getModulo();
-      quadroFisicoSeletivo = new CountDownLatch(1);
-      fimFisico = quadroFisicoSeletivo;
-    }
-
-    ControllerPrincipal.mostrarStatusEtapa((retransmissao ? "REENVIO SR Q" : "ENVIANDO SR Q") + indice, "status-transmitindo");
-    ControllerPrincipal.limparSinal();
-
-    System.out.println("Seletiva " + (retransmissao ? "RETRANSMITE" : "ENVIA") + " quadro = " + indice + " seq = " + (indice % janelaSeletiva.getModulo()));
-    new CamadaAplicacaoTransmissora().camadaAplicacaoTransmissora(parte);
-
-    if (!fimFisico.await(180L, TimeUnit.SECONDS)) {
-      throw new IllegalStateException("Tempo excedido na transmissao fisica seletiva");
     }
   }
 
@@ -1668,7 +1703,7 @@ public class CamadaEnlaceDadosTransmissora {
       return transmissaoAtiva && indice != null && janelaSeletiva.estaPendente(indice);
     }
 
-    return transmissaoAtiva && identificador == identificadorAtual && !ackRecebido;
+    return transmissaoAtiva && identificador >= 0 && identificador == identificadorAtual && !ackRecebido;
   } // Fim do metodo tentativaValida
 
   /*********************************************************************
@@ -1710,25 +1745,18 @@ public class CamadaEnlaceDadosTransmissora {
   * Retorno: void.
   *********************************************************************/
   public static synchronized void confirmarRecepcao(int identificador) {
-    if (!transmissaoAtiva || identificador != identificadorAtual || ackRecebido || parteRecebida == null || confirmacaoAtual == null) {
+    if (!transmissaoAtiva || identificador < 0 || identificador != identificadorAtual || ackRecebido || parteRecebida == null || confirmacaoAtual == null) {
       return;
     }
 
     mensagemRecebida.append(parteRecebida);
     parteRecebida = null;
     ackRecebido = true;
+
+    ControllerPrincipal.mostrarStatusEtapa("ACK RECEBIDO", "status-ok");
+    
     confirmacaoAtual.countDown();
   } // Fim do metodo confirmarRecepcao
-
-  /*********************************************************************
-  * Metodo: ackDaTentativa
-  * Funcao: conferir se o ACK pertence a tentativa enviada.
-  * Parametros: identificador = tentativa esperada.
-  * Retorno: true quando confirmada.
-  *********************************************************************/
-  private static synchronized boolean ackDaTentativa(int identificador) {
-    return identificador == identificadorAtual && ackRecebido;
-  } // Fim do metodo ackDaTentativa
 
   public static synchronized boolean estaTransmissaoAtiva() {
     return transmissaoAtiva;
