@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 17/11/26
+* Ultima alteracao.: 08/12/26
 * Nome.............: ControllerPrincipal.java
 * Funcao...........: Controlar a tela principal da simulacao.
 *********************************************************************/
@@ -19,6 +19,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import model.CanalCompartilhado;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.control.TextArea;
@@ -42,6 +43,14 @@ public class ControllerPrincipal implements Initializable {
   @FXML private Label controleDeErroSelecionado;
   @FXML private Label controleDeFluxoSelecionado;
   @FXML private Label statusTransmissao;
+  @FXML private Label protocoloMacSelecionado;
+  @FXML private Label resumoMac;
+
+  private final StringBuilder historicoMac = new StringBuilder();
+  private int colisoesMac, tentativasMac, acessosMac, descartesMac;
+  private TextArea visualHistorico;
+  private Stage janelaHistoricoMac;
+  
   @FXML private Label temporizadorHostA;
   @FXML private Label textoMensagemTransmissor;
   @FXML private Label textoMensagemReceptor;
@@ -108,6 +117,14 @@ public class ControllerPrincipal implements Initializable {
         return;
       }
 
+      historicoMac.setLength(0);
+      colisoesMac = tentativasMac = acessosMac = descartesMac = 0;
+      resumoMac.setText("MAC: aguardando");
+
+      if (visualHistorico != null) {
+        visualHistorico.clear();
+      }
+
       campoMensagem.clear();
       textoFluxoBits.clear();
       textoQuadroRecebido.clear();
@@ -156,6 +173,10 @@ public class ControllerPrincipal implements Initializable {
   *********************************************************************/
   @FXML
   public void voltar(MouseEvent evento) throws Exception {
+    if (janelaHistoricoMac != null) {
+      janelaHistoricoMac.close();
+    }
+
     Parent raiz = FXMLLoader.load(getClass().getResource("/view/TelaInicial.fxml"));
 
     Scene cena = new Scene(raiz);
@@ -210,6 +231,9 @@ public class ControllerPrincipal implements Initializable {
       sinalTransicao5,
       sinalTransicao6
     };
+
+    protocoloMacSelecionado.setText(ControllerInicial.getNomeMac());
+    resumoMac.setText("MAC: aguardando");
 
     atualizarTextoCodificacao();
     atualizarTextoEnquadramento();
@@ -289,6 +313,7 @@ public class ControllerPrincipal implements Initializable {
         instancia.botaoEnviar.setDisable(true);
         instancia.botaoVoltar.setDisable(true);
         instancia.campoMensagem.setDisable(true);
+        instancia.controleVelocidade.setDisable(true);
       });
     }
   } // Fim do metodo bloquearControlesDuranteTransmissao
@@ -305,6 +330,7 @@ public class ControllerPrincipal implements Initializable {
         instancia.botaoEnviar.setDisable(false);
         instancia.botaoVoltar.setDisable(false);
         instancia.campoMensagem.setDisable(false);
+        instancia.controleVelocidade.setDisable(false);
       });
     }
   } // Fim do metodo liberarControlesDepoisDaTransmissao
@@ -688,5 +714,81 @@ public class ControllerPrincipal implements Initializable {
     botao.setScaleX(1.0);
     botao.setScaleY(1.0);
   } // Fim do metodo restaurarBotao
+
+  /*********************************************************************
+  * Metodo: mostrarResultadoMac
+  * Funcao: atualizar os contadores e registrar as disputas pelo meio.
+  * Parametros: origem = host; resultado = eventos da disputa.
+  * Retorno: void.
+  *********************************************************************/
+  public static void mostrarResultadoMac(String origem, CanalCompartilhado.Resultado resultado) {
+    ControllerPrincipal tela = instancia;
+
+    if (tela == null) return;
+
+    Platform.runLater(() -> {
+      if (instancia != tela) return;
+      tela.acessosMac++;
+      tela.colisoesMac += resultado.colisoes;
+      tela.tentativasMac += resultado.tentativas;
+
+      if (!resultado.sucesso) tela.descartesMac++;
+
+      tela.resumoMac.setText("Colisoes: " + tela.colisoesMac + " | Acessos: " + tela.acessosMac);
+      tela.historicoMac.append("\n=== ").append(origem).append(" | ")
+          .append(resultado.sucesso ? "ACESSO CONCLUIDO" : "DESCARTADO")
+          .append(" | tentativas: ").append(resultado.tentativas)
+          .append(" | ticks: ").append(resultado.ticks)
+          .append(" | escutas ocupadas: ").append(resultado.escutasOcupadas)
+          .append(" | adiamentos: ").append(resultado.adiamentos)
+          .append(" | JAMs: ").append(resultado.jams).append(" ===\n")
+          .append(resultado.historico);
+
+      if (tela.historicoMac.length() > 80000) tela.historicoMac.delete(0, tela.historicoMac.length() - 80000);
+      if (tela.visualHistorico != null) tela.visualHistorico.setText(tela.textoHistoricoMac());
+    });
+  } // Fim do metodo mostrarResultadoMac
+
+  /*********************************************************************
+  * Metodo: textoHistoricoMac
+  * Funcao: preparar o resumo e historico de acessos ao meio.
+  * Parametros: nenhum.
+  * Retorno: texto da janela de eventos.
+  *********************************************************************/
+  private String textoHistoricoMac() {
+    return ControllerInicial.getNomeMac() 
+        + " | Concorrentes: " + ControllerInicial.getEstacoesConcorrentes()
+        + "\nDisputas: " + acessosMac + " | Tentativas da origem: " + tentativasMac
+        + " | Colisoes do canal: " + colisoesMac + " | Descartes MAC: " + descartesMac
+        + "\nTempo em ticks logicos; p = 0.5 no CSMA p-persistente.\n" + historicoMac;
+  } // Fim do metodo textoHistoricoMac
+
+  /*********************************************************************
+  * Metodo: abrirHistoricoMac
+  * Funcao: abrir o monitor nao modal de eventos MAC.
+  * Parametros: nenhum.
+  * Retorno: void.
+  *********************************************************************/
+  @FXML public void abrirHistoricoMac() {
+    if (janelaHistoricoMac != null) { 
+      janelaHistoricoMac.toFront(); return; 
+    }
+
+    TextArea area = new TextArea(textoHistoricoMac());
+    
+    area.setEditable(false);
+    area.setWrapText(true);
+    area.setStyle("-fx-font-family: monospace; -fx-font-size: 12px;");
+    visualHistorico = area;
+
+    Stage janela = new Stage();
+
+    janelaHistoricoMac = janela;
+    janela.initOwner(botaoEnviar.getScene().getWindow());
+    janela.setTitle("ZapMax - Monitor MAC");
+    janela.setScene(new Scene(new javafx.scene.layout.StackPane(area), 720, 480));
+    janela.setOnHidden(e -> { visualHistorico = null; janelaHistoricoMac = null; });
+    janela.show();
+  } // Fim do metodo abrirHistoricoMac
 
 } // Fim da classe ControllerPrincipal

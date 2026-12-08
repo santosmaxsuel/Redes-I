@@ -3,7 +3,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 19/11/2026
+* Ultima alteracao.: 08/12/2026
 * Nome.............: ControllerInicial.java
 * Funcao...........: Controlar a tela de escolha da codificacao,
 *                    enquadramento e porcentagem de erro.
@@ -45,6 +45,20 @@ public class ControllerInicial implements Initializable {
   @FXML private Button botaoGoBackN;
   @FXML private Button botaoRetransmissaoSeletiva;
   @FXML private ComboBox<String> caixaPorcentagemErro;
+  @FXML private ComboBox<String> caixaProtocoloMac;
+  @FXML private ComboBox<Integer> caixaConcorrentes;
+
+  private static final String[] NOMES_MAC = {
+    "ALOHA PURO", 
+    "SLOTTED ALOHA", 
+    "CSMA NAO-PERSISTENTE", 
+    "CSMA PERSISTENTE", 
+    "CSMA P-PERSISTENTE", 
+    "CSMA/CD"
+  };
+  private static int tipoDeControleDeAcessoAoMeio = -1;
+  private static int estacoesConcorrentes = 2;
+  
   @FXML private Label mensagemSelecao;
   @FXML private Button botaoIniciar;
   @FXML private Button botaoSair;
@@ -245,6 +259,13 @@ public class ControllerInicial implements Initializable {
       return;
     }
 
+    tipoDeControleDeAcessoAoMeio = caixaProtocoloMac.getSelectionModel().getSelectedIndex();
+    
+    if (tipoDeControleDeAcessoAoMeio < 0) {
+      mensagemSelecao.setText("Selecione um protocolo de acesso ao meio");
+      return;
+    }
+    estacoesConcorrentes = caixaConcorrentes.getValue();
     String valorSelecionado = caixaPorcentagemErro.getValue();
     porcentagemDeErro = Integer.parseInt(valorSelecionado.replace("%", ""));
 
@@ -331,9 +352,43 @@ public class ControllerInicial implements Initializable {
       caixaPorcentagemErro.getItems().add(porcentagem + "%");
     }
 
+    caixaProtocoloMac.getItems().addAll(NOMES_MAC);
+    caixaProtocoloMac.getSelectionModel().select(0);
+    caixaConcorrentes.getItems().addAll(0, 1, 2, 3);
+    caixaConcorrentes.setValue(2);
     caixaPorcentagemErro.setValue("0%");
     porcentagemDeErro = 0;
     mensagemSelecao.setText("");
   } // Fim do metodo initialize
+
+  /*********************************************************************
+  * Metodo: getTipoDeControleDeAcessoAoMeio
+  * Funcao: retornar o identificador do protocolo MAC (0 a 5).
+  * Parametros: nenhum.
+  * Retorno: identificador selecionado.
+  *********************************************************************/
+  public static int getTipoDeControleDeAcessoAoMeio() {
+    return tipoDeControleDeAcessoAoMeio;
+  } // Fim do metodo getTipoDeControleDeAcessoAoMeio
+
+  /*********************************************************************
+  * Metodo: getEstacoesConcorrentes
+  * Funcao: retornar a quantidade de emissores de trafego simulado.
+  * Parametros: nenhum.
+  * Retorno: quantidade de concorrentes.
+  *********************************************************************/
+  public static int getEstacoesConcorrentes() {
+    return estacoesConcorrentes;
+  } // Fim do metodo getEstacoesConcorrentes
+
+  /*********************************************************************
+  * Metodo: getNomeMac
+  * Funcao: informar o nome do protocolo MAC escolhido.
+  * Parametros: nenhum.
+  * Retorno: nome do protocolo.
+  *********************************************************************/
+  public static String getNomeMac() {
+    return tipoDeControleDeAcessoAoMeio < 0 ? "NAO SELECIONADO" : NOMES_MAC[tipoDeControleDeAcessoAoMeio];
+  } // Fim do metodo getNomeMac
 
 } // Fim da classe ControllerInicial

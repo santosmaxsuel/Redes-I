@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 01/11/2026
+* Ultima alteracao.: 08/12/2026
 * Nome.............: CamadaFisicaReceptora.java
 * Funcao...........: Simular a camada fisica receptora.
 *********************************************************************/
@@ -100,6 +100,10 @@ public class CamadaFisicaReceptora {
         break;
     }
 
+    if (quadro == null || quadro.length == 0) {
+      erroDetectado = true;
+      return;
+    }
     CamadaEnlaceDadosReceptora camadaEnlaceDadosReceptora = new CamadaEnlaceDadosReceptora();
 
     if (quantidadeDeBitsRecebidos >= 0 && tipoDeEnquadramento != 3) {
@@ -109,7 +113,8 @@ public class CamadaFisicaReceptora {
     }
 
     camadaEnlaceDadosReceptora.definirSinalFisicoInvalido(sinalFisicoInvalido);
-    camadaEnlaceDadosReceptora.camadaEnlaceDadosReceptora(quadro);
+    new CamadaAcessoAoMeioReceptora(true, camadaEnlaceDadosReceptora::camadaEnlaceDadosReceptora)
+        .camadaAcessoAoMeioReceptora(quadro);
 
     erroDetectado = camadaEnlaceDadosReceptora.isErroDetectado() || sinalFisicoInvalido;
   } // Fim do metodo camadaFisicaReceptora

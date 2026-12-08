@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 27/11/2026
+* Ultima alteracao.: 08/12/2026
 * Nome.............: MeioDeComunicacao.java
 * Funcao...........: Simular o meio de comunicacao entre transmissor e receptor.
 *********************************************************************/
@@ -124,6 +124,22 @@ public class MeioDeComunicacao {
         return;
       }
       try {
+        if (identificador >= 0 && !CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
+          CamadaEnlaceDadosTransmissora.finalizarQuadroFisicoGoBackN(identificador);
+          CamadaEnlaceDadosTransmissora.finalizarQuadroFisicoSeletivo(identificador);
+
+          return;
+        }
+        if (!obterAcessoMac(fluxoBrutoDeBits, "Host A - DADOS")) {
+          CamadaEnlaceDadosTransmissora.finalizarQuadroFisicoGoBackN(identificador);
+          CamadaEnlaceDadosTransmissora.finalizarQuadroFisicoSeletivo(identificador);
+
+          if (identificador < 0) ControllerPrincipal.liberarControlesDepoisDaTransmissao();
+
+          return;
+        }
+
+        ControllerPrincipal.limparSinal();
         char sinalAnterior = ' ';
         StringBuilder bitsRecebidos = new StringBuilder();
 
@@ -288,9 +304,6 @@ public class MeioDeComunicacao {
       quantidadeDeSinais = 32;
     }
 
-    ControllerPrincipal.mostrarStatusEtapa("ACK B -> A", "status-transmitindo");
-    ControllerPrincipal.limparSinal();
-
     System.out.println("Host B enviando ACK para o Host A: " + identificador);
 
     final int quantidade = quantidadeDeSinais;
@@ -311,6 +324,12 @@ public class MeioDeComunicacao {
         return;
       }
       try {
+        if (!CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) return;
+        if (!obterAcessoMac(sinais, "Host B - ACK")) return;
+
+        ControllerPrincipal.mostrarStatusEtapa("ACK B -> A", "status-transmitindo");
+        ControllerPrincipal.limparSinal();
+
         char anterior = ' ';
 
         for (int i = 0; i < quantidade; i++) {
@@ -380,17 +399,19 @@ public class MeioDeComunicacao {
         boolean sequenciaConfere = goBackN || seletiva || ((ackRecebido >>> 15) & 1) == CamadaEnlaceDadosTransmissora.getNumeroDeSequenciaAtual();
         
         if (!sinalInvalido && ackRecebido == codigoAck && sequenciaConfere && CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
-          System.out.println("ACK chegou ao Host A: " + identificador);
+          new CamadaAcessoAoMeioReceptora(true, quadro -> {
+            System.out.println("ACK chegou ao Host A: " + identificador);
 
-          if (goBackN) {
-            CamadaEnlaceDadosTransmissora.confirmarAckGoBackN((ackRecebido >>> 8) & 7);
-          }
-          else if (seletiva) {
-            CamadaEnlaceDadosTransmissora.confirmarAckSeletivo(identificador, (ackRecebido >>> 8) & 7);
-          }
-          else {
-            CamadaEnlaceDadosTransmissora.confirmarRecepcao(identificador);
-          }
+            if (goBackN) {
+              CamadaEnlaceDadosTransmissora.confirmarAckGoBackN((ackRecebido >>> 8) & 7);
+            }
+            else if (seletiva) {
+              CamadaEnlaceDadosTransmissora.confirmarAckSeletivo(identificador, (ackRecebido >>> 8) & 7);
+            }
+            else {
+              CamadaEnlaceDadosTransmissora.confirmarRecepcao(identificador);
+            }
+          }).camadaAcessoAoMeioReceptora(decodificado);
         }
         else if (CamadaEnlaceDadosTransmissora.tentativaValida(identificador)) {
           ControllerPrincipal.mostrarStatusEtapa("ACK COM ERRO", "status-problema");
@@ -420,5 +441,28 @@ public class MeioDeComunicacao {
       Thread.currentThread().interrupt();
     }
   } // Fim do metodo pausarTransmissao
+
+  /*********************************************************************
+  * Metodo: obterAcessoMac
+  * Funcao: permitir a animacao somente apos uma disputa MAC bem-sucedida.
+  * Parametros: quadro = sinais preparados; origem = host e tipo de quadro.
+  * Retorno: true quando o quadro pode ser entregue sem colisao.
+  *********************************************************************/
+  private boolean obterAcessoMac(int[] quadro, String origem) {
+    CamadaAcessoAoMeioTransmissora mac = new CamadaAcessoAoMeioTransmissora(origem);
+    
+    mac.camadaAcessoAoMeioTransmissora(quadro);
+
+    CanalCompartilhado.Resultado resultado = mac.getResultado();
+    ControllerPrincipal.mostrarResultadoMac(origem, resultado);
+
+    if (!resultado.sucesso) {
+      ControllerPrincipal.mostrarStatusEtapa("MAC: LIMITE DE TENTATIVAS", "status-problema");
+
+      return false;
+    }
+
+    return true;
+  } // Fim do metodo obterAcessoMac
 
 } // Fim da classe MeioDeComunicacao

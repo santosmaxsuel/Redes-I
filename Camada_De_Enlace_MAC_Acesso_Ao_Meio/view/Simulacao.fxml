@@ -9,7 +9,7 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 
-<AnchorPane prefHeight="684.0" prefWidth="1227.0" styleClass="tela-simulacao" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControllerPrincipal">
+<AnchorPane prefHeight="684.0" prefWidth="1227.0" styleClass="tela-simulacao" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControllerPrincipal">
 
   <children>
 
@@ -57,6 +57,10 @@
     <Label fx:id="porcentagemErroSelecionada" alignment="CENTER" layoutX="337.0" layoutY="420.0" prefHeight="30.0" prefWidth="160.0" styleClass="informacao-simulacao" />
     <Label alignment="CENTER" layoutX="758.0" layoutY="401.0" prefWidth="145.0" styleClass="rotulo-pequeno" text="TRANSMISSAO" />
     <Label fx:id="statusTransmissao" alignment="CENTER" layoutX="741.0" layoutY="420.0" prefHeight="30.0" prefWidth="180.0" styleClass="status-aguardando" text="AGUARDANDO" />
+
+    <Label fx:id="protocoloMacSelecionado" alignment="CENTER" layoutX="725.0" layoutY="119.0" prefWidth="195.0" prefHeight="30.0" styleClass="informacao-simulacao" />
+    <Label fx:id="resumoMac" alignment="CENTER" layoutX="740.0" layoutY="463.0" prefWidth="180.0" prefHeight="20.0" styleClass="rotulo-pequeno" />
+    <Button layoutX="740.0" layoutY="486.0" prefWidth="180.0" prefHeight="28.0" onAction="#abrirHistoricoMac" text="HISTORICO MAC" styleClass="botao-opcao" />
 
     <!-- Temporizador, velocidade e navegacao -->
     <Label fx:id="temporizadorHostA" alignment="CENTER" layoutX="325.0" layoutY="485.0" prefHeight="26.0" prefWidth="190.0" styleClass="temporizador-ack" text="TIMER A: --" visible="false" />

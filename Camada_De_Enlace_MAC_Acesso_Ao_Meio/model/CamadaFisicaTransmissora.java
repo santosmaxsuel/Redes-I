@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/08/2026
-* Ultima alteracao.: 01/11/2026
+* Ultima alteracao.: 08/12/2026
 * Nome.............: CamadaFisicaTransmissora.java
 * Funcao...........: Simular a camada fisica transmissora.
 *********************************************************************/

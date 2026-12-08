@@ -9,11 +9,11 @@
 
 <!-- Layout centralizado: todas as secoes compartilham o mesmo eixo horizontal. -->
 <AnchorPane prefHeight="684.0" prefWidth="1227.0" styleClass="tela-inicial"
-            stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26"
+            stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/8"
             xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControllerInicial">
 
   <children>
-    <VBox alignment="TOP_CENTER" layoutX="82.0" layoutY="34.0" prefWidth="1063.0" spacing="14.0">
+    <VBox alignment="TOP_CENTER" layoutX="82.0" layoutY="18.0" prefWidth="1063.0" spacing="7.0">
       <children>
         <!-- Cabecalho -->
         <VBox alignment="CENTER" prefWidth="1063.0" spacing="6.0">
@@ -21,44 +21,44 @@
             <Label alignment="CENTER" prefHeight="53.0" prefWidth="1063.0"
                    styleClass="titulo-principal" text="SIMULACAO DE REDES" />
             <Label alignment="CENTER" prefHeight="27.0" prefWidth="1063.0"
-                   styleClass="subtitulo-principal" text="CAMADA FISICA + CAMADA DE ENLACE" />
+                   styleClass="subtitulo-principal" text="CAMADA FISICA + ENLACE + ACESSO AO MEIO" />
           </children>
         </VBox>
 
         <!-- Codificacao -->
-        <VBox alignment="CENTER" prefWidth="1063.0" spacing="8.0" styleClass="grupo-opcoes">
+        <VBox alignment="CENTER" prefWidth="1063.0" spacing="3.0" styleClass="grupo-opcoes">
           <children>
             <Label alignment="CENTER" prefHeight="23.0" prefWidth="1030.0"
                    styleClass="titulo-secao" text="CODIFICACAO" />
-            <HBox alignment="CENTER" prefHeight="48.0" prefWidth="1030.0" spacing="16.0">
+            <HBox alignment="CENTER" prefHeight="38.0" prefWidth="1030.0" spacing="16.0">
               <children>
                 <Button fx:id="botaoBinaria" onAction="#selecionarCodificacao"
-                        prefHeight="48.0" prefWidth="230.0" styleClass="botao-opcao" text="BINARIA" />
+                        prefHeight="38.0" prefWidth="230.0" styleClass="botao-opcao" text="BINARIA" />
                 <Button fx:id="botaoManchester" onAction="#selecionarCodificacao"
-                        prefHeight="48.0" prefWidth="230.0" styleClass="botao-opcao" text="MANCHESTER" />
+                        prefHeight="38.0" prefWidth="230.0" styleClass="botao-opcao" text="MANCHESTER" />
                 <Button fx:id="botaoManchesterDiferencial" onAction="#selecionarCodificacao"
-                        prefHeight="48.0" prefWidth="270.0" styleClass="botao-opcao" text="MANCHESTER DIFERENCIAL" />
+                        prefHeight="38.0" prefWidth="270.0" styleClass="botao-opcao" text="MANCHESTER DIFERENCIAL" />
               </children>
             </HBox>
           </children>
         </VBox>
 
         <!-- Enquadramento -->
-        <VBox alignment="CENTER" prefWidth="1063.0" spacing="8.0" styleClass="grupo-opcoes">
+        <VBox alignment="CENTER" prefWidth="1063.0" spacing="3.0" styleClass="grupo-opcoes">
           <children>
             <Label alignment="CENTER" prefHeight="23.0" prefWidth="1030.0"
                    styleClass="titulo-secao" text="ENQUADRAMENTO" />
-            <HBox alignment="CENTER" prefHeight="48.0" prefWidth="1030.0" spacing="16.0">
+            <HBox alignment="CENTER" prefHeight="38.0" prefWidth="1030.0" spacing="16.0">
               <children>
                 <Button fx:id="botaoContagemCaracteres" onAction="#selecionarEnquadramento"
-                        prefHeight="48.0" prefWidth="226.0" styleClass="botao-opcao"
+                        prefHeight="38.0" prefWidth="226.0" styleClass="botao-opcao"
                         text="CONTAGEM DE CARACTERES" wrapText="true" />
                 <Button fx:id="botaoInsercaoBytes" onAction="#selecionarEnquadramento"
-                        prefHeight="48.0" prefWidth="218.0" styleClass="botao-opcao" text="INSERCAO DE BYTES" />
+                        prefHeight="38.0" prefWidth="218.0" styleClass="botao-opcao" text="INSERCAO DE BYTES" />
                 <Button fx:id="botaoInsercaoBits" onAction="#selecionarEnquadramento"
-                        prefHeight="48.0" prefWidth="218.0" styleClass="botao-opcao" text="INSERCAO DE BITS" />
+                        prefHeight="38.0" prefWidth="218.0" styleClass="botao-opcao" text="INSERCAO DE BITS" />
                 <Button fx:id="botaoViolacaoCamadaFisica" onAction="#selecionarEnquadramento"
-                        prefHeight="48.0" prefWidth="262.0" styleClass="botao-opcao"
+                        prefHeight="38.0" prefWidth="262.0" styleClass="botao-opcao"
                         text="VIOLACAO DA CAMADA FISICA" wrapText="true" />
               </children>
             </HBox>
@@ -66,38 +66,52 @@
         </VBox>
 
         <!-- Controle de erro -->
-        <VBox alignment="CENTER" prefWidth="1063.0" spacing="8.0" styleClass="grupo-opcoes">
+        <VBox alignment="CENTER" prefWidth="1063.0" spacing="3.0" styleClass="grupo-opcoes">
           <children>
             <Label alignment="CENTER" prefHeight="23.0" prefWidth="1030.0"
                    styleClass="titulo-secao" text="CONTROLE DE ERRO" />
-            <HBox alignment="CENTER" prefHeight="48.0" prefWidth="1030.0" spacing="16.0">
+            <HBox alignment="CENTER" prefHeight="38.0" prefWidth="1030.0" spacing="16.0">
               <children>
                 <Button fx:id="botaoParidadePar" onAction="#selecionarControleDeErro"
-                        prefHeight="48.0" prefWidth="217.0" styleClass="botao-opcao" text="PARIDADE PAR" />
+                        prefHeight="38.0" prefWidth="217.0" styleClass="botao-opcao" text="PARIDADE PAR" />
                 <Button fx:id="botaoParidadeImpar" onAction="#selecionarControleDeErro"
-                        prefHeight="48.0" prefWidth="217.0" styleClass="botao-opcao" text="PARIDADE IMPAR" />
+                        prefHeight="38.0" prefWidth="217.0" styleClass="botao-opcao" text="PARIDADE IMPAR" />
                 <Button fx:id="botaoCRC" onAction="#selecionarControleDeErro"
-                        prefHeight="48.0" prefWidth="217.0" styleClass="botao-opcao" text="CRC-32" />
+                        prefHeight="38.0" prefWidth="217.0" styleClass="botao-opcao" text="CRC-32" />
                 <Button fx:id="botaoHamming" onAction="#selecionarControleDeErro"
-                        prefHeight="48.0" prefWidth="217.0" styleClass="botao-opcao" text="HAMMING" />
+                        prefHeight="38.0" prefWidth="217.0" styleClass="botao-opcao" text="HAMMING" />
               </children>
             </HBox>
           </children>
         </VBox>
 
         <!-- Controle de fluxo -->
-        <VBox alignment="CENTER" prefWidth="1063.0" spacing="8.0" styleClass="grupo-opcoes">
+        <VBox alignment="CENTER" prefWidth="1063.0" spacing="3.0" styleClass="grupo-opcoes">
           <children>
             <Label alignment="CENTER" prefHeight="23.0" prefWidth="1030.0"
                    styleClass="titulo-secao" text="CONTROLE DE FLUXO" />
-            <HBox alignment="CENTER" prefHeight="48.0" prefWidth="1030.0" spacing="16.0">
+            <HBox alignment="CENTER" prefHeight="38.0" prefWidth="1030.0" spacing="16.0">
               <children>
                 <Button fx:id="botaoJanelaUmBit" onAction="#selecionarControleDeFluxo"
-                        prefHeight="48.0" prefWidth="260.0" styleClass="botao-opcao" text="JANELA DE 1 BIT" />
+                        prefHeight="38.0" prefWidth="260.0" styleClass="botao-opcao" text="JANELA DE 1 BIT" />
                 <Button fx:id="botaoGoBackN" onAction="#selecionarControleDeFluxo"
-                        prefHeight="48.0" prefWidth="260.0" styleClass="botao-opcao" text="GO-BACK-N" />
+                        prefHeight="38.0" prefWidth="260.0" styleClass="botao-opcao" text="GO-BACK-N" />
                 <Button fx:id="botaoRetransmissaoSeletiva" onAction="#selecionarControleDeFluxo"
-                        prefHeight="48.0" prefWidth="305.0" styleClass="botao-opcao" text="RETRANSMISSAO SELETIVA" />
+                        prefHeight="38.0" prefWidth="305.0" styleClass="botao-opcao" text="RETRANSMISSAO SELETIVA" />
+              </children>
+            </HBox>
+          </children>
+        </VBox>
+
+        <!-- Controle de acesso ao meio -->
+        <VBox alignment="CENTER" prefWidth="1063.0" spacing="3.0" styleClass="grupo-opcoes">
+          <children>
+            <Label alignment="CENTER" prefHeight="23.0" styleClass="titulo-secao" text="CONTROLE DE ACESSO AO MEIO (MAC)" />
+            <HBox alignment="CENTER" spacing="16.0">
+              <children>
+                <ComboBox fx:id="caixaProtocoloMac" prefWidth="320.0" prefHeight="38.0" styleClass="combo-erro" />
+                <Label text="ESTACOES CONCORRENTES" styleClass="texto-auxiliar" />
+                <ComboBox fx:id="caixaConcorrentes" prefWidth="100.0" prefHeight="38.0" styleClass="combo-erro" />
               </children>
             </HBox>
           </children>

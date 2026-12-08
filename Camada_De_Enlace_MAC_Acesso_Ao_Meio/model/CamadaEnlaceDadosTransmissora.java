@@ -2,7 +2,7 @@
 * Autor............: Maxsuel Aparecido Lima Santos
 * Matricula........: 202511587
 * Inicio...........: 28/09/2026
-* Ultima alteracao.: 27/11/2026
+* Ultima alteracao.: 08/12/2026
 * Nome.............: CamadaEnlaceDadosTransmissora.java
 * Funcao...........: Simular a camada de enlace de dados transmissora.
 *********************************************************************/
@@ -856,7 +856,6 @@ public class CamadaEnlaceDadosTransmissora {
         }
 
         ControllerPrincipal.mostrarStatusEtapa((tentativa == 1 ? "ENVIANDO Q" : "RETRANSMITINDO Q") + numeroDoQuadro,"status-transmitindo");
-        ControllerPrincipal.limparSinal();
 
         System.out.println("Enviando quadro " + numeroDoQuadro + " (tentativa " + tentativa + ")");
 
@@ -953,7 +952,6 @@ public class CamadaEnlaceDadosTransmissora {
     }
 
     ControllerPrincipal.mostrarStatusEtapa((retransmissaoProgramada ? "REENVIO GBN Q" : "ENVIANDO GBN Q") + indice,"status-transmitindo");
-    ControllerPrincipal.limparSinal();
 
     System.out.println("Go-Back-N: transmitindo quadro absoluto " + indice + " (seq " + numeroDeSequenciaAtual + ")");
 
@@ -992,7 +990,6 @@ public class CamadaEnlaceDadosTransmissora {
     }
 
     ControllerPrincipal.mostrarStatusEtapa((retransmissaoProgramada ? "REENVIO SR Q" : "ENVIANDO SR Q") + indice,"status-transmitindo");
-    ControllerPrincipal.limparSinal();
 
     System.out.println("Seletiva " + (retransmissaoProgramada ? "RETRANSMITE" : "ENVIA") + " quadro = " + indice + " seq = " + numeroDeSequenciaAtual);
 
