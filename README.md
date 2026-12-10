@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌐 Redes de Computadores I
+# Redes de Computadores I
 
 **Simulação de protocolos e mecanismos de comunicação em redes de computadores**
 
@@ -12,7 +12,7 @@
 
 </div>
 
-## 📖 Sobre
+## Sobre
 
 Repositório destinado aos trabalhos práticos da disciplina **Redes de Computadores I (DCET 0741)**, do curso de Ciência da Computação da Universidade Estadual do Sudoeste da Bahia (UESB).
 
@@ -27,7 +27,7 @@ Os projetos têm como objetivo simular a comunicação entre dispositivos por me
 | Professor | Marlos Marques |
 | Linguagem | Java |
 
-## 📂 Projetos
+## Projetos
 
 | Etapa | Projeto | Diretório |
 | :---: | :--- | :---: |
@@ -43,7 +43,7 @@ Os projetos têm como objetivo simular a comunicação entre dispositivos por me
 
 ---
 
-### 📡 Trabalho 01 - Camada Física
+### Trabalho 01 - Camada Física
 
 Simulação da transmissão de informações na camada física, explorando os algoritmos de codificação estudados em aula e a representação dos dados no meio de comunicação.
 
@@ -67,11 +67,11 @@ Simulação da transmissão de informações na camada física, explorando os al
 </table>
 </div>
 
-[📁 Código-fonte](./Camada_Fisica/)
+[Código-fonte](./Camada_Fisica/)
 
 ---
 
-### 📦 Trabalho 02 - Camada de Enlace: Enquadramento
+### Trabalho 02 - Camada de Enlace: Enquadramento
 
 Implementação dos mecanismos de enquadramento da subcamada LLC, delimitando os dados transmitidos e simulando problemas no meio de comunicação.
 
@@ -97,11 +97,11 @@ Implementação dos mecanismos de enquadramento da subcamada LLC, delimitando os
 </table>
 </div>
 
-[📁 Código-fonte](./Camada_De_Enlace_LLC_Enquadramento/)
+[Código-fonte](./Camada_De_Enlace_LLC_Enquadramento/)
 
 ---
 
-### 🛡️ Trabalho 03 - Camada de Enlace: Controle de Erros
+### Trabalho 03 - Camada de Enlace: Controle de Erros
 
 Implementação de mecanismos para verificar a integridade dos quadros recebidos, substituindo a sinalização artificial de erros por algoritmos de detecção.
 
@@ -126,11 +126,11 @@ Implementação de mecanismos para verificar a integridade dos quadros recebidos
 </table>
 </div>
 
-[📁 Código-fonte](./Camada_De_Enlace_LLC_Controle_De_Erros/)
+[Código-fonte](./Camada_De_Enlace_LLC_Controle_De_Erros/)
 
 ---
 
-### 🔄 Trabalho 04 - Camada de Enlace: Controle de Fluxo
+### Trabalho 04 - Camada de Enlace: Controle de Fluxo
 
 Simulação de protocolos de janelas deslizantes para coordenar o envio e o recebimento de quadros entre transmissor e receptor.
 
@@ -155,11 +155,11 @@ Simulação de protocolos de janelas deslizantes para coordenar o envio e o rece
 </table>
 </div>
 
-[📁 Código-fonte](./Camada_De_Enlace_LLC_Controle_De_Fluxo/)
+[Código-fonte](./Camada_De_Enlace_LLC_Controle_De_Fluxo/)
 
 ---
 
-### 📶 Trabalho 05 - Camada de Enlace: MAC - Protocolos de Acesso ao Meio
+### Trabalho 05 - Camada de Enlace: MAC - Protocolos de Acesso ao Meio
 
 Simulação dos protocolos de acesso ao meio compartilhado da subcamada MAC (Medium Access Control), explorando a disputa pelo canal entre estações concorrentes, a ocorrência de colisões e as estratégias de retransmissão.
 
@@ -187,11 +187,11 @@ Simulação dos protocolos de acesso ao meio compartilhado da subcamada MAC (Med
 </table>
 </div>
 
-[📁 Código-fonte](./Camada_De_Enlace_MAC_Acesso_Ao_Meio/)
+[Código-fonte](./Camada_De_Enlace_MAC_Acesso_Ao_Meio/)
 
 ---
 
-## 🚀 Execução
+## Execução
 
 Os trabalhos utilizam Java e possuem como ponto de entrada o arquivo `Principal.java`, conforme as orientações da disciplina.
 
@@ -202,11 +202,11 @@ javac Principal.java
 java Principal
 ```
 
-## 📚 Referências
+## Referências
 
 - TANENBAUM, Andrew S.; WETHERALL, David J. *Redes de Computadores*. 5ª edição.
 
-## 📄 Licença
+## Licença
 
 Este repositório está sob a licença [MIT](./LICENSE).
 
